@@ -1,0 +1,12 @@
+BMS v9 — micro-check report (14 Dec 2026)
+Base: finalize-bms-v8.zip (79 flat files). Output: finalize-bms-v9.zip (79 flat files).
+JS syntax (22 files): 0 fail. Inline scripts (41 pages): 0 fail (cart.html nested-script bug fixed).
+Duplicate IDs: 0. Broken internal links: 0. Undefined handlers: 0. Admin references: 0.
+Languages: 15, 659 keys each, missing 0, extra 0 (9 new keys translated in all 14 dictionaries).
+Used data-i18n keys missing in English: 0.
+Security: XSS escape on module cards + downloaded invoice; double-submit guard kept;
+security headers in vercel.json kept (CSP report-only, HSTS, nosniff, frame, referrer, permissions).
+SW cache bms-v9; manifest/icons ?v=v9; asset queries ?v=bms9.
+Honest Coming Soon: FBR e-invoicing, bank feeds, biometric, barcode scan, card terminal.
+Prices/badges owner-adjustable via settings (bms_module_<slug>_price / _badge, bundle discount).
+SQL: bms-v9.sql idempotent, RLS own-business, anon revoked. Run once in Supabase.

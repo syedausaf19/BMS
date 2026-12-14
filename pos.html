@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en"><head><link rel="manifest" href="/manifest.json?v=bmsv9"><link rel="icon" href="/favicon.ico?v=bmsv9" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v9"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v9"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v9">
+<meta charset="utf-8"><meta name="description" content="Branleash BMS — Business Management System by HiFive Matrix: HRMS, accounting, inventory, POS, booking, payroll, CRM, support and branches, in your own language.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a7d4f">
+<title>Point of Sale — Branleash BMS</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>*{box-sizing:border-box}body{font-family:Arial,sans-serif;background:#F2F7F4;margin:0;min-height:100vh;color:#1c2b24}
+.layout{display:flex;min-height:100vh}.sidebar{width:230px;background:#0a7d4f;color:#fff;padding:20px 14px;display:flex;flex-direction:column}
+.brand{font-size:20px;font-weight:800;text-align:center}.brandsub{font-size:12px;text-align:center;opacity:.85;margin-bottom:22px}
+.sidebar a{display:block;color:#fff;text-decoration:none;padding:12px 14px;border-radius:10px;margin:4px 0;font-size:15px;font-weight:600}
+.sidebar a:hover{background:rgba(255,255,255,.15)}.sidebar a.active{background:#fff;color:#0a7d4f}
+.logout{width:100%;padding:12px;background:transparent;color:#fff;border:2px solid #fff;border-radius:10px;font-size:15px;cursor:pointer;margin-top:auto}
+.main{flex:1;padding:24px;max-width:1060px;margin:0 auto;width:100%}h1{color:#0a7d4f;margin:0;font-size:28px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.panel{background:#fff;border-radius:14px;padding:20px;box-shadow:0 4px 18px rgba(10,125,79,.12);margin:16px 0}
+.panel h3{color:#0a7d4f;margin-top:0}.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:16px 0}
+.stat{background:#fff;border-radius:14px;padding:16px;text-align:center;box-shadow:0 4px 18px rgba(10,125,79,.10)}
+.stat b{display:block;font-size:22px;color:#0a7d4f}.stat span{color:#666;font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.card{background:#fff;border:1px solid #d7e9dd;border-radius:14px;padding:16px}.card h4{margin:6px 0;color:#0a7d4f}
+input,select,textarea{font-family:Arial,sans-serif}
+@media(max-width:760px){.sidebar{position:fixed;bottom:0;left:0;right:0;width:auto;flex-direction:row;overflow-x:auto;padding:8px;z-index:50}
+.sidebar .brand,.sidebar .brandsub,.logout{display:none}.sidebar a{white-space:nowrap;padding:9px 11px}
+.main{padding:16px 14px 90px}}</style><script src="/conn.js?v=bms9"></script><script src="/media.js?v=bms9"></script><script src="/world-channels.js?v=bms9"></script><script src="/bms.js?v=bms9"></script></head>
+<body><div class="layout"><div class="sidebar">
+<div class="brand">🌿 Branleash</div>
+<div class="brandsub">BMS · Business Management<br>Business, On Your Command.</div>
+<a href="/dashboard.html" data-i18n="nav_dashboard">🏠 Dashboard</a>
+<a href="/command.html" data-i18n="nav_command">🎯 Command Center</a>
+<a href="/modules.html" data-i18n="nav_modules">🧩 Modules</a>
+<a href="/contacts.html" data-i18n="nav_contacts">👥 Customers & Suppliers</a>
+<a href="/crm.html"><span aria-hidden="true">🤝</span> <span data-i18n="bms_crm_lite">CRM-lite</span></a>
+<a href="/services.html" data-i18n="nav_services">📦 Products & Services</a>
+<a href="/inventory.html" data-i18n="nav_channels">📦 Inventory</a>
+<a href="/pos.html" class="active" aria-current="page" data-i18n="nav_pos">🛒 Point of Sale (POS)</a>
+<a href="/accounting.html" data-i18n="nav_accounting">🧮 Accounting</a>
+<a href="/campaigns.html" data-i18n="nav_campaigns">🧾 Sales & Invoices</a>
+<a href="/booking.html" data-i18n="nav_planner">📅 Appointments & Bookings</a>
+<a href="/hrms.html" data-i18n="nav_hrms">🧑‍💼 HRMS</a>
+<a href="/team.html" data-i18n="nav_team">👥 Staff & Team</a>
+<a href="/payroll.html"><span aria-hidden="true">💵</span> <span data-i18n="bms_payroll">Payroll</span></a>
+<a href="/support-desk.html"><span aria-hidden="true">🎧</span> <span data-i18n="bms_support_desk">Support Desk</span></a>
+<a href="/branches.html"><span aria-hidden="true">🏢</span> <span data-i18n="bms_branches">Multi-branch</span></a>
+<a href="/approvals.html" data-i18n="nav_approvals">✅ Approvals</a>
+<a href="/inbox.html" data-i18n="nav_inbox">💬 Inbox</a>
+<a href="/social_inbox.html" data-i18n="nav_social_inbox">💬 Social Inbox</a>
+<a href="/reports.html" data-i18n="nav_reports">📊 Reports</a>
+<a href="/composer.html" data-i18n="nav_composer">✍️ AI Composer</a>
+<a href="/integrations.html" data-i18n="nav_integrations">🔌 Integrations</a>
+<a href="/reviews.html" data-i18n="nav_reviews">⭐ Reviews</a>
+<a href="/subscription.html" data-i18n="nav_subscription">💳 Subscription</a>
+<a href="/agency.html" data-i18n="nav_agency">🏢 Agency</a>
+<a href="/guide.html" data-i18n="nav_guide">📖 User Guide</a>
+<a href="/faq.html" data-i18n="nav_faq">❓ FAQs</a>
+<button type="button" class="logout" onclick="logout()" data-i18n="logout">Logout</button></div>
+<div class="main"><div class="topbar"><h1 data-i18n="nav_pos">🛒 Point of Sale (POS)</h1><select id="langSelect" onchange="setLang(this.value)"><option value="en">English</option><option value="ur">اردو (Urdu)</option><option value="ar">العربية (Arabic)</option><option value="fa">فارسی (Persian)</option><option value="hi">हिन्दी (Hindi)</option><option value="bn">বাংলা (Bengali)</option><option value="es">Español</option><option value="fr">Français</option><option value="pt">Português</option><option value="tr">Türkçe</option><option value="id">Bahasa Indonesia</option><option value="zh">中文 (Mandarin)</option><option value="ru">Русский</option><option value="de">Deutsch</option><option value="ja">日本語</option></select></div>
+<p class="bms-sync" style="margin:10px 0"></p><div id="sampleBar"></div>
+
+<p class="meta" data-i18n="bms_pos_hint">Tap a product to add it to the bill. Stock updates when you charge.</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">
+<div class="panel"><h3 data-i18n="bms_products">Products & services</h3>
+<div class="addrow"><input id="posSearch" data-i18n-ph="bms_search" placeholder="Search…" oninput="renderGrid()"></div>
+<div class="cards" id="grid"></div></div>
+<div class="panel"><h3 data-i18n="bms_cart">Cart</h3>
+<div class="addrow"><input id="posCust" data-i18n-ph="bms_walk_in" placeholder="Walk-in customer"></div>
+<div style="overflow-x:auto"><table class="tbl"><thead><tr><th data-i18n="bms_product_name">Product</th>
+<th data-i18n="bms_qty">Qty</th><th data-i18n="bms_sale_price">Sale price</th><th data-i18n="bms_total">Total</th><th></th></tr></thead>
+<tbody id="cartBody"></tbody></table></div>
+<div class="addrow"><input id="posDisc" type="number" data-i18n-ph="bms_discount" placeholder="Discount" oninput="renderCart()">
+<input id="posTax" type="number" data-i18n-ph="bms_tax_rate" placeholder="Tax %" oninput="renderCart()">
+<select id="posMethod"><option value="cash">Cash</option><option value="card">Card</option><option value="credit">Credit</option></select>
+<input id="posGiven" type="number" data-i18n-ph="bms_cash_given" placeholder="Cash given" oninput="renderCart()"></div>
+<div id="posCalc" style="font-size:16px;line-height:1.9"></div>
+<p><button type="button" class="mainbtn" id="posCharge">💵 <span data-i18n="bms_charge">Charge</span></button>
+<button type="button" class="tab" onclick="clearCart()"><span data-i18n="bms_clear">Clear</span></button>
+<span class="soon">💳 Card terminal <span data-i18n="bms_coming_soon">Coming Soon</span></span></p>
+<p class="meta" id="posMsg"></p><div id="receipt"></div></div></div>
+
+<p class="meta" data-i18n="bms_approval_note">Nothing is sent or charged without your approval.</p>
+</div></div>
+<script>
+function setLang(l){var c=localStorage.getItem("lang")||"en";localStorage.setItem("lang",l);if(c!==l)location.reload();}
+async function logout(){try{var c=BMS.sb();if(c)await c.auth.signOut();}catch(e){}location.href="/login.html";}
+try{document.getElementById("langSelect").value=localStorage.getItem("lang")||"en";}catch(e){}
+function sampleBar(){var el=document.getElementById("sampleBar");if(!el)return;
+ if(BMS.hasSamples()){el.innerHTML='<p class="meta">🧪 <span data-i18n="bms_sample_note">Sample data is only for trying things out. Replace it with your real business data.</span> <button type="button" class="tab" onclick="BMS.clearSamples();location.reload()"><span data-i18n="bms_clear_sample">Clear sample data</span></button></p>';BMS.applyLang();}}
+function esc(s){return BMS.esc(s);} function M(n){return BMS.money(n);} function T(k,f){return BMS.t(k,f);}
+function val(id){var e=document.getElementById(id);return e?e.value:"";} function num(id){return parseFloat(val(id))||0;}
+
+var pr=BMS.store("products"),inv=BMS.store("invoices"),mv=BMS.store("stock_moves");
+BMS.seedIfEmpty("products",[
+ {name:"Cooking Oil 1L",category:"Grocery",barcode:"SKU-001",unit:"pcs",cost_price:520,sale_price:600,stock_qty:48,reorder_level:10,is_service:false},
+ {name:"Rice 5kg",category:"Grocery",barcode:"SKU-002",unit:"bag",cost_price:1450,sale_price:1650,stock_qty:25,reorder_level:8,is_service:false},
+ {name:"Sugar 1kg",category:"Grocery",barcode:"SKU-003",unit:"pcs",cost_price:150,sale_price:175,stock_qty:6,reorder_level:20,is_service:false},
+ {name:"Tea 250g",category:"Grocery",barcode:"SKU-004",unit:"pcs",cost_price:380,sale_price:450,stock_qty:40,reorder_level:10,is_service:false},
+ {name:"Soap",category:"Care",barcode:"SKU-005",unit:"pcs",cost_price:90,sale_price:130,stock_qty:120,reorder_level:30,is_service:false},
+ {name:"Home Delivery",category:"Service",barcode:"",unit:"trip",cost_price:0,sale_price:200,stock_qty:0,reorder_level:0,is_service:true}]);
+var cart={};
+function renderGrid(){var q=(val("posSearch")||"").toLowerCase();
+ document.getElementById("grid").innerHTML=pr.all().filter(function(r){return !q||r.name.toLowerCase().indexOf(q)>=0;})
+ .map(function(r){return '<button type="button" class="card" style="text-align:start;cursor:pointer" onclick="addCart(\''+r.id+'\')">'
+  +"<h4>"+esc(r.name)+"</h4><p><span class='pricebadge'>"+M(r.sale_price)+"</span></p>"
+  +'<p class="meta">'+(r.is_service?T("bms_service","Service"):T("bms_stock_qty","Stock")+": "+esc(r.stock_qty))+"</p></button>";}).join("")
+ ||'<p class="meta"><a href="/inventory.html">📦 '+T("bms_add_product","Add product")+"</a></p>";}
+function addCart(id){cart[id]=(cart[id]||0)+1;renderCart();}
+function setQty(id,d){cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];renderCart();}
+function clearCart(){cart={};renderCart();}
+function cartLines(){return Object.keys(cart).map(function(id){
+ var r=pr.all().filter(function(x){return x.id===id;})[0];if(!r)return null;
+ return {id:id,name:r.name,qty:cart[id],price:parseFloat(r.sale_price)||0,product:r};}).filter(Boolean);}
+function calc(){var lines=cartLines();var sub=lines.reduce(function(a,l){return a+l.qty*l.price;},0);
+ var disc=num("posDisc"),tax=Math.round((sub-disc)*num("posTax")/100),total=sub-disc+tax;
+ return {lines:lines,sub:sub,disc:disc,tax:tax,total:total,given:num("posGiven")};}
+function renderCart(){var c=calc();
+ document.getElementById("cartBody").innerHTML=c.lines.map(function(l){
+  return "<tr><td>"+esc(l.name)+"</td><td>"+'<button type="button" class="tab" onclick="setQty(\''+l.id+'\',-1)">−</button> '+l.qty
+  +' <button type="button" class="tab" onclick="setQty(\''+l.id+'\',1)">+</button></td><td>'+M(l.price)+"</td><td>"+M(l.qty*l.price)
+  +'</td><td><button type="button" class="tab" onclick="setQty(\''+l.id+'\',-9999)">🗑️</button></td></tr>';}).join("")
+  ||'<tr><td colspan="5"><span data-i18n="bms_no_records">No records yet.</span></td></tr>';
+ document.getElementById("posCalc").innerHTML=T("bms_subtotal","Subtotal")+": "+M(c.sub)
+  +" − "+T("bms_discount","Discount")+": "+M(c.disc)+" + "+T("bms_tax","Tax")+": "+M(c.tax)
+  +"<br><b>"+T("bms_total","Total")+": "+M(c.total)+"</b>"
+  +(c.given?"<br>"+T("bms_change","Change due")+": <b>"+M(Math.max(0,c.given-c.total))+"</b>":"");
+ BMS.applyLang();}
+document.getElementById("posCharge").onclick=async function(){var c=calc();
+ if(!c.lines.length)return;
+ var method=val("posMethod");
+ var lines=c.lines.map(function(l){return esc(l.name)+" × "+l.qty+" = "+M(l.qty*l.price);}).join("<br>")
+  +"<br>"+T("bms_subtotal","Subtotal")+": "+M(c.sub)+" − "+M(c.disc)+" + "+T("bms_tax","Tax")+" "+M(c.tax)
+  +"<br><b>"+T("bms_total","Total")+": "+M(c.total)+"</b> · "+esc(method)
+  +(c.given?"<br>"+T("bms_change","Change due")+": "+M(Math.max(0,c.given-c.total)):"");
+ var ok=await BMS.confirmCalc(T("bms_charge","Charge"),lines,T("bms_confirm","Confirm"));
+ if(!ok)return;
+ var no="POS-"+Date.now().toString().slice(-6);
+ var paid=method==="credit"?0:c.total;
+ inv.add({invoice_no:no,customer_name:val("posCust")||T("bms_walk_in","Walk-in customer"),sale_date:BMS.today(),
+  subtotal:c.sub,discount:c.disc,tax:c.tax,total:c.total,paid_amount:paid,payment_method:method,
+  status:method==="credit"?"unpaid":"paid",channel:"pos",
+  items_json:JSON.stringify(c.lines.map(function(l){return{name:l.name,qty:l.qty,price:l.price};}))});
+ c.lines.forEach(function(l){if(!l.product.is_service){
+   pr.update(l.id,{stock_qty:Math.max(0,(parseFloat(l.product.stock_qty)||0)-l.qty)});
+   mv.add({product_name:l.name,move_type:"out",qty:l.qty,reason:no,branch:""});}});
+ document.getElementById("receipt").innerHTML='<div class="panel"><h3>🧾 '+T("bms_receipt","Receipt")+" "+no+"</h3>"
+  +c.lines.map(function(l){return "<p>"+esc(l.name)+" × "+l.qty+" = "+M(l.qty*l.price)+"</p>";}).join("")
+  +"<p><b>"+T("bms_total","Total")+": "+M(c.total)+"</b> · "+esc(method)+"</p>"
+  +'<button type="button" class="tab noprint" onclick="window.print()">🖨️ '+T("bms_print","Print")+"</button></div>";
+ BMS.msg(document.getElementById("posMsg"),"✅ "+T("bms_saved","Saved.")+" "+no);
+ clearCart();renderGrid();};
+sampleBar();renderGrid();renderCart();pr.pull(function(){renderGrid();});
+
+</script>
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(function(){});}</script>
+<script src="/lang.js?v=bms9"></script><script src="/support.js?v=bms9"></script>
+<script src="branleash-hub.js" defer></script></body></html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en"><head><link rel="manifest" href="/manifest.json?v=bmsv9"><link rel="icon" href="/favicon.ico?v=bmsv9" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v9"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v9"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v9">
+<meta charset="utf-8"><meta name="description" content="Branleash BMS — Business Management System by HiFive Matrix: HRMS, accounting, inventory, POS, booking, payroll, CRM, support and branches, in your own language.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a7d4f">
+<title>CRM-lite — Branleash BMS</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>*{box-sizing:border-box}body{font-family:Arial,sans-serif;background:#F2F7F4;margin:0;min-height:100vh;color:#1c2b24}
+.layout{display:flex;min-height:100vh}.sidebar{width:230px;background:#0a7d4f;color:#fff;padding:20px 14px;display:flex;flex-direction:column}
+.brand{font-size:20px;font-weight:800;text-align:center}.brandsub{font-size:12px;text-align:center;opacity:.85;margin-bottom:22px}
+.sidebar a{display:block;color:#fff;text-decoration:none;padding:12px 14px;border-radius:10px;margin:4px 0;font-size:15px;font-weight:600}
+.sidebar a:hover{background:rgba(255,255,255,.15)}.sidebar a.active{background:#fff;color:#0a7d4f}
+.logout{width:100%;padding:12px;background:transparent;color:#fff;border:2px solid #fff;border-radius:10px;font-size:15px;cursor:pointer;margin-top:auto}
+.main{flex:1;padding:24px;max-width:1060px;margin:0 auto;width:100%}h1{color:#0a7d4f;margin:0;font-size:28px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.panel{background:#fff;border-radius:14px;padding:20px;box-shadow:0 4px 18px rgba(10,125,79,.12);margin:16px 0}
+.panel h3{color:#0a7d4f;margin-top:0}.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:16px 0}
+.stat{background:#fff;border-radius:14px;padding:16px;text-align:center;box-shadow:0 4px 18px rgba(10,125,79,.10)}
+.stat b{display:block;font-size:22px;color:#0a7d4f}.stat span{color:#666;font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.card{background:#fff;border:1px solid #d7e9dd;border-radius:14px;padding:16px}.card h4{margin:6px 0;color:#0a7d4f}
+input,select,textarea{font-family:Arial,sans-serif}
+@media(max-width:760px){.sidebar{position:fixed;bottom:0;left:0;right:0;width:auto;flex-direction:row;overflow-x:auto;padding:8px;z-index:50}
+.sidebar .brand,.sidebar .brandsub,.logout{display:none}.sidebar a{white-space:nowrap;padding:9px 11px}
+.main{padding:16px 14px 90px}}</style><script src="/conn.js?v=bms9"></script><script src="/media.js?v=bms9"></script><script src="/world-channels.js?v=bms9"></script><script src="/bms.js?v=bms9"></script></head>
+<body><div class="layout"><div class="sidebar">
+<div class="brand">🌿 Branleash</div>
+<div class="brandsub">BMS · Business Management<br>Business, On Your Command.</div>
+<a href="/dashboard.html" data-i18n="nav_dashboard">🏠 Dashboard</a>
+<a href="/command.html" data-i18n="nav_command">🎯 Command Center</a>
+<a href="/modules.html" data-i18n="nav_modules">🧩 Modules</a>
+<a href="/contacts.html" data-i18n="nav_contacts">👥 Customers & Suppliers</a>
+<a href="/crm.html" class="active" aria-current="page"><span aria-hidden="true">🤝</span> <span data-i18n="bms_crm_lite">CRM-lite</span></a>
+<a href="/services.html" data-i18n="nav_services">📦 Products & Services</a>
+<a href="/inventory.html" data-i18n="nav_channels">📦 Inventory</a>
+<a href="/pos.html" data-i18n="nav_pos">🛒 Point of Sale (POS)</a>
+<a href="/accounting.html" data-i18n="nav_accounting">🧮 Accounting</a>
+<a href="/campaigns.html" data-i18n="nav_campaigns">🧾 Sales & Invoices</a>
+<a href="/booking.html" data-i18n="nav_planner">📅 Appointments & Bookings</a>
+<a href="/hrms.html" data-i18n="nav_hrms">🧑‍💼 HRMS</a>
+<a href="/team.html" data-i18n="nav_team">👥 Staff & Team</a>
+<a href="/payroll.html"><span aria-hidden="true">💵</span> <span data-i18n="bms_payroll">Payroll</span></a>
+<a href="/support-desk.html"><span aria-hidden="true">🎧</span> <span data-i18n="bms_support_desk">Support Desk</span></a>
+<a href="/branches.html"><span aria-hidden="true">🏢</span> <span data-i18n="bms_branches">Multi-branch</span></a>
+<a href="/approvals.html" data-i18n="nav_approvals">✅ Approvals</a>
+<a href="/inbox.html" data-i18n="nav_inbox">💬 Inbox</a>
+<a href="/social_inbox.html" data-i18n="nav_social_inbox">💬 Social Inbox</a>
+<a href="/reports.html" data-i18n="nav_reports">📊 Reports</a>
+<a href="/composer.html" data-i18n="nav_composer">✍️ AI Composer</a>
+<a href="/integrations.html" data-i18n="nav_integrations">🔌 Integrations</a>
+<a href="/reviews.html" data-i18n="nav_reviews">⭐ Reviews</a>
+<a href="/subscription.html" data-i18n="nav_subscription">💳 Subscription</a>
+<a href="/agency.html" data-i18n="nav_agency">🏢 Agency</a>
+<a href="/guide.html" data-i18n="nav_guide">📖 User Guide</a>
+<a href="/faq.html" data-i18n="nav_faq">❓ FAQs</a>
+<button type="button" class="logout" onclick="logout()" data-i18n="logout">Logout</button></div>
+<div class="main"><div class="topbar"><h1 data-i18n="bms_crm_lite">🤝 CRM-lite</h1><select id="langSelect" onchange="setLang(this.value)"><option value="en">English</option><option value="ur">اردو (Urdu)</option><option value="ar">العربية (Arabic)</option><option value="fa">فارسی (Persian)</option><option value="hi">हिन्दी (Hindi)</option><option value="bn">বাংলা (Bengali)</option><option value="es">Español</option><option value="fr">Français</option><option value="pt">Português</option><option value="tr">Türkçe</option><option value="id">Bahasa Indonesia</option><option value="zh">中文 (Mandarin)</option><option value="ru">Русский</option><option value="de">Deutsch</option><option value="ja">日本語</option></select></div>
+<p class="bms-sync" style="margin:10px 0"></p><div id="sampleBar"></div>
+
+<div class="stats" id="kpis"></div>
+<div class="panel"><h3 data-i18n="bms_lead">Lead</h3>
+<div class="addrow"><input id="ldName" data-i18n-ph="bms_name" placeholder="Name"><input id="ldPhone" data-i18n-ph="bms_phone" placeholder="Phone">
+<input id="ldSource" placeholder="Source"><input id="ldFollow" type="date">
+<button type="button" class="mainbtn" id="ldAdd">➕ <span data-i18n="bms_add">Add</span></button>
+<button type="button" class="tab" onclick="exportLeads()">⬇️ <span data-i18n="bms_export_csv">Export CSV</span></button></div>
+<div style="overflow-x:auto"><table class="tbl"><thead><tr><th data-i18n="bms_name">Name</th><th data-i18n="bms_phone">Phone</th>
+<th>Source</th><th data-i18n="bms_followup">Follow-up date</th><th data-i18n="bms_status">Status</th><th></th></tr></thead>
+<tbody id="ldBody"></tbody></table></div></div>
+<div class="panel"><h3 data-i18n="bms_deal">Deal</h3>
+<div class="addrow"><input id="dlTitle" data-i18n-ph="bms_deal_title" placeholder="Deal title">
+<input id="dlCust" data-i18n-ph="bms_customer" placeholder="Customer"><input id="dlValue" type="number" data-i18n-ph="bms_value" placeholder="Value">
+<input id="dlFollow" type="date"><button type="button" class="mainbtn" id="dlAdd">➕ <span data-i18n="bms_add">Add</span></button></div>
+<h3 data-i18n="bms_pipeline">Pipeline</h3><div id="pipe" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px"></div></div>
+
+<p class="meta" data-i18n="bms_approval_note">Nothing is sent or charged without your approval.</p>
+</div></div>
+<script>
+function setLang(l){var c=localStorage.getItem("lang")||"en";localStorage.setItem("lang",l);if(c!==l)location.reload();}
+async function logout(){try{var c=BMS.sb();if(c)await c.auth.signOut();}catch(e){}location.href="/login.html";}
+try{document.getElementById("langSelect").value=localStorage.getItem("lang")||"en";}catch(e){}
+function sampleBar(){var el=document.getElementById("sampleBar");if(!el)return;
+ if(BMS.hasSamples()){el.innerHTML='<p class="meta">🧪 <span data-i18n="bms_sample_note">Sample data is only for trying things out. Replace it with your real business data.</span> <button type="button" class="tab" onclick="BMS.clearSamples();location.reload()"><span data-i18n="bms_clear_sample">Clear sample data</span></button></p>';BMS.applyLang();}}
+function esc(s){return BMS.esc(s);} function M(n){return BMS.money(n);} function T(k,f){return BMS.t(k,f);}
+function val(id){var e=document.getElementById(id);return e?e.value:"";} function num(id){return parseFloat(val(id))||0;}
+
+var ld=BMS.store("leads"),dl=BMS.store("deals");
+BMS.seedIfEmpty("leads",[{name:"Hassan Traders",phone:"0300-6666666",source:"Walk-in",status:"new",followup_date:BMS.today()},
+ {name:"Noor Boutique",phone:"0300-7777777",source:"Referral",status:"contacted",followup_date:BMS.today()}]);
+BMS.seedIfEmpty("deals",[{title:"Monthly supply order",customer_name:"City Traders",value:150000,stage:"quoted",followup_date:BMS.today()},
+ {title:"New branch setup",customer_name:"Noor Boutique",value:80000,stage:"new",followup_date:BMS.today()}]);
+var STAGES=["new","contacted","quoted","won","lost"];
+function render(){var leads=ld.all(),deals=dl.all();
+ var won=deals.filter(function(d){return d.stage==="won";}).reduce(function(a,d){return a+(parseFloat(d.value)||0);},0);
+ var pipe=deals.filter(function(d){return d.stage!=="won"&&d.stage!=="lost";}).reduce(function(a,d){return a+(parseFloat(d.value)||0);},0);
+ document.getElementById("kpis").innerHTML=
+ '<div class="stat"><b>'+leads.length+'</b><span data-i18n="bms_lead">Lead</span></div>'
+ +'<div class="stat"><b>'+M(pipe)+'</b><span data-i18n="bms_pipeline">Pipeline</span></div>'
+ +'<div class="stat"><b>'+M(won)+'</b><span>Won</span></div>';
+ document.getElementById("ldBody").innerHTML=leads.map(function(r){
+  var over=r.followup_date&&r.followup_date<BMS.today()&&r.status!=="won"&&r.status!=="lost";
+  return '<tr'+(over?' class="lowrow"':"")+"><td>"+esc(r.name)+(r.sample?' <span class="soon">sample</span>':"")
+  +"</td><td>"+esc(r.phone)+"</td><td>"+esc(r.source)+"</td><td>"+esc(r.followup_date)+(over?" ⚠️":"")+"</td><td>"
+  +'<select onchange="ldStatus(\''+r.id+'\',this.value)">'
+  +STAGES.map(function(s){return '<option value="'+s+'"'+(r.status===s?" selected":"")+">"+s+"</option>";}).join("")
+  +'</select></td><td><button type="button" class="tab" onclick="delLd(\''+r.id+'\')">🗑️</button></td></tr>';}).join("");
+ document.getElementById("pipe").innerHTML=STAGES.map(function(stage){
+  var rows=deals.filter(function(d){return d.stage===stage;});
+  var sum=rows.reduce(function(a,d){return a+(parseFloat(d.value)||0);},0);
+  return '<div class="card"><h4>'+stage+" · "+rows.length+"</h4><p><b>"+M(sum)+"</b></p>"
+   +rows.map(function(d){var i=STAGES.indexOf(stage);
+     return '<div style="border-top:1px solid #e6efe9;padding:8px 0"><b>'+esc(d.title)+"</b><br>"+esc(d.customer_name)
+     +"<br>"+M(d.value)+(d.sample?' <span class="soon">sample</span>':"")+"<br>"
+     +(i>0?'<button type="button" class="tab" onclick="moveDeal(\''+d.id+'\',-1)">◀</button> ':"")
+     +(i<STAGES.length-1?'<button type="button" class="tab" onclick="moveDeal(\''+d.id+'\',1)">▶</button> ':"")
+     +'<button type="button" class="tab" onclick="delDl(\''+d.id+'\')">🗑️</button></div>';}).join("")+"</div>";}).join("");
+ BMS.applyLang();}
+function ldStatus(id,st){ld.update(id,{status:st});render();}
+function delLd(id){if(confirm(T("bms_confirm_delete","Delete this record?"))){ld.remove(id);render();}}
+function moveDeal(id,d){var r=dl.all().filter(function(x){return x.id===id;})[0];if(!r)return;
+ var i=Math.min(STAGES.length-1,Math.max(0,STAGES.indexOf(r.stage)+d));dl.update(id,{stage:STAGES[i]});render();}
+function delDl(id){if(confirm(T("bms_confirm_delete","Delete this record?"))){dl.remove(id);render();}}
+document.getElementById("ldAdd").onclick=function(){if(!val("ldName").trim())return;
+ ld.add({name:val("ldName"),phone:val("ldPhone"),source:val("ldSource"),status:"new",followup_date:val("ldFollow")});render();};
+document.getElementById("dlAdd").onclick=function(){if(!val("dlTitle").trim())return;
+ dl.add({title:val("dlTitle"),customer_name:val("dlCust"),value:num("dlValue"),stage:"new",followup_date:val("dlFollow")});render();};
+function exportLeads(){BMS.csv("leads.csv",["Name","Phone","Source","Follow-up","Status"],
+ ld.all().map(function(r){return[r.name,r.phone,r.source,r.followup_date,r.status];}));}
+sampleBar();render();ld.pull(render);dl.pull(render);
+
+</script>
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(function(){});}</script>
+<script src="/lang.js?v=bms9"></script><script src="/support.js?v=bms9"></script>
+<script src="branleash-hub.js" defer></script></body></html>

@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><link rel="manifest" href="/manifest.json?v=bmsv9"><link rel="icon" href="/favicon.ico?v=bmsv9" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v9"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v9"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v9">
+<meta charset="utf-8">
+<meta name="description" content="Branleash BMS — Business Management System by HiFive Matrix: HRMS, accounting, inventory, POS, booking, payroll, CRM, support and branches, in your own language.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <meta name="theme-color" content="#0a7d4f">
+  
+<title>AI Composer — BMS</title>
+<script src="/lang.js?v=bms9"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: Arial, sans-serif; background:#F2F7F4; margin:0; min-height:100vh; }
+  .layout { display:flex; min-height:100vh; }
+  .sidebar { width:230px; background:#0a7d4f; color:white; padding:20px 14px; display:flex; flex-direction:column; }
+  .brand { font-size:20px; font-weight:800; text-align:center; margin-bottom:4px; }
+  .brandsub { font-size:12px; text-align:center; opacity:.85; margin-bottom:22px; }
+  .sidebar a { display:block; color:white; text-decoration:none; padding:12px 14px; border-radius:10px; margin:4px 0; font-size:15px; font-weight:600; }
+  .sidebar a:hover { background:rgba(255,255,255,.15); }
+  .sidebar a.active { background:white; color:#0a7d4f; }
+  .sidebar .spacer { flex:1; }
+  .logout { width:100%; padding:12px; background:transparent; color:white; border:2px solid white; border-radius:10px; font-size:15px; cursor:pointer; }
+  .logout:hover { background:rgba(255,255,255,.15); }
+  .main { flex:1; padding:24px; max-width:900px; margin:0 auto; width:100%; }
+  h1 { color:#0a7d4f; margin:0 0 16px 0; font-size:28px; }
+  .panel { background:white; border-radius:14px; padding:20px; box-shadow:0 4px 18px rgba(10,125,79,.12); margin-bottom:20px; }
+  .panel h3 { color:#0a7d4f; margin-top:0; }
+  textarea { width:100%; padding:12px; margin:7px 0; border:1px solid #ccc; border-radius:8px; font-size:16px; font-family:Arial; }
+  textarea:focus { outline:2px solid #0a7d4f; border-color:#0a7d4f; }
+  select, input[type=text] { width:100%; padding:12px; margin:7px 0; border:1px solid #ccc; border-radius:8px; font-size:16px; }
+  .toolrow { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
+  .toolbtn { flex:1 1 150px; padding:12px; background:white; color:#0a7d4f; border:2px solid #0a7d4f; border-radius:10px; font-size:15px; font-weight:bold; cursor:pointer; }
+  .toolbtn:hover { background:#e8f6ef; }
+  .toolbtn.recording { background:#c62828; color:white; border-color:#c62828; }
+  .counter { background:#e8f6ef; border:1px solid #0a7d4f; border-radius:10px; padding:10px; font-size:15px; color:#0a7d4f; font-weight:bold; }
+  .spellbox { background:#fff8e1; border:1px solid #f57f17; border-radius:10px; padding:12px; margin-top:10px; display:none; }
+  .spellbox button { padding:8px 14px; background:#f57f17; color:white; border:none; border-radius:8px; font-weight:bold; cursor:pointer; margin-top:8px; }
+  .template { border:1px solid #e0e0e0; border-radius:10px; padding:12px; margin:8px 0; background:#fafafa; cursor:pointer; }
+  .template:hover { border-color:#0a7d4f; }
+  .template b { color:#0a7d4f; }
+  .prevnext { display:flex; justify-content:space-between; margin-top:10px; }
+  .prevnext a { padding:10px 16px; border:2px solid #0a7d4f; border-radius:10px; color:#0a7d4f; text-decoration:none; font-weight:bold; background:white; }
+  #msg { font-weight:bold; color:#0a7d4f; }
+  .meta { color:#777; font-size:13px; }
+/* v85: formatted AI plan — headings, bullets and budget table (replaces raw markdown text). */
+.ai-plan h3{color:#0a7d4f;margin:16px 0 6px;font-size:17px}
+.ai-plan h3:first-child{margin-top:0}
+.ai-plan h4{color:#0a7d4f;margin:14px 0 4px;font-size:15px}
+.ai-plan p{margin:6px 0;line-height:1.6;font-size:15px;color:#333}
+.ai-plan ul,.ai-plan ol{margin:6px 0 6px 20px;padding:0;line-height:1.6;font-size:15px;color:#333}
+.ai-plan li{margin:3px 0}
+.ai-plan table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}
+.ai-plan th,.ai-plan td{border:1px solid #d7e9dd;padding:8px 10px;text-align:left}
+.ai-plan th{background:#e8f6ef;color:#0a7d4f}
+.ai-plan code{background:#f1f1f1;border-radius:4px;padding:1px 5px;font-size:13px}
+
+  @media (max-width: 760px) {
+    .layout { flex-direction:column; }
+    .sidebar { width:100%; flex-direction:row; flex-wrap:wrap; align-items:center; padding:12px; }
+    .brand, .brandsub { width:100%; }
+    .sidebar a { flex:1 1 30%; text-align:center; padding:10px 6px; font-size:14px; }
+    .sidebar .spacer { display:none; }
+    .logout { flex:1 1 30%; padding:10px 6px; font-size:14px; }
+    .main { padding:16px; }
+  }
+</style>
+<script>
+// Theme flash fix — apply saved colours BEFORE the page paints (no wait)
+try{
+  var _t = JSON.parse(localStorage.getItem('lm_theme') || '{}');
+  function _lum(h){try{h=String(h).replace('#','');if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];var r=parseInt(h.substr(0,2),16)/255,g=parseInt(h.substr(2,2),16)/255,b=parseInt(h.substr(4,2),16)/255;function f(v){return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);}return 0.2126*f(r)+0.7152*f(g)+0.0722*f(b);}catch(e){return 0;}}
+  function _on(h){return _lum(h)>0.25?'#1a1a1a':'#ffffff';}
+  function _ink(h){return _lum(h)>0.25?'#1a1a1a':h;}
+  if (_t.color){
+    var _css = 'body{background:linear-gradient(135deg,'+(_t.bg1||'#e8f5ee')+','+(_t.bg2||'#ffffff')+' 60%,'+(_t.bg1||'#e8f5ee')+')!important} '
+      + '.sidebar{background:'+(_t.sidebar||_t.color)+'!important} '
+      + 'h1,h2,h3{color:'+(_t.heading||_t.color)+'!important} button{background:'+(_t.button||_t.color)+'!important;color:#ffffff!important} '
+      + '.stat{border-top:4px solid '+(_t.button||_t.color)+'!important} .stat b{color:'+(_t.button||_t.color)+'!important} '
+      + '.topbar{background:'+(_t.sidebar||_t.color)+'!important} .hero,.cta{background:linear-gradient(135deg,'+_t.color+','+_t.color+')!important} '
+      + '.hero h1,.hero h2,.cta h1,.cta h2{color:#ffffff!important} .btn.green,.stepnum{background:'+(_t.button||_t.color)+'!important} .btn.white{color:'+(_t.button||_t.color)+'!important} '
+      + '.refreshbtn,.toolbtn{background:#ffffff!important;color:'+(_t.button||_t.color)+'!important;border-color:'+(_t.button||_t.color)+'!important} '
+      + '.prevnext a{color:'+(_t.button||_t.color)+'!important;border-color:'+(_t.button||_t.color)+'!important} .link{color:'+(_t.button||_t.color)+'!important} .barfill{background:'+(_t.button||_t.color)+'!important} '
+      + 'input:focus,select:focus,textarea:focus{outline-color:'+(_t.button||_t.color)+'!important;border-color:'+(_t.button||_t.color)+'!important} '
+      + 'summary,.campaign b,.row b,.cell b{color:'+(_t.heading||_t.color)+'!important} '
+      + '.tabs button,.toggle button{background:#ffffff!important;color:'+(_t.button||_t.color)+'!important;border-color:'+(_t.button||_t.color)+'!important} '
+      + '.tabs button.active,.toggle button.on{background:'+(_t.button||_t.color)+'!important;color:#ffffff!important;border-color:'+(_t.button||_t.color)+'!important} '
+      + 'button[id^="tab_"]:not(.tab-off),button[id^="reptab_"]:not(.tab-off){color:#ffffff!important} '
+      + '.chip{background:'+(_t.bg1||'#e8f5ee')+'!important;color:'+(_t.button||_t.color)+'!important;border-color:'+(_t.button||_t.color)+'!important} '
+      + '.resumebtn,.rejectbtn,.pausebtn,.cancelbtn,.danger{background:#ffffff!important} '
+      + '.linkbtn,.svc a.btn{background:'+(_t.button||_t.color)+'!important;color:#ffffff!important} '
+      + '.styleBtn{background:#ffffff!important;color:'+(_t.button||_t.color)+'!important;border-color:'+(_t.button||_t.color)+'!important} '
+      + '.styleBtn.on{background:'+(_t.button||_t.color)+'!important;color:#ffffff!important} '
+      + 'button[onclick="resetTheme()"]{background:#ffffff!important;color:'+(_t.button||_t.color)+'!important;border-color:'+(_t.button||_t.color)+'!important} '
+      + '.resumebtn{color:#1565c0!important}.rejectbtn,.pausebtn,.cancelbtn,.danger{color:#c62828!important} '
+      + '.btn.ghost,.varbtn{background:#ffffff!important;color:'+(_t.button||_t.color)+'!important;border:2px solid '+(_t.button||_t.color)+'!important} '
+      + '.sb-chips button{background:#ffffff!important;color:'+(_t.button||_t.color)+'!important;border-color:'+(_t.button||_t.color)+'!important} '
+      + '.sb-head button{background:transparent!important} '
+      + 'button{color:'+_on(_t.button||_t.color)+'!important} '
+      + '.tabs button,.toggle button,.styleBtn,.btn.ghost,.varbtn,.sb-chips button,.refreshbtn,.toolbtn,button[onclick="resetTheme()"],.prevnext a,.link,.stat b,.btn.white{color:'+_ink(_t.button||_t.color)+'!important} '
+      + '.tabs button.active,.toggle button.on,.styleBtn.on,.linkbtn,.svc a.btn,.actions a,.btn.green,.stepnum,.sb-head button,button[id^="tab_"]:not(.tab-off),button[id^="reptab_"]:not(.tab-off){color:'+_on(_t.button||_t.color)+'!important} '
+      + 'h1,h2,h3,summary,.campaign b,.row b,.cell b{color:'+_ink(_t.heading||_t.color)+'!important} '
+      + '.hero,.cta,.hero h1,.hero h2,.cta h1,.cta h2{color:'+_on(_t.color)+'!important} '
+      + '.chip{color:'+(_lum(_t.bg1||'#e8f5ee')>0.25?_ink(_t.button||_t.color):'#ffffff')+'!important} '
+      + '.sidebar a,.brand,.logout,.topbar a,.topbar h1,.topbar h2,.topbar h3{color:'+_on(_t.sidebar||_t.color)+'!important} '
+      + '.sidebar a.active{background:#ffffff!important;color:'+_ink(_t.sidebar||_t.color)+'!important} '
+      + '.logout{border-color:'+_on(_t.sidebar||_t.color)+'!important}';
+    var _st = document.createElement('style');
+    _st.textContent = _css;
+    document.head.appendChild(_st);
+    var _m = document.querySelector('meta[name="theme-color"]'); if (_m) _m.content = _t.color;
+  }
+}catch(e){}
+</script>
+<style>
+/* Mobile-friendly overrides */
+img,video{max-width:100%;height:auto}
+@media (max-width:760px){
+  .layout{flex-direction:column!important}
+  .sidebar{width:100%!important;flex-direction:row!important;flex-wrap:nowrap!important;overflow-x:auto!important;align-items:center!important;padding:10px!important;gap:6px;position:sticky;top:0;z-index:900;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .sidebar::-webkit-scrollbar{display:none}
+  .brand{width:auto!important;flex:0 0 auto;font-size:16px!important;margin:0 4px 0 0!important;white-space:nowrap}
+  .brandsub{display:none!important}
+  .sidebar a{flex:0 0 auto!important;white-space:nowrap;padding:9px 12px!important;font-size:14px!important;margin:0!important}
+  .sidebar .spacer{display:none!important}
+  .logout{flex:0 0 auto!important;width:auto!important;padding:9px 12px!important;font-size:14px!important;white-space:nowrap}
+  .main{padding:14px!important}
+  .panel{padding:16px!important}
+  h1{font-size:24px!important}
+  input,select,textarea{font-size:16px!important}
+  button{min-height:44px}
+  .addrow input,.addrow select{flex:1 1 100%!important}
+  .card{margin:16px 12px!important;padding:22px!important}
+  .stats{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))!important}
+}
+</style>
+<link rel="preconnect" href="https://knobvpnvbvdgogkmldby.supabase.co" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="dns-prefetch" href="https://knobvpnvbvdgogkmldby.supabase.co">
+<link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+<style id="logo-polish">
+img[src*="s2/favicons"]{object-fit:contain!important;flex:0 0 auto!important;vertical-align:middle}
+button:has(>img[src*="s2/favicons"]){display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;line-height:1.2!important}
+button:has(>img[src*="s2/favicons"]) img{width:20px!important;height:20px!important;border-radius:5px!important}
+.acct-chip{display:inline-flex!important;align-items:center!important;gap:7px!important;line-height:1.2!important}
+.acct-chip img{width:18px!important;height:18px!important;border-radius:4px!important}
+.logo-card{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:6px!important;height:100%}
+.logo-card>img[src*="s2/favicons"]{width:48px!important;height:48px!important;border-radius:12px!important;margin-bottom:4px!important}
+.logo-card p{flex:1}
+.card .icon{display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;min-height:56px!important;margin-bottom:10px!important}
+.card .icon img[src*="s2/favicons"]{border-radius:10px!important}
+h1 img[src*="s2/favicons"],h3 img[src*="s2/favicons"],b img[src*="s2/favicons"]{vertical-align:-4px!important}
+label img[src*="s2/favicons"]{vertical-align:-3px!important}
+</style>
+<script src="/conn.js?v=bms9"></script><script src="/media.js?v=bms9"></script><script src="/world-channels.js?v=bms9"></script><script src="/bms.js?v=bms9"></script></head>
+<body>
+<div class="layout">
+  <div class="sidebar">
+<div class="brand">🌿 Branleash</div>
+<div class="brandsub">BMS · Business Management<br>Business, On Your Command.</div>
+<a href="/dashboard.html" data-i18n="nav_dashboard">🏠 Dashboard</a>
+<a href="/command.html" data-i18n="nav_command">🎯 Command Center</a>
+<a href="/modules.html" data-i18n="nav_modules">🧩 Modules</a>
+<a href="/contacts.html" data-i18n="nav_contacts">👥 Customers & Suppliers</a>
+<a href="/crm.html"><span aria-hidden="true">🤝</span> <span data-i18n="bms_crm_lite">CRM-lite</span></a>
+<a href="/services.html" data-i18n="nav_services">📦 Products & Services</a>
+<a href="/inventory.html" data-i18n="nav_channels">📦 Inventory</a>
+<a href="/pos.html" data-i18n="nav_pos">🛒 Point of Sale (POS)</a>
+<a href="/accounting.html" data-i18n="nav_accounting">🧮 Accounting</a>
+<a href="/campaigns.html" data-i18n="nav_campaigns">🧾 Sales & Invoices</a>
+<a href="/booking.html" data-i18n="nav_planner">📅 Appointments & Bookings</a>
+<a href="/hrms.html" data-i18n="nav_hrms">🧑‍💼 HRMS</a>
+<a href="/team.html" data-i18n="nav_team">👥 Staff & Team</a>
+<a href="/payroll.html"><span aria-hidden="true">💵</span> <span data-i18n="bms_payroll">Payroll</span></a>
+<a href="/support-desk.html"><span aria-hidden="true">🎧</span> <span data-i18n="bms_support_desk">Support Desk</span></a>
+<a href="/branches.html"><span aria-hidden="true">🏢</span> <span data-i18n="bms_branches">Multi-branch</span></a>
+<a href="/approvals.html" data-i18n="nav_approvals">✅ Approvals</a>
+<a href="/inbox.html" data-i18n="nav_inbox">💬 Inbox</a>
+<a href="/social_inbox.html" data-i18n="nav_social_inbox">💬 Social Inbox</a>
+<a href="/reports.html" data-i18n="nav_reports">📊 Reports</a>
+<a href="/composer.html" class="active" aria-current="page" data-i18n="nav_composer">✍️ AI Composer</a>
+<a href="/integrations.html" data-i18n="nav_integrations">🔌 Integrations</a>
+<a href="/reviews.html" data-i18n="nav_reviews">⭐ Reviews</a>
+<a href="/subscription.html" data-i18n="nav_subscription">💳 Subscription</a>
+<a href="/agency.html" data-i18n="nav_agency">🏢 Agency</a>
+<a href="/guide.html" data-i18n="nav_guide">📖 User Guide</a>
+<a href="/faq.html" data-i18n="nav_faq">❓ FAQs</a>
+<button type="button" class="logout" onclick="logout()" data-i18n="logout">Logout</button></div>
+
+  <div class="main">
+    <h1 data-i18n="page_composer">AI Message Composer</h1>
+
+    <div class="panel">
+      <h3 data-i18n="writeMsg">✍️ Write your message</h3>
+      <select id="msgLang" onchange="updateCounter()">
+        <option value="en-US">English</option>
+        <option value="ur">Urdu (اردو)</option>
+        <option value="ar">Arabic (العربية)</option>
+        <option value="fa">Persian (فارسی)</option>
+        <option value="hi">Hindi</option>
+        <option value="bn">Bengali</option>
+        <option value="es">Spanish</option>
+        <option value="fr">French</option>
+        <option value="pt">Portuguese</option>
+        <option value="tr">Turkish</option>
+        <option value="id">Indonesian</option>
+        <option value="zh">Mandarin</option>
+        <option value="ru">Russian</option>
+        <option value="de">German</option>
+        <option value="ja">Japanese</option>
+      </select>
+      <p style="margin:14px 0 4px;font-weight:bold;">🤖 AI options — the AI writes using your business details.</p>
+      <label style="font-weight:bold;">Channel</label>
+      <select id="aiChannel">
+        <option value="whatsapp">WhatsApp</option>
+        <option value="email">Email</option>
+        <option value="sms">SMS</option>
+      </select>
+      <label style="font-weight:bold;">Tone</label>
+      <select id="aiTone">
+        <option value="friendly">Friendly</option>
+        <option value="professional">Professional</option>
+        <option value="urgent">Urgent</option>
+        <option value="festive">Festive</option>
+      </select>
+      <label style="font-weight:bold;">Goal / Offer</label>
+      <input id="aiGoal" type="text" placeholder="Goal / offer, e.g. 30% off this week">
+      <textarea id="msgText" rows="6" placeholder="Type your campaign message here... or use 🎤 Voice to speak it." data-i18n-ph="ph_composer" oninput="updateCounter()"></textarea>
+      <div class="counter" id="counterBox">Characters: 0 • SMS parts: 0 • WhatsApp: OK</div>
+      <div id="aiPreview" class="ai-plan" style="display:none;margin-top:12px;background:#f7faf8;border:1px solid #e0ece4;border-radius:10px;padding:14px;"></div>
+      <div class="toolrow">
+        <button type="button" class="toolbtn" onclick="checkSpelling()" data-i18n="spellingCheck">🔤 Spelling Check</button>
+        <button type="button" class="toolbtn" id="voiceBtn" onclick="toggleVoice()" data-i18n="voiceDraft">🎤 Voice Draft</button>
+        <button type="button" class="toolbtn" onclick="copyMessage()" data-i18n="copyMsg">📋 Copy Message</button>
+        <button type="button" class="toolbtn" onclick="saveDraft()" data-i18n="saveDraft">💾 Save Draft</button>
+        <button type="button" class="toolbtn" onclick="aiWrite()" style="background:#0a7d4f;color:#fff;">🤖 AI Write For Me</button>
+      </div>
+      <div class="spellbox" id="spellBox">
+        <b>Spelling suggestions:</b>
+        <div id="spellList"></div>
+        <button type="button" onclick="applyFixes()" data-i18n="applyFixes">Apply All Fixes</button>
+      </div>
+      <p class="meta">Alignment is automatic: Urdu/Arabic/Persian messages switch to right-to-left. Spelling works in all 15 languages.</p>
+      <p id="msg"></p>
+    </div>
+
+    <div class="panel">
+      <h3 data-i18n="imgCompressor">🖼️ Image Compressor</h3>
+      <input type="file" id="imgInput" accept="image/*" onchange="compressImage()" style="width:100%;padding:10px;border:1px dashed #0a7d4f;border-radius:8px;">
+      <p id="imgInfo" class="meta">Choose an image — it will be compressed for fast WhatsApp sending.</p>
+      <a id="imgDownload" style="display:none;color:#0a7d4f;font-weight:bold;" download="compressed.jpg" data-i18n="downloadImg">⬇️ Download compressed image</a>
+    </div>
+
+    <div class="panel">
+      <h3 data-i18n="readyDrafts">📝 Ready-Made Drafts (tap to use)</h3>
+      <div class="template" onclick="useTemplate(this)"><b>Special Offer</b><p>🎉 Special Offer! Get {discount} OFF on {service} this week only. Reply YES to book your slot today!</p></div>
+      <div class="template" onclick="useTemplate(this)"><b>Appointment Reminder</b><p>⏰ Reminder: Your appointment with {business} is on {date} at {time}. Reply CONFIRM to confirm or RESCHEDULE to change.</p></div>
+      <div class="template" onclick="useTemplate(this)"><b>New Service Launch</b><p>✨ Great news! {business} now offers {service}. Be the first to try it — reply INFO for details!</p></div>
+      <div class="template" onclick="useTemplate(this)"><b>Thank You + Review</b><p>🙏 Thank you for choosing {business}! We would love your feedback. Reply with a ⭐ rating from 1 to 5.</p></div>
+      <div class="template" onclick="useTemplate(this)"><b>Urdu Offer (اردو)</b><p>🎉 خصوصی آفر! اس ہفتے {service} پر {discount} رعایت۔ اپنا وقت بک کرنے کے لیے YES لکھ کر بھیجیں!</p></div>
+    </div>
+
+    <div class="panel">
+      <h3 data-i18n="tpl_create">💾 Saved Templates — Create Template</h3>
+      <input id="tplName" placeholder="Template name (e.g. Eid Offer)" data-i18n-ph="ph_tplName">
+      <select id="tplChannel">
+        <option value="whatsapp">WhatsApp</option>
+        <option value="email">Email</option>
+        <option value="sms">SMS</option>
+      </select>
+      <textarea id="tplBody" rows="4" placeholder="Message text — use {name}, {city}, {phone} for personalisation" data-i18n-ph="ph_tplBody"></textarea>
+      <div style="margin:6px 0;">
+        <button type="button" class="varbtn" style="width:auto;padding:6px 12px;margin:2px;" onclick="insertVar('{name}')">{name}</button>
+        <button type="button" class="varbtn" style="width:auto;padding:6px 12px;margin:2px;" onclick="insertVar('{city}')">{city}</button>
+        <button type="button" class="varbtn" style="width:auto;padding:6px 12px;margin:2px;" onclick="insertVar('{phone}')">{phone}</button>
+        <button type="button" class="varbtn" style="width:auto;padding:6px 12px;margin:2px;" onclick="insertVar('{business}')">{business}</button>
+        <button type="button" class="varbtn" style="width:auto;padding:6px 12px;margin:2px;" onclick="LM_listen(document.getElementById('tplBody'))">🎙️</button>
+      </div>
+      <p class="meta" data-i18n="tpl_note">WhatsApp templates need Meta approval after connection. Email &amp; SMS templates can be used right away.</p>
+      <button type="button" class="mainbtn" onclick="saveTemplate()" data-i18n="tpl_save">💾 Save Template</button>
+      <button type="button" class="mainbtn" style="background:#888;" onclick="clearForm()" data-i18n="tpl_clear">Clear</button>
+    </div>
+
+    <div class="panel">
+      <h3 data-i18n="tpl_list">My Templates</h3>
+      <div id="tplList"></div>
+    </div>
+
+    <div class="prevnext">
+      <a href="/campaigns.html" data-i18n="prev">← Previous</a>
+      <a href="/inbox.html" data-i18n="next">Next →</a>
+    </div>
+  </div>
+</div>
+<script>
+const URL_ = "https://knobvpnvbvdgogkmldby.supabase.co";
+const KEY_ = "sb_publishable_X6wRW5Z4zvMg-bndKplOcA_s9CcRtIa"; // publishable key (same as Branleash/SCCMS) — RLS protects data
+const sb = (window.supabase && KEY_) ? window.supabase.createClient(URL_, KEY_) : null;
+let myBusiness = null;
+let spellFixes = [];
+/* v81: business loading (same pattern as campaigns.html/contacts.html). In v80 this page
+   called loadMyBusiness()/esc()/t() but never defined them, so Save Template / My Templates
+   threw a ReferenceError on load. These definitions fix that. */
+function t(k){ const l = localStorage.getItem("lang") || "en"; return (LM_LANG[l] && LM_LANG[l][k]) || LM_LANG.en[k] || k; }
+function esc(s){ return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
+async function loadMyBusiness(){
+  const { data: { user } } = await sb.auth.getUser();
+  if (!user){ say("Please sign in first from the main page."); return false; }
+  const { data: mem } = await sb.from("team_members").select("business_id, role").eq("auth_user_id", user.id).maybeSingle();
+  let biz = null;
+  if (mem) {
+    const { data: tb } = await sb.from("businesses").select("*").eq("id", mem.business_id).maybeSingle();
+    biz = tb ? [tb] : null;
+    window.TEAM_ROLE = mem.role;
+  } else {
+    const { data: ob } = await sb.from("businesses").select("*").eq("auth_user_id", user.id);
+    biz = ob;
+  }
+  if (!biz || biz.length === 0){ say("Business profile not found. Please complete your profile on the main page first."); return false; }
+  myBusiness = biz.find(x => x.id === localStorage.getItem("lm_business_id")) || biz[0]; window.MY_BUSINESSES = biz;
+  if (window.TEAM_ROLE) {
+    const _tb = document.createElement("div");
+    _tb.style.cssText = "background:#fff3cd;border:1px solid #f5a623;border-radius:10px;padding:10px 14px;margin:0 0 14px;font-size:14px;";
+    _tb.innerHTML = "👥 You are viewing <b>" + esc(myBusiness.name || "this business") + "</b> as a team member (<b>" + esc(window.TEAM_ROLE) + "</b>).";
+    const _main = document.querySelector(".main");
+    if (_main && !_main.querySelector("[data-team-banner]")) { _tb.setAttribute("data-team-banner", "1"); _main.insertBefore(_tb, _main.firstChild); }
+  }
+  return true;
+}
+/* v81 AI context helpers — same safe-memory rules as command.html: counts and titles only,
+   never contact names, phones or emails. Caps keep every prompt under the ai-draft 2000-char slice. */
+function lmClean(s, max){
+  return String(s == null ? "" : s).replace(/[\r\n\t]+/g, " ").replace(/\s+/g, " ").trim().slice(0, max || 120);
+}
+function lmGetPlans(key){
+  try { return JSON.parse(localStorage.getItem(key) || "[]"); } catch(e){ return []; }
+}
+function lmPrevWork(campaigns){
+  var parts = [];
+  try {
+    var ap = lmGetPlans("lm_approved_plans").slice(-3);
+    var pp = lmGetPlans("lm_pending_plans").slice(-3);
+    if (ap.length) parts.push("Approved plans: " + ap.map(function(p){ return '"' + lmClean(p.command, 60) + '"'; }).join("; "));
+    if (pp.length) parts.push("Plans awaiting approval: " + pp.map(function(p){ return '"' + lmClean(p.command, 60) + '"'; }).join("; "));
+  } catch(e) {}
+  var camps = campaigns || [];
+  if (camps.length) parts.push("Recent campaigns: " + camps.map(function(c){ return lmClean(c.name, 50) + " (" + lmClean(c.channel, 12) + ", " + lmClean(c.status, 12) + ")"; }).join("; "));
+  if (!parts.length) return "No previous plans or campaigns yet.";
+  return lmClean(parts.join(". "), 500);
+}
+async function lmRecentCampaigns(bizId){
+  try {
+    if (!bizId) return [];
+    var r = await sb.from("campaigns").select("name,channel,status").eq("business_id", bizId).order("created_at", { ascending: false }).limit(3);
+    return r.data || [];
+  } catch(e) { return []; }
+}
+let recognition = null;
+let recording = false;
+function say(t){ document.getElementById("msg").innerText = t; }
+async function logout(){
+  await sb.auth.signOut();
+  window.location.href = "/index.html";
+}
+function updateCounter(){
+  const pv = document.getElementById("aiPreview"); if (pv) pv.style.display = "none";
+  const ta = document.getElementById("msgText");
+  const text = ta.value;
+  const lang = document.getElementById("msgLang").value;
+  const rtl = ["ur","ar","fa"].includes(lang);
+  ta.style.direction = rtl ? "rtl" : "ltr";
+  ta.style.textAlign = rtl ? "right" : "left";
+  const chars = text.length;
+  const unicode = /[^\u0000-\u007F]/.test(text);
+  const perPart = unicode ? 70 : 160;
+  const parts = chars === 0 ? 0 : Math.ceil(chars / perPart);
+  let note = unicode ? " (Unicode/Urdu: 70 chars per SMS part)" : " (160 chars per SMS part)";
+  document.getElementById("counterBox").innerText = "Characters: " + chars + " • SMS parts: " + parts + note + " • WhatsApp: " + (chars <= 1024 ? "OK" : "Too long!");
+}
+async function checkSpelling(){
+  const text = document.getElementById("msgText").value.trim();
+  if (!text){ say("Write a message first."); return; }
+  say("Checking spelling...");
+  const lang = document.getElementById("msgLang").value;
+  const ltLang = { "en-US":"en-US", "ur":"ur", "ar":"ar", "fa":"fa", "hi":"hi", "bn":"bn", "es":"es", "fr":"fr", "pt":"pt", "tr":"tr", "id":"id", "zh":"zh-CN", "ru":"ru-RU", "de":"de-DE", "ja":"ja" }[lang] || "en-US";
+  try {
+    const res = await fetch("https://api.languagetool.org/v2/check", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: "text=" + encodeURIComponent(text) + "&language=" + encodeURIComponent(ltLang)
+    });
+    const data = await res.json();
+    spellFixes = [];
+    const list = document.getElementById("spellList");
+    if (!data.matches || data.matches.length === 0){
+      document.getElementById("spellBox").style.display = "none";
+      say("✅ No spelling mistakes found!");
+      return;
+    }
+    list.innerHTML = data.matches.map(m => {
+      const wrong = text.substr(m.offset, m.length);
+      const fix = (m.replacements && m.replacements[0]) ? m.replacements[0].value : "";
+      if (fix) spellFixes.push({ offset: m.offset, length: m.length, fix });
+      return '<div>• "<b>' + wrong + '</b>" → ' + (fix ? '<b>' + fix + '</b>' : '(check)') + ' <span class="meta">' + (m.message || "") + '</span></div>';
+    }).join("");
+    document.getElementById("spellBox").style.display = "block";
+    say(data.matches.length + " suggestion(s) found.");
+  } catch(e) {
+    say("Spelling service unavailable right now. Try again in a moment.");
+  }
+}
+function applyFixes(){
+  const ta = document.getElementById("msgText");
+  let text = ta.value;
+  spellFixes.sort((a,b) => b.offset - a.offset);
+  spellFixes.forEach(f => { text = text.substr(0, f.offset) + f.fix + text.substr(f.offset + f.length); });
+  ta.value = text;
+  document.getElementById("spellBox").style.display = "none";
+  updateCounter();
+  say("✅ Fixes applied!");
+}
+function toggleVoice(){
+  const btn = document.getElementById("voiceBtn");
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition){ say("Voice is not supported in this browser. Use Chrome."); return; }
+  if (recording){ recognition.stop(); return; }
+  recognition = new SpeechRecognition();
+  recognition.lang = document.getElementById("msgLang").value;
+  recognition.interimResults = false;
+  recognition.onresult = (e) => {
+    const spoken = e.results[0][0].transcript;
+    const ta = document.getElementById("msgText");
+    ta.value = (ta.value + " " + spoken).trim();
+    updateCounter();
+    say("🎤 Voice added!");
+  };
+  recognition.onend = () => { recording = false; btn.classList.remove("recording"); btn.innerText = "🎤 Voice Draft"; };
+  recognition.onerror = () => { recording = false; btn.classList.remove("recording"); btn.innerText = "🎤 Voice Draft"; say("Voice error — check microphone permission."); };
+  recognition.start();
+  recording = true;
+  btn.classList.add("recording");
+  btn.innerText = "🔴 Listening... tap to stop";
+}
+function copyMessage(){
+  const ta = document.getElementById("msgText");
+  ta.select();
+  document.execCommand("copy");
+  say("📋 Message copied! Paste it in your campaign template.");
+}
+async function aiWrite(){
+  const topic = prompt("What should the AI write about? Example: 30% off haircut this week, book on WhatsApp");
+  if (!topic) return;
+  say("🤖 AI is writing...");
+  /* v81: full business context + audience counts + previous work. Counts only — never
+     contact names, phones or emails. Caps keep the prompt under the ai-draft 2000-char slice. */
+  const channel = (document.getElementById("aiChannel") || {}).value || "whatsapp";
+  const tone = (document.getElementById("aiTone") || {}).value || "friendly";
+  const goal = lmClean((document.getElementById("aiGoal") || {}).value || "", 120);
+  const msgLang = document.getElementById("msgLang").value || "en-US";
+  const lang = localStorage.getItem("lang") || "en";
+  let biz = null, audience = "";
+  try {
+    if (myBusiness || await loadMyBusiness()) biz = myBusiness;
+    if (biz) {
+      const r = await sb.from("contacts").select("phone, email, opt_in").eq("business_id", biz.id).limit(100000);
+      const list = r.data || [];
+      const total = list.length;
+      const optin = list.filter(c => c.opt_in).length;
+      const withPhone = list.filter(c => c.phone && String(c.phone).replace(/\D/g, "").length >= 7).length;
+      const withEmail = list.filter(c => c.email && String(c.email).indexOf("@") > 0).length;
+      const waFit = list.filter(c => c.opt_in && c.phone && String(c.phone).replace(/\D/g, "").length >= 7).length;
+      const emailFit = list.filter(c => c.opt_in && c.email && String(c.email).indexOf("@") > 0).length;
+      audience = "Audience (counts only): " + total + " contacts, " + optin + " opt-in; " + waFit + " ready for WhatsApp, " + emailFit + " for Email, " + withPhone + " for SMS. ";
+    }
+  } catch(e) { /* Never block the draft on counts — the AI still writes with the rest of the context. */ }
+  const camps = await lmRecentCampaigns(biz && biz.id);
+  const b = biz || {};
+  const bizPart = biz
+    ? "Business: " + (lmClean(b.name, 60) || "not given") + " (" + (lmClean(b.sector || b.category || b.business_type, 40) || "not given") + ", " + (lmClean(b.city, 40) || "not given") + ", " + (lmClean(b.country, 40) || "not given") + "). "
+    : "Business details not given. ";
+  const fullPrompt = "You are the business AI inside BMS. " + bizPart +
+    "Channel: " + channel + ". Tone: " + tone + ". Goal/offer: " + (goal || "general promotion") + ". " +
+    audience +
+    "Write the message in " + msgLang + ". Use {name} placeholder for the customer name. Policy-safe, opt-in friendly, one clear call to action. " +
+    "STRICT RULE - Write ONLY what the topic asks for. No extra paragraphs, no extra sections, no story, no unrelated offer or advice. If the topic is one offer, write only that offer message. " +
+    "Keep it short and to the point: max about 80 words unless the customer asked for a longer message. No long paragraphs, no story. " +
+    "Previous work (do not repeat it; build on it): " + lmPrevWork(camps) + " " +
+    "Topic: " + lmClean(topic, 200);
+  try {
+    const { data, error } = await sb.functions.invoke("ai-draft", { body: { prompt: fullPrompt.slice(0, 2000), language: lang } });
+    if (error) throw error;
+    if (data && data.text){
+      document.getElementById("msgText").value = data.text;
+      updateCounter();
+      var pv = document.getElementById("aiPreview");
+      if (pv && typeof window.renderAiMarkdown === "function"){ pv.innerHTML = window.renderAiMarkdown(data.text); pv.style.display = "block"; }
+      say("✅ AI draft ready — written for your business. Review and edit before sending.");
+    } else {
+      say("AI is not connected yet. Owner: deploy the ai-draft function and set the Groq key in Supabase secrets.");
+    }
+  } catch(e){
+    say("AI is not connected yet. Owner: deploy the ai-draft function and set the Groq key in Supabase secrets.");
+  }
+}
+function saveDraft(){
+  localStorage.setItem("draft_message", document.getElementById("msgText").value);
+  say("💾 Draft saved on this device.");
+}
+function useTemplate(el){
+  const text = el.querySelector("p").innerText;
+  document.getElementById("msgText").value = text;
+  updateCounter();
+  say("Template loaded — replace {discount}, {service}, {business} with your details.");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function compressImage(){
+  const file = document.getElementById("imgInput").files[0];
+  if (!file) return;
+  if (window.BranleashFolder) window.BranleashFolder.saveCopy(file, "media");
+  const img = new Image();
+  img.onload = () => {
+    const canvas = document.createElement("canvas");
+    const maxW = 1024;
+    const scale = img.width > maxW ? maxW / img.width : 1;
+    canvas.width = img.width * scale;
+    canvas.height = img.height * scale;
+    canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+    canvas.toBlob(blob => {
+      const url = URL.createObjectURL(blob);
+      const dl = document.getElementById("imgDownload");
+      dl.href = url;
+      dl.style.display = "inline";
+      document.getElementById("imgInfo").innerText = "Original: " + Math.round(file.size/1024) + " KB → Compressed: " + Math.round(blob.size/1024) + " KB ✅";
+    }, "image/jpeg", 0.75);
+  };
+  img.src = URL.createObjectURL(file);
+}
+const savedDraft = localStorage.getItem("draft_message");
+if (savedDraft){ document.getElementById("msgText").value = savedDraft; }
+updateCounter();
+let editingId = null;
+function insertVar(v){
+  const el = document.getElementById("tplBody");
+  el.value = (el.value || "") + v;
+  el.focus();
+}
+function clearForm(){
+  editingId = null;
+  document.getElementById("tplName").value = "";
+  document.getElementById("tplBody").value = "";
+  say("");
+}
+async function saveTemplate(){
+  if (!myBusiness){
+    const ok = await loadMyBusiness();
+    if (!ok) return;
+  }
+  if (window.TEAM_ROLE){ say("Only the business owner can manage templates."); return; }
+  const name = document.getElementById("tplName").value.trim();
+  const body = document.getElementById("tplBody").value.trim();
+  const channel = document.getElementById("tplChannel").value;
+  if (!name || !body){ say("Template name and message text are required."); return; }
+  const row = { business_id: myBusiness.id, name: name, channel: channel, body: body, status: "draft" };
+  let error = null;
+  if (editingId){
+    const r = await sb.from("templates").update({ name: name, channel: channel, body: body }).eq("id", editingId);
+    error = r.error;
+  } else {
+    const r = await sb.from("templates").insert([row]);
+    error = r.error;
+  }
+  if (error){ say("Error: " + error.message); return; }
+  say("✅ Template saved.");
+  clearForm();
+  loadTemplates();
+}
+async function loadTemplates(){
+  if (!myBusiness){
+    const ok = await loadMyBusiness();
+    if (!ok) return;
+  }
+  const { data, error } = await sb.from("templates").select("*").eq("business_id", myBusiness.id).order("created_at", { ascending:false });
+  if (error){ say("Error: " + error.message); return; }
+  const box = document.getElementById("tplList");
+  const list = data || [];
+  if (list.length === 0){
+    box.innerHTML = '<div class="empty">' + esc(t("tpl_empty")) + '</div>';
+    return;
+  }
+  box.innerHTML = list.map(tp => {
+    const badge = tp.status === "approved" ? '<span class="badge live">Approved</span>' : '<span class="badge pending">Draft</span>';
+    const ownerBtns = window.TEAM_ROLE ? "" :
+      '<div class="rowbtns"><button type="button" onclick="editTemplate(\'' + tp.id + '\')">' + esc(t("tpl_edit")) + '</button>' +
+      '<button type="button" style="background:#c0392b;" onclick="deleteTemplate(\'' + tp.id + '\')">' + esc(t("tpl_delete")) + '</button></div>';
+    return '<div class="tpl"><b>' + esc(tp.name) + '</b> <span class="badge">' + esc(tp.channel || "") + '</span> ' + badge +
+      '<div class="meta">' + esc(t("tpl_status")) + ': ' + esc(tp.status || "draft") + '</div>' +
+      '<div style="margin-top:6px;white-space:pre-wrap;">' + esc(tp.body || "") + '</div>' + ownerBtns + '</div>';
+  }).join("");
+}
+async function editTemplate(id){
+  const { data } = await sb.from("templates").select("*").eq("id", id).maybeSingle();
+  if (!data) return;
+  editingId = data.id;
+  document.getElementById("tplName").value = data.name || "";
+  document.getElementById("tplBody").value = data.body || "";
+  document.getElementById("tplChannel").value = data.channel || "whatsapp";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+async function deleteTemplate(id){
+  if (window.TEAM_ROLE){ say("Only the business owner can manage templates."); return; }
+  if (!confirm("Delete this template?")) return;
+  const { error } = await sb.from("templates").delete().eq("id", id);
+  if (error){ say("Error: " + error.message); return; }
+  loadTemplates();
+}
+loadTemplates();
+</script>
+<script>
+// Universal theme — reads ALL owner colour settings, applies to this page
+(async function(){
+  try{
+    const { data } = await sb.from('settings').select('key,value');
+    const s = {}; (data||[]).forEach(r => s[r.key] = r.value);
+    const c = s.brand_color || '#0a7d4f';
+    const sidebar = s.color_sidebar || c;
+    const btn = s.color_button || c;
+    const head = s.color_heading || c;
+    const bg1 = s.color_bg1 || '#e8f5ee';
+    const bg2 = s.color_bg2 || '#ffffff';
+    const card = s.color_card || '#ffffff';
+    const style = s.theme_style || 'matte';
+  function _lum(h){try{h=String(h).replace('#','');if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];var r=parseInt(h.substr(0,2),16)/255,g=parseInt(h.substr(2,2),16)/255,b=parseInt(h.substr(4,2),16)/255;function f(v){return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);}return 0.2126*f(r)+0.7152*f(g)+0.0722*f(b);}catch(e){return 0;}}
+  function _on(h){return _lum(h)>0.25?'#1a1a1a':'#ffffff';}
+  function _ink(h){return _lum(h)>0.25?'#1a1a1a':h;}
+    try{ localStorage.setItem('lm_theme', JSON.stringify({color:c, sidebar:sidebar, button:btn, heading:head, bg1:bg1, bg2:bg2, card:card, style:style})); }catch(e){}
+    let css = 'body{background:linear-gradient(135deg,'+bg1+','+bg2+' 60%,'+bg1+')!important} '
+      + '.sidebar{background:'+sidebar+'!important} .sidebar a.active{color:'+sidebar+'!important} '
+      + 'h1,h2,h3{color:'+head+'!important} button{background:'+btn+'!important;color:#ffffff!important} '
+      + '.stat{border-top:4px solid '+btn+'!important;background:'+card+'!important} .stat b{color:'+btn+'!important} '
+      + '.card,.panel,.campaign{background:'+card+'!important} .actions a{background:'+btn+'!important} .main{padding-bottom:90px!important} '
+      + '.topbar{background:'+sidebar+'!important} .hero,.cta{background:linear-gradient(135deg,'+c+','+c+')!important} '
+      + '.hero h1,.hero h2,.cta h1,.cta h2{color:#ffffff!important} .btn.green,.stepnum{background:'+btn+'!important} .btn.white{color:'+btn+'!important} '
+      + '.refreshbtn,.toolbtn{background:#ffffff!important;color:'+btn+'!important;border-color:'+btn+'!important} '
+      + '.prevnext a{color:'+btn+'!important;border-color:'+btn+'!important} .link{color:'+btn+'!important} .barfill{background:'+btn+'!important} '
+      + 'input:focus,select:focus,textarea:focus{outline-color:'+btn+'!important;border-color:'+btn+'!important} '
+      + 'summary,.campaign b,.row b,.cell b{color:'+head+'!important} '
+      + '.tabs button,.toggle button{background:#ffffff!important;color:'+btn+'!important;border-color:'+btn+'!important} '
+      + '.tabs button.active,.toggle button.on{background:'+btn+'!important;color:#ffffff!important;border-color:'+btn+'!important} '
+      + 'button[id^="tab_"]:not(.tab-off),button[id^="reptab_"]:not(.tab-off){color:#ffffff!important} '
+      + '.chip{background:'+bg1+'!important;color:'+btn+'!important;border-color:'+btn+'!important} '
+      + '.resumebtn,.rejectbtn,.pausebtn,.cancelbtn,.danger{background:#ffffff!important} '
+      + '.linkbtn,.svc a.btn{background:'+btn+'!important;color:#ffffff!important} '
+      + '.styleBtn{background:#ffffff!important;color:'+btn+'!important;border-color:'+btn+'!important} '
+      + '.styleBtn.on{background:'+btn+'!important;color:#ffffff!important} '
+      + 'button[onclick="resetTheme()"]{background:#ffffff!important;color:'+btn+'!important;border-color:'+btn+'!important} '
+      + '.resumebtn{color:#1565c0!important}.rejectbtn,.pausebtn,.cancelbtn,.danger{color:#c62828!important} '
+      + '.btn.ghost,.varbtn{background:#ffffff!important;color:'+btn+'!important;border:2px solid '+btn+'!important} '
+      + '.sb-chips button{background:#ffffff!important;color:'+btn+'!important;border-color:'+btn+'!important} '
+      + '.sb-head button{background:transparent!important} '
+      + 'button{color:'+_on(btn)+'!important} '
+      + '.tabs button,.toggle button,.styleBtn,.btn.ghost,.varbtn,.sb-chips button,.refreshbtn,.toolbtn,button[onclick="resetTheme()"],.prevnext a,.link,.stat b,.btn.white{color:'+_ink(btn)+'!important} '
+      + '.tabs button.active,.toggle button.on,.styleBtn.on,.linkbtn,.svc a.btn,.actions a,.btn.green,.stepnum,.sb-head button,button[id^="tab_"]:not(.tab-off),button[id^="reptab_"]:not(.tab-off){color:'+_on(btn)+'!important} '
+      + 'h1,h2,h3,summary,.campaign b,.row b,.cell b{color:'+_ink(head)+'!important} '
+      + '.hero,.cta,.hero h1,.hero h2,.cta h1,.cta h2{color:'+_on(c)+'!important} '
+      + '.chip{color:'+(_lum(bg1)>0.25?_ink(btn):'#ffffff')+'!important} '
+      + '.sidebar a,.brand,.logout,.topbar a,.topbar h1,.topbar h2,.topbar h3{color:'+_on(sidebar)+'!important} '
+      + '.sidebar a.active{background:#ffffff!important;color:'+_ink(sidebar)+'!important} '
+      + '.logout{border-color:'+_on(sidebar)+'!important}';
+    if (style === 'shine' || style === 'mix') {
+      css += ' button{background:linear-gradient(180deg,'+btn+','+btn+'dd)!important;box-shadow:0 4px 14px rgba(0,0,0,.20)!important} .stat,.card,.panel{box-shadow:0 6px 18px rgba(0,0,0,.08)!important}';
+    }
+    const st = document.createElement('style');
+    st.textContent = css;
+    document.head.appendChild(st);
+    var _m = document.querySelector('meta[name="theme-color"]'); if (_m) _m.content = c;
+  }catch(e){}
+})();
+</script>
+<script src="/support.js?v=bms9"></script>
+<script>
+// PWA: register service worker + Install App button
+if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/sw.js").catch(function(){}); }
+let _deferredPrompt = null;
+window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); _deferredPrompt = e; document.querySelectorAll("[data-install-btn]").forEach(function(b){ b.style.display = ""; }); });
+async function installApp(){
+  if (!_deferredPrompt) return;
+  _deferredPrompt.prompt();
+  await _deferredPrompt.userChoice;
+  _deferredPrompt = null;
+  document.querySelectorAll("[data-install-btn]").forEach(function(b){ b.style.display = "none"; });
+}
+window.addEventListener("appinstalled", function(){ document.querySelectorAll("[data-install-btn]").forEach(function(b){ b.style.display = "none"; }); });
+</script>
+<script>
+(function(){try{var a=document.querySelector('.sidebar a.active');if(a&&window.innerWidth<=760){a.scrollIntoView({block:'nearest',inline:'center'});}}catch(e){}})();
+</script>
+<script>
+// Global owner controls: announcement, maintenance, suspension, Ctrl+K search, dark mode
+(function(){
+  try {
+    if (localStorage.getItem("lm_dark") === "1"){
+      const st = document.createElement("style");
+      st.textContent = "body{background:#12181a!important;color:#e8ecec!important}.panel,.card,.stat,.svc,.plan,.biz,.order,.cartrow,.review{background:#1c2426!important;color:#e8ecec!important;border-color:#33403f!important}input,select,textarea{background:#232d2f!important;color:#e8ecec!important;border-color:#3a4744!important}p,span,li,td,th,label{color:inherit}.empty{color:#9fb3ae!important}";
+      document.head.appendChild(st);
+    }
+  } catch(e) {}
+  document.addEventListener("keydown", function(e){
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k"){
+      e.preventDefault();
+      if (document.getElementById("lmSearch")) return;
+      const tabs = [["Dashboard","dashboard"],["Contacts","contacts"],["Campaigns","campaigns"],["AI Composer","composer"],["Inbox","inbox"],["Reports","reports"],["Channels","channels"],["Planner","planner"],["Approvals","approvals"],["Social Inbox","social_inbox"],["Integrations","integrations"],["Reviews","reviews"],["Services","services"],["Team","team"],["Agency","agency"],["Subscription","subscription"],["Checkout","checkout"],["User Guide","guide"],["FAQs","faq"],["Cart","cart"]];
+      const ov = document.createElement("div"); ov.id = "lmSearch";
+      ov.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10000;display:flex;align-items:flex-start;justify-content:center;padding:60px 16px";
+      ov.innerHTML = '<div style="background:#fff;border-radius:14px;max-width:480px;width:100%;padding:16px;color:#222"><input id="lmSearchIn" placeholder="🔍 Tab ya feature dhundein..." style="width:100%;padding:12px;border:1px solid #ccc;border-radius:10px;font-size:16px"><div id="lmSearchList" style="margin-top:10px;max-height:320px;overflow:auto"></div></div>';
+      document.body.appendChild(ov);
+      const render = q => {
+        document.getElementById("lmSearchList").innerHTML = tabs.filter(t => t[0].toLowerCase().includes(q.toLowerCase()))
+          .map(t => '<a href="/' + t[1] + '.html" style="display:block;padding:11px 12px;border-radius:8px;color:#222;text-decoration:none;font-weight:600">' + t[0] + '</a>').join("") || '<p style="color:#888;padding:10px">Kuch nahi mila.</p>';
+      };
+      render("");
+      const inp = document.getElementById("lmSearchIn"); inp.focus();
+      inp.addEventListener("input", () => render(inp.value));
+      ov.addEventListener("click", ev => { if (ev.target === ov) ov.remove(); });
+      document.addEventListener("keydown", function esc(ev){ if (ev.key === "Escape"){ ov.remove(); document.removeEventListener("keydown", esc); } });
+    }
+  });
+  (async function(){
+    try {
+      if (typeof sb === "undefined") return;
+      const page = (location.pathname.split("/").pop() || "index.html").replace(".html","");
+      const { data } = await sb.from("settings").select("key,value");
+      const map = {}; (data || []).forEach(r => map[r.key] = r.value);
+      if (map["announcement_active"] === "on" && (map["announcement_text"] || map["announcement_image"])){
+        const bar = document.createElement("div");
+        bar.style.cssText = "background:#0b2a4a;color:#fff;text-align:center;padding:10px 16px;font-weight:700;font-size:14px;position:relative;z-index:9000";
+        if (map["announcement_image"]){
+          bar.style.padding = "0";
+          const img = document.createElement("img");
+          img.src = map["announcement_image"];
+          img.alt = map["announcement_text"] || "Announcement";
+          img.style.cssText = "display:block;width:100%;max-height:220px;object-fit:cover";
+          if (map["announcement_link"]){
+            const a = document.createElement("a");
+            a.href = map["announcement_link"]; a.appendChild(img); bar.appendChild(a);
+          } else bar.appendChild(img);
+          if (map["announcement_text"]){
+            const cap = document.createElement("div");
+            cap.style.cssText = "padding:8px 16px";
+            cap.textContent = "📢 " + map["announcement_text"];
+            bar.appendChild(cap);
+          }
+        } else {
+          bar.textContent = "📢 " + map["announcement_text"];
+        }
+        document.body.insertBefore(bar, document.body.firstChild);
+      }
+      const { data: { user } } = await sb.auth.getUser();
+      if (!user || user.email === "syedausaf1991@gmail.com") return;
+      let maint = []; try { maint = JSON.parse(map["maintenance_tabs"] || "[]"); } catch(e) {}
+      let suspended = false;
+      try {
+        const { data: biz } = await sb.from("businesses").select("suspended").eq("auth_user_id", user.id);
+        suspended = (biz || []).some(b => b.suspended);
+      } catch(e) {}
+      const block = (icon, title, text) => {
+        const ov = document.createElement("div");
+        ov.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:10001;display:flex;align-items:center;justify-content:center;padding:20px";
+        ov.innerHTML = '<div style="background:#fff;border-radius:16px;max-width:440px;width:100%;padding:30px;text-align:center;color:#222"><div style="font-size:44px">' + icon + '</div><h2 style="margin:10px 0">' + title + '</h2><p style="color:#555;line-height:1.6">' + text + '</p><a href="/dashboard.html" style="display:inline-block;margin-top:14px;padding:13px 26px;border-radius:10px;background:#0a7d4f;color:#fff;font-weight:bold;text-decoration:none">Dashboard</a></div>';
+        document.body.appendChild(ov);
+      };
+      if (suspended && page !== "dashboard") block("⏸️", "Account Paused", "Your account is temporarily paused by the owner. Please contact support to reactivate.");
+      else if (maint.includes(page)) block("🛠️", "Coming Soon", "This section is under maintenance and will be back shortly. Thank you for your patience.");
+    } catch(e) {}
+  })();
+})();
+</script>
+<script src="branleash-hub.js" defer></script></body>
+</html>

@@ -1,0 +1,1574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><link rel="manifest" href="/manifest.json?v=bmsv9"><link rel="icon" href="/favicon.ico?v=bmsv9" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v9"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v9"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v9">
+<meta charset="utf-8">
+<meta name="description" content="Branleash BMS — Business Management System by HiFive Matrix: HRMS, accounting, inventory, POS, booking, payroll, CRM, support and branches, in your own language.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <meta name="theme-color" content="#0a7d4f">
+  
+<title>BMS — Sign In / Sign Up</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  body { font-family: Arial, sans-serif; background: linear-gradient(135deg,#EAF4EF,#DCEEE5); margin:0; padding:20px; min-height:100vh; }
+  .card { background:white; max-width:460px; margin:30px auto; padding:30px; border-radius:16px; box-shadow:0 10px 40px rgba(10,125,79,.18); }
+  h1 { color:#0a7d4f; text-align:center; margin:6px 0; }
+  .sub { text-align:center; color:#555; margin-top:0; }
+  .price { text-align:center; background:#e8f6ef; border:1px solid #0a7d4f; border-radius:10px; padding:10px; font-weight:bold; color:#0a7d4f; }
+  .trust { color:#444; font-size:14px; line-height:1.7; }
+  .tabs { display:flex; gap:8px; margin:18px 0; }
+  .tabs button { flex:1; padding:12px; border:2px solid #0a7d4f; background:white; color:#0a7d4f; border-radius:10px; font-size:16px; cursor:pointer; }
+  .tabs button.active { background:#0a7d4f; color:white; }
+  input, select, textarea { width:100%; padding:12px; margin:7px 0; border:1px solid #ccc; border-radius:8px; box-sizing:border-box; font-size:16px; }
+  input:focus, select:focus { outline:2px solid #0a7d4f; border-color:#0a7d4f; }
+  .main { width:100%; padding:14px; background:#0a7d4f; color:white; border:none; border-radius:10px; font-size:17px; cursor:pointer; margin-top:8px; }
+  .main:hover { background:#096b43; }
+  .gbtn { width:100%; padding:12px; background:#ffffff !important; color:#333333 !important; border:1px solid #dadce0; border-radius:10px; font-size:16px; font-weight:bold; cursor:pointer; margin-top:8px; display:flex; align-items:center; justify-content:center; gap:10px; }
+  .gbtn:hover { background:#f8f9fa !important; }
+  .divider { display:flex; align-items:center; gap:10px; color:#888; font-size:14px; margin:16px 0 4px; }
+  .divider::before, .divider::after { content:''; flex:1; border-top:1px solid #ddd; }
+  .link { color:#0a7d4f; cursor:pointer; text-decoration:underline; font-size:14px; }
+  .row { display:flex; justify-content:space-between; align-items:center; font-size:14px; margin:6px 0; }
+  .barwrap { background:#eee; height:8px; border-radius:6px; overflow:hidden; }
+  #strengthBar { height:8px; width:0%; background:red; transition:.3s; }
+  #msg { font-weight:bold; }
+  .lang { text-align:right; }
+  .lang select { width:auto; padding:8px; }
+  label { font-size:14px; color:#333; }
+
+  body { background: linear-gradient(160deg, #0b2a4a 0%, #0a7d4f 130%) !important; }
+  .card { box-shadow: 0 24px 60px rgba(0,0,0,.35) !important; border-radius: 20px !important; }
+  .brandmark { width:64px;height:64px;margin:0 auto 10px;border-radius:18px;background:linear-gradient(135deg,#0a7d4f,#0b2a4a);color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;letter-spacing:1px; }
+</style>
+<script>
+// Theme flash fix — apply saved colours BEFORE the page paints (no wait)
+try{
+  var _t = JSON.parse(localStorage.getItem('lm_theme') || '{}');
+  function _lum(h){try{h=String(h).replace('#','');if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];var r=parseInt(h.substr(0,2),16)/255,g=parseInt(h.substr(2,2),16)/255,b=parseInt(h.substr(4,2),16)/255;function f(v){return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);}return 0.2126*f(r)+0.7152*f(g)+0.0722*f(b);}catch(e){return 0;}}
+  function _on(h){return _lum(h)>0.25?'#1a1a1a':'#ffffff';}
+  function _ink(h){return _lum(h)>0.25?'#1a1a1a':h;}
+  if (_t.color){
+    var _css = 'body{background:linear-gradient(135deg,'+(_t.bg1||'#e8f5ee')+','+(_t.bg2||'#ffffff')+' 60%,'+(_t.bg1||'#e8f5ee')+')!important} '
+      + '.sidebar{background:'+(_t.sidebar||_t.color)+'!important} '
+      + 'h1,h2,h3{color:'+(_t.heading||_t.color)+'!important} button{background:'+(_t.button||_t.color)+'!important;color:#ffffff!important} '
+      + '.stat{border-top:4px solid '+(_t.button||_t.color)+'!important} .stat b{color:'+(_t.button||_t.color)+'!important} '
+      + '.topbar{background:'+(_t.sidebar||_t.color)+'!important} .hero,.cta{background:linear-gradient(135deg,'+_t.color+','+_t.color+')!important} '
+      + '.hero h1,.hero h2,.cta h1,.cta h2{color:#ffffff!important} .btn.green,.stepnum{background:'+(_t.button||_t.color)+'!important} .btn.white{color:'+(_t.button||_t.color)+'!important} '
+      + '.refreshbtn,.toolbtn{background:#ffffff!important;color:'+(_t.button||_t.color)+'!important;border-color:'+(_t.button||_t.color)+'!important} '
+      + '.prevnext a{color:'+(_t.button||_t.color)+'!important;border-color:'+(_t.button||_t.color)+'!important} .link{color:'+(_t.button||_t.color)+'!important} .barfill{background:'+(_t.button||_t.color)+'!important} '
+      + 'input:focus,select:focus,textarea:focus{outline-color:'+(_t.button||_t.color)+'!important;border-color:'+(_t.button||_t.color)+'!important} '
+      + 'summary,.campaign b,.row b,.cell b{color:'+(_t.heading||_t.color)+'!important} '
+      + '.tabs button,.toggle button{background:#ffffff!important;color:'+(_t.button||_t.color)+'!important;border-color:'+(_t.button||_t.color)+'!important} '
+      + '.tabs button.active,.toggle button.on{background:'+(_t.button||_t.color)+'!important;color:#ffffff!important;border-color:'+(_t.button||_t.color)+'!important} '
+      + 'button[id^="tab_"]:not(.tab-off),button[id^="reptab_"]:not(.tab-off){color:#ffffff!important} '
+      + '.chip{background:'+(_t.bg1||'#e8f5ee')+'!important;color:'+(_t.button||_t.color)+'!important;border-color:'+(_t.button||_t.color)+'!important} '
+      + '.resumebtn,.rejectbtn,.pausebtn,.cancelbtn,.danger{background:#ffffff!important} '
+      + '.linkbtn,.svc a.btn{background:'+(_t.button||_t.color)+'!important;color:#ffffff!important} '
+      + '.styleBtn{background:#ffffff!important;color:'+(_t.button||_t.color)+'!important;border-color:'+(_t.button||_t.color)+'!important} '
+      + '.styleBtn.on{background:'+(_t.button||_t.color)+'!important;color:#ffffff!important} '
+      + 'button[onclick="resetTheme()"]{background:#ffffff!important;color:'+(_t.button||_t.color)+'!important;border-color:'+(_t.button||_t.color)+'!important} '
+      + '.resumebtn{color:#1565c0!important}.rejectbtn,.pausebtn,.cancelbtn,.danger{color:#c62828!important} '
+      + '.btn.ghost,.varbtn{background:#ffffff!important;color:'+(_t.button||_t.color)+'!important;border:2px solid '+(_t.button||_t.color)+'!important} '
+      + '.sb-chips button{background:#ffffff!important;color:'+(_t.button||_t.color)+'!important;border-color:'+(_t.button||_t.color)+'!important} '
+      + '.sb-head button{background:transparent!important} '
+      + 'button{color:'+_on(_t.button||_t.color)+'!important} '
+      + '.tabs button,.toggle button,.styleBtn,.btn.ghost,.varbtn,.sb-chips button,.refreshbtn,.toolbtn,button[onclick="resetTheme()"],.prevnext a,.link,.stat b,.btn.white{color:'+_ink(_t.button||_t.color)+'!important} '
+      + '.tabs button.active,.toggle button.on,.styleBtn.on,.linkbtn,.svc a.btn,.actions a,.btn.green,.stepnum,.sb-head button,button[id^="tab_"]:not(.tab-off),button[id^="reptab_"]:not(.tab-off){color:'+_on(_t.button||_t.color)+'!important} '
+      + 'h1,h2,h3,summary,.campaign b,.row b,.cell b{color:'+_ink(_t.heading||_t.color)+'!important} '
+      + '.hero,.cta,.hero h1,.hero h2,.cta h1,.cta h2{color:'+_on(_t.color)+'!important} '
+      + '.chip{color:'+(_lum(_t.bg1||'#e8f5ee')>0.25?_ink(_t.button||_t.color):'#ffffff')+'!important} '
+      + '.sidebar a,.brand,.logout,.topbar a,.topbar h1,.topbar h2,.topbar h3{color:'+_on(_t.sidebar||_t.color)+'!important} '
+      + '.sidebar a.active{background:#ffffff!important;color:'+_ink(_t.sidebar||_t.color)+'!important} '
+      + '.logout{border-color:'+_on(_t.sidebar||_t.color)+'!important}';
+    var _st = document.createElement('style');
+    _st.textContent = _css;
+    document.head.appendChild(_st);
+    var _m = document.querySelector('meta[name="theme-color"]'); if (_m) _m.content = _t.color;
+  }
+}catch(e){}
+</script>
+<style>
+/* Mobile-friendly overrides */
+img,video{max-width:100%;height:auto}
+@media (max-width:760px){
+  .layout{flex-direction:column!important}
+  .sidebar{width:100%!important;flex-direction:row!important;flex-wrap:nowrap!important;overflow-x:auto!important;align-items:center!important;padding:10px!important;gap:6px;position:sticky;top:0;z-index:900;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .sidebar::-webkit-scrollbar{display:none}
+  .brand{width:auto!important;flex:0 0 auto;font-size:16px!important;margin:0 4px 0 0!important;white-space:nowrap}
+  .brandsub{display:none!important}
+  .sidebar a{flex:0 0 auto!important;white-space:nowrap;padding:9px 12px!important;font-size:14px!important;margin:0!important}
+  .sidebar .spacer{display:none!important}
+  .logout{flex:0 0 auto!important;width:auto!important;padding:9px 12px!important;font-size:14px!important;white-space:nowrap}
+  .main{padding:14px!important}
+  .panel{padding:16px!important}
+  h1{font-size:24px!important}
+  input,select,textarea{font-size:16px!important}
+  button{min-height:44px}
+  .addrow input,.addrow select{flex:1 1 100%!important}
+  .card{margin:16px 12px!important;padding:22px!important}
+  .stats{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))!important}
+}
+</style>
+<link rel="preconnect" href="https://knobvpnvbvdgogkmldby.supabase.co" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="dns-prefetch" href="https://knobvpnvbvdgogkmldby.supabase.co">
+<link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+<style id="logo-polish">
+img[src*="s2/favicons"]{object-fit:contain!important;flex:0 0 auto!important;vertical-align:middle}
+button:has(>img[src*="s2/favicons"]){display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;line-height:1.2!important}
+button:has(>img[src*="s2/favicons"]) img{width:20px!important;height:20px!important;border-radius:5px!important}
+.acct-chip{display:inline-flex!important;align-items:center!important;gap:7px!important;line-height:1.2!important}
+.acct-chip img{width:18px!important;height:18px!important;border-radius:4px!important}
+.logo-card{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:6px!important;height:100%}
+.logo-card>img[src*="s2/favicons"]{width:48px!important;height:48px!important;border-radius:12px!important;margin-bottom:4px!important}
+.logo-card p{flex:1}
+.card .icon{display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;min-height:56px!important;margin-bottom:10px!important}
+.card .icon img[src*="s2/favicons"]{border-radius:10px!important}
+h1 img[src*="s2/favicons"],h3 img[src*="s2/favicons"],b img[src*="s2/favicons"]{vertical-align:-4px!important}
+label img[src*="s2/favicons"]{vertical-align:-3px!important}
+</style>
+<script src="/conn.js?v=bms9"></script><script src="/media.js?v=bms9"></script><script src="/world-channels.js?v=bms9"></script><script src="/bms.js?v=bms9"></script></head>
+<body>
+<div class="card">
+  <div class="lang">
+    <select id="lang" onchange="setLang(this.value)">
+      <option value="en">English</option><option value="ur">اردو (Urdu)</option><option value="ar">العربية (Arabic)</option>
+      <option value="fa">فارسی (Persian)</option><option value="hi">हिन्दी (Hindi)</option><option value="bn">বাংলা (Bengali)</option>
+      <option value="es">Español</option><option value="fr">Français</option><option value="pt">Português</option>
+      <option value="tr">Türkçe</option><option value="id">Bahasa Indonesia</option><option value="zh">中文</option>
+      <option value="ru">Русский</option><option value="de">Deutsch</option><option value="ja">日本語</option>
+    </select>
+  </div>
+  <div class="brandmark">B</div><h1 id="welcome">Welcome</h1>
+  <p class="sub" id="subText">BMS — Sales, stock, staff & invoices for your business</p>
+  <p class="price" id="priceBox" style="display:none;"></p>
+  <p class="trust" id="trustText">✓ Sales, stock & cash in one place<br>✓ Your data is yours — export anytime<br>✓ 15 languages • Mobile friendly</p>
+
+  <div id="authBox">
+    <button type="button" class="gbtn" id="googleBtn" onclick="signInGoogle()"><svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12c0-6.627,5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24c0,11.045,8.955,20,20,20c11.045,0,20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"/><path fill="#FF3D00" d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z"/><path fill="#4CAF50" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z"/><path fill="#1976D2" d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571c0.001-0.001,0.002-0.002,0.003-0.003l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z"/></svg> <span id="googleBtnText">Continue with Google</span></button>
+    <div class="divider"><span id="orEmailText">or continue with email</span></div>
+
+    <div class="tabs">
+      <button type="button" id="tabIn" class="active" onclick="showTab('in')">Sign In</button>
+      <button type="button" id="tabUp" onclick="showTab('up')">Sign Up</button>
+    </div>
+
+    <div id="signinForm">
+      <input id="inEmail" type="email" placeholder="Email" autocomplete="email">
+      <input id="inPass" type="password" placeholder="Password" autocomplete="current-password">
+      <div class="row">
+        <label><input type="checkbox" id="remember" checked style="width:auto"> <span id="rememberText">Remember me</span></label>
+        <span class="link" id="forgotLink" onclick="showForgot()">Forgot password?</span>
+      </div>
+      <p style="text-align:center;margin-top:12px;"><a href="/partner.html" style="color:#0a7d4f;font-weight:bold;">🤝 Referral Business? Register as Partner & Earn Commission</a></p>
+      <label><input type="checkbox" onclick="togglePass('inPass',this)" style="width:auto"> <span id="showPass1">Show password</span></label>
+      <button type="button" class="main" id="loginBtn" onclick="signIn()">Sign In</button>
+    </div>
+
+    <div id="signupForm" style="display:none">
+      <input id="upEmail" type="email" placeholder="Email" autocomplete="email">
+      <input id="upPass" type="password" placeholder="Create password (min 8 characters)" autocomplete="new-password" oninput="strength(this.value)">
+      <div class="barwrap"><div id="strengthBar"></div></div>
+      <small id="strengthText"></small>
+      <input id="upPass2" type="password" placeholder="Confirm password" autocomplete="new-password">
+      <label><input type="checkbox" onclick="togglePass('upPass',this);togglePass('upPass2',this)" style="width:auto"> <span id="showPass2">Show password</span></label><br>
+      <label><input type="checkbox" id="terms" style="width:auto"> <span id="termsText">I agree to the Terms & Privacy Policy</span></label> <a href="/terms.html" target="_blank" style="font-size:13px;" rel="noopener noreferrer">(Read Terms)</a>
+      <button type="button" class="main" id="createBtn" onclick="signUp()">Create Account</button>
+    </div>
+
+    <div id="forgotForm" style="display:none">
+      <input id="fEmail" type="email" placeholder="Your email">
+      <button type="button" class="main" id="resetBtn" onclick="sendReset()">Send Reset Link</button>
+      <p><span class="link" id="backLink" onclick="showTab('in')">← Back to Sign In</span></p>
+    </div>
+  </div>
+
+  <div id="continueBox" style="display:none; text-align:center; margin-top:14px;">
+    <p style="color:#555;" id="alreadyText">You are already signed in.</p>
+    <button type="button" class="main" id="contBtn" onclick="checkBusiness()">Continue to Dashboard →</button>
+    <p><span class="link" id="signOutLink" onclick="logoutHere()">Sign out / Use another account</span></p>
+  </div>
+
+  <div id="kycBox" style="display:none">
+    <h1 id="kycTitle">Tell us about your business</h1>
+    <input id="kOwner" placeholder="Your full name">
+    <input id="kBiz" placeholder="Business name">
+    <label id="catLabel" style="display:block;text-align:left;font-weight:bold;margin:10px 0 4px;">I am signing up as:</label>
+    <select id="kCategory">
+      <option value="owner" id="catOwner">🏪 Business Owner — I run my own business</option>
+      <option value="agency" id="catAgency">🏢 Marketing Agency — I manage clients' marketing</option>
+      <option value="partner" id="catPartner">🤝 Referral Partner — I sell &amp; earn commission</option>
+    </select>
+    <select id="kSector">
+      <option value="">Business sector</option><option value="Healthcare">Healthcare</option><option value="Fitness / Gym">Fitness / Gym</option>
+      <option value="Beauty / Salon">Beauty / Salon</option><option value="Food / Restaurant">Food / Restaurant</option><option value="Retail / Shop">Retail / Shop</option>
+      <option value="Real Estate">Real Estate</option><option value="Education">Education</option><option value="Services">Services</option><option value="E-commerce">E-commerce</option><option value="Other">Other</option>
+    </select>
+    <input id="kType" placeholder="Business type / category (e.g. Clinic, Gym, Salon)">
+    <select id="kCountry" onchange="fillCities()">
+      <option value="">Country</option>
+    </select>
+    <select id="kCity">
+      <option value="">City (select country first)</option>
+    </select>
+    <input id="kAddress" placeholder="Full address">
+    <input id="kWhats" placeholder="WhatsApp number (with country code)">
+    <select id="kExisting">
+      <option value="">Existing customers</option><option>0-100</option><option>101-500</option>
+      <option>501-1000</option><option>1001-5000</option><option>5000+</option>
+    </select>
+    <select id="kSize">
+      <option value="">Business size (people)</option><option>1-5</option><option>6-20</option><option>21-50</option><option>50+</option>
+    </select>
+    <label id="chanLabel">Channels interested:</label><br>
+    <label><input type="checkbox" class="kChan" value="WhatsApp" style="width:auto"> WhatsApp</label>
+    <label><input type="checkbox" class="kChan" value="Email" style="width:auto"> Email</label>
+    <label><input type="checkbox" class="kChan" value="SMS" style="width:auto"> SMS</label>
+    <select id="kHeard">
+      <option value="">How did you hear about us?</option><option value="Google">Google</option><option value="Social Media">Social Media</option>
+      <option value="Friend / Referral">Friend / Referral</option><option value="Partner Website">Partner Website</option><option value="Other">Other</option>
+    </select>
+    <input id="kycReferral" placeholder="Referral code (optional — if a partner sent you)">
+    <button type="button" class="main" id="kycBtn" onclick="saveKyc()">Save & Continue</button>
+  </div>
+
+  <p id="msg"></p>
+</div>
+<script>
+const URL_ = "https://knobvpnvbvdgogkmldby.supabase.co";
+const KEY_ = "sb_publishable_X6wRW5Z4zvMg-bndKplOcA_s9CcRtIa"; // publishable key (same as Branleash/SCCMS) — RLS protects data
+function makeClient(remember){
+  return window.supabase.createClient(URL_, KEY_, { auth: { persistSession:true, autoRefreshToken:true, detectSessionInUrl:true, storage: remember ? window.localStorage : window.sessionStorage }});
+}
+let sb = makeClient(true);
+const words = {
+ "en": {
+  "welcome": "Welcome",
+  "signin": "Sign In",
+  "signup": "Sign Up",
+  "forgot": "Forgot password?",
+  "remember": "Remember me",
+  "create": "Create Account",
+  "kyc": "Tell us about your business",
+    "catLabel": "I am signing up as:",
+    "catOwner": "🏪 Business Owner — I run my own business",
+    "catAgency": "🏢 Marketing Agency — I manage clients' marketing",
+    "catPartner": "🤝 Referral Partner — I sell & earn commission",
+  "save": "Save & Continue",
+  "rtl": false,
+  "email": "Email",
+  "password": "Password",
+  "createPass": "Create password (min 8 characters)",
+  "confirmPass": "Confirm password",
+  "showPass": "Show password",
+  "terms": "I agree to the Terms & Privacy Policy",
+  "yourEmail": "Your email",
+  "sendReset": "Send Reset Link",
+  "backSignIn": "← Back to Sign In",
+  "alreadyIn": "You are already signed in.",
+  "continueDash": "Continue to Dashboard →",
+  "signOut": "Sign out / Use another account",
+  "sub": "BMS — Sales, stock, staff & invoices for your business",
+  "trust1": "✓ Sales, stock & cash in one place",
+  "trust2": "✓ Your data is yours — export anytime",
+  "trust3": "✓ 15 languages • Mobile friendly",
+  "weak": "Weak",
+  "medium": "Medium",
+  "strong": "Strong",
+  "ownerName": "Your full name",
+  "bizName": "Business name",
+  "sector": "Business sector",
+  "type": "Business type / category (e.g. Clinic, Gym, Salon)",
+  "country": "Country",
+  "city": "City (select country first)",
+  "address": "Full address",
+  "whats": "WhatsApp number (with country code)",
+  "existing": "Existing customers",
+  "size": "Business size (people)",
+  "channels": "Channels interested:",
+  "heard": "How did you hear about us?",
+  "referral": "Referral code (optional — if a partner sent you)",
+  "sec_health": "Healthcare",
+  "sec_fitness": "Fitness / Gym",
+  "sec_beauty": "Beauty / Salon",
+  "sec_food": "Food / Restaurant",
+  "sec_retail": "Retail / Shop",
+  "sec_realestate": "Real Estate",
+  "sec_edu": "Education",
+  "sec_services": "Services",
+  "sec_ecom": "E-commerce",
+  "sec_other": "Other",
+  "heard_google": "Google",
+  "heard_social": "Social Media",
+  "heard_friend": "Friend / Referral",
+  "heard_partner": "Partner Website",
+  "heard_other": "Other",
+  "googleBtn": "Continue with Google",
+  "orEmail": "or continue with email"
+ },
+ "ur": {
+  "welcome": "خوش آمدید",
+  "signin": "سائن ان",
+  "signup": "سائن اپ",
+  "forgot": "پاس ورڈ بھول گئے؟",
+  "remember": "مجھے یاد رکھیں",
+  "create": "اکاؤنٹ بنائیں",
+  "kyc": "اپنے کاروبار کے بارے میں بتائیں",
+    "catLabel": "میں سائن اپ کر رہا ہوں بطور:",
+    "catOwner": "🏪 کاروباری مالک — اپنا کاروبار خود چلاتا ہوں",
+    "catAgency": "🏢 مارکیٹنگ ایجنسی — کلائنٹس کی مارکیٹنگ سنبھالتا ہوں",
+    "catPartner": "🤝 ریفرل پارٹنر — بیچ کر کمیشن لیتا ہوں",
+  "save": "محفوظ کریں اور آگے بڑھیں",
+  "rtl": true,
+  "email": "ای میل",
+  "password": "پاس ورڈ",
+  "createPass": "پاس ورڈ بنائیں (کم از کم 8 حروف)",
+  "confirmPass": "پاس ورڈ کی تصدیق کریں",
+  "showPass": "پاس ورڈ دکھائیں",
+  "terms": "میں شرائط و رازداری کی پالیسی سے متفق ہوں",
+  "yourEmail": "آپ کا ای میل",
+  "sendReset": "ری سیٹ لنک بھیجیں",
+  "backSignIn": "← سائن ان پر واپس",
+  "alreadyIn": "آپ پہلے سے سائن ان ہیں۔",
+  "continueDash": "ڈیش بورڈ پر جاری رکھیں →",
+  "signOut": "سائن آؤٹ کریں / دوسرا اکاؤنٹ استعمال کریں",
+  "sub": "BMS — آپ کے کاروبار کے لیے فروخت، اسٹاک، عملہ اور انوائسز",
+  "trust1": "✓ فروخت، اسٹاک اور کیش ایک جگہ",
+  "trust2": "✓ آپ کا ڈیٹا آپ کا ہے — کسی بھی وقت ایکسپورٹ کریں",
+  "trust3": "✓ 15 زبانیں • موبائل دوست",
+  "weak": "کمزور",
+  "medium": "درمیانہ",
+  "strong": "مضبوط",
+  "ownerName": "آپ کا پورا نام",
+  "bizName": "کاروبار کا نام",
+  "sector": "کاروبار کا شعبہ",
+  "type": "کاروبار کی قسم / زمرہ (مثلاً کلینک، جم، سیلون)",
+  "country": "ملک",
+  "city": "شہر (پہلے ملک منتخب کریں)",
+  "address": "مکمل پتہ",
+  "whats": "واٹس ایپ نمبر (ملک کے کوڈ کے ساتھ)",
+  "existing": "موجودہ گاہک",
+  "size": "کاروبار کا سائز (افراد)",
+  "channels": "دلچسپی والے چینلز:",
+  "heard": "آپ نے ہمارے بارے میں کیسے سنا؟",
+  "referral": "ریفرل کوڈ (اختیاری — اگر کسی پارٹنر نے بھیجا ہو)",
+  "sec_health": "صحت",
+  "sec_fitness": "فٹنس / جم",
+  "sec_beauty": "بیوٹی / سیلون",
+  "sec_food": "کھانا / ریستوراں",
+  "sec_retail": "ریٹیل / دکان",
+  "sec_realestate": "رئیل اسٹیٹ",
+  "sec_edu": "تعلیم",
+  "sec_services": "خدمات",
+  "sec_ecom": "ای کامرس",
+  "sec_other": "دیگر",
+  "heard_google": "گوگل",
+  "heard_social": "سوشل میڈیا",
+  "heard_friend": "دوست / ریفرل",
+  "heard_partner": "پارٹنر ویب سائٹ",
+  "heard_other": "دیگر",
+  "googleBtn": "Google سے جاری رکھیں",
+  "orEmail": "یا ای میل سے جاری رکھیں"
+ },
+ "ar": {
+  "welcome": "مرحبًا",
+  "signin": "تسجيل الدخول",
+  "signup": "إنشاء حساب",
+  "forgot": "نسيت كلمة المرور؟",
+  "remember": "تذكرني",
+  "create": "إنشاء حساب",
+  "kyc": "أخبرنا عن عملك",
+    "catLabel": "أسجل بصفتي:",
+    "catOwner": "🏪 صاحب عمل — أدير عملي الخاص",
+    "catAgency": "🏢 وكالة تسويق — أدير تسويق العملاء",
+    "catPartner": "🤝 شريك إحالة — أبيع وأكسب عمولة",
+  "save": "حفظ ومتابعة",
+  "rtl": true,
+  "email": "البريد الإلكتروني",
+  "password": "كلمة المرور",
+  "createPass": "أنشئ كلمة مرور (8 أحرف على الأقل)",
+  "confirmPass": "تأكيد كلمة المرور",
+  "showPass": "إظهار كلمة المرور",
+  "terms": "أوافق على الشروط وسياسة الخصوصية",
+  "yourEmail": "بريدك الإلكتروني",
+  "sendReset": "إرسال رابط إعادة التعيين",
+  "backSignIn": "← العودة إلى تسجيل الدخول",
+  "alreadyIn": "لقد سجلت الدخول بالفعل.",
+  "continueDash": "المتابعة إلى لوحة التحكم →",
+  "signOut": "تسجيل الخروج / استخدام حساب آخر",
+  "sub": "BMS — المبيعات والمخزون والموظفون والفواتير لعملك",
+  "trust1": "✓ المبيعات والمخزون والنقد في مكان واحد",
+  "trust2": "✓ بياناتك لك — صدّرها في أي وقت",
+  "trust3": "✓ 15 لغة • مناسب للجوال",
+  "weak": "ضعيفة",
+  "medium": "متوسطة",
+  "strong": "قوية",
+  "ownerName": "اسمك الكامل",
+  "bizName": "اسم النشاط التجاري",
+  "sector": "قطاع الأعمال",
+  "type": "نوع النشاط / الفئة (مثال: عيادة، صالة رياضية، صالون)",
+  "country": "البلد",
+  "city": "المدينة (اختر البلد أولاً)",
+  "address": "العنوان الكامل",
+  "whats": "رقم واتساب (مع رمز البلد)",
+  "existing": "العملاء الحاليون",
+  "size": "حجم النشاط (عدد الأشخاص)",
+  "channels": "القنوات المهتم بها:",
+  "heard": "كيف سمعت عنا؟",
+  "referral": "رمز الإحالة (اختياري — إذا أرسله شريك)",
+  "sec_health": "الرعاية الصحية",
+  "sec_fitness": "لياقة / صالة رياضية",
+  "sec_beauty": "تجميل / صالون",
+  "sec_food": "طعام / مطعم",
+  "sec_retail": "بيع بالتجزئة / متجر",
+  "sec_realestate": "عقارات",
+  "sec_edu": "تعليم",
+  "sec_services": "خدمات",
+  "sec_ecom": "تجارة إلكترونية",
+  "sec_other": "أخرى",
+  "heard_google": "جوجل",
+  "heard_social": "وسائل التواصل الاجتماعي",
+  "heard_friend": "صديق / إحالة",
+  "heard_partner": "موقع شريك",
+  "heard_other": "أخرى",
+  "googleBtn": "المتابعة مع Google",
+  "orEmail": "أو المتابعة بالبريد الإلكتروني"
+ },
+ "fa": {
+  "welcome": "خوش آمدید",
+  "signin": "ورود",
+  "signup": "ثبت‌نام",
+  "forgot": "رمز عبور را فراموش کردید؟",
+  "remember": "مرا به خاطر بسپار",
+  "create": "ساخت حساب",
+  "kyc": "درباره کسب‌وکار خود بگویید",
+    "catLabel": "به‌عنوان چه کسی ثبت‌نام می‌کنم:",
+    "catOwner": "🏪 صاحب کسب‌وکار — کسب‌وکار خودم را اداره می‌کنم",
+    "catAgency": "🏢 آژانس بازاریابی — بازاریابی مشتریان را مدیریت می‌کنم",
+    "catPartner": "🤝 شریک معرف — می‌فروشم و کمیسیون می‌گیرم",
+  "save": "ذخیره و ادامه",
+  "rtl": true,
+  "email": "ایمیل",
+  "password": "رمز عبور",
+  "createPass": "رمز عبور بسازید (حداقل ۸ کاراکتر)",
+  "confirmPass": "تأیید رمز عبور",
+  "showPass": "نمایش رمز عبور",
+  "terms": "با شرایط و سیاست حریم خصوصی موافقم",
+  "yourEmail": "ایمیل شما",
+  "sendReset": "ارسال لینک بازنشانی",
+  "backSignIn": "← بازگشت به ورود",
+  "alreadyIn": "شما قبلاً وارد شده‌اید.",
+  "continueDash": "ادامه به داشبورد →",
+  "signOut": "خروج / استفاده از حساب دیگر",
+  "sub": "BMS — فروش، انبار، کارکنان و فاکتورها برای کسب‌وکار شما",
+  "trust1": "✓ فروش، انبار و نقد در یک جا",
+  "trust2": "✓ داده‌های شما متعلق به شماست — هر وقت خروجی بگیرید",
+  "trust3": "✓ ۱۵ زبان • مناسب موبایل",
+  "weak": "ضعیف",
+  "medium": "متوسط",
+  "strong": "قوی",
+  "ownerName": "نام کامل شما",
+  "bizName": "نام کسب‌وکار",
+  "sector": "حوزه کسب‌وکار",
+  "type": "نوع / دسته کسب‌وکار (مثلاً کلینیک، باشگاه، سالن)",
+  "country": "کشور",
+  "city": "شهر (اول کشور را انتخاب کنید)",
+  "address": "آدرس کامل",
+  "whats": "شماره واتساپ (با کد کشور)",
+  "existing": "مشتریان فعلی",
+  "size": "اندازه کسب‌وکار (نفر)",
+  "channels": "کانال‌های مورد علاقه:",
+  "heard": "چطور با ما آشنا شدید؟",
+  "referral": "کد معرف (اختیاری — اگر شریکی فرستاده است)",
+  "sec_health": "بهداشت و درمان",
+  "sec_fitness": "تناسب اندام / باشگاه",
+  "sec_beauty": "زیبایی / سالن",
+  "sec_food": "غذا / رستوران",
+  "sec_retail": "خرده‌فروشی / فروشگاه",
+  "sec_realestate": "املاک",
+  "sec_edu": "آموزش",
+  "sec_services": "خدمات",
+  "sec_ecom": "تجارت الکترونیک",
+  "sec_other": "دیگر",
+  "heard_google": "گوگل",
+  "heard_social": "شبکه‌های اجتماعی",
+  "heard_friend": "دوست / معرف",
+  "heard_partner": "وب‌سایت شریک",
+  "heard_other": "دیگر",
+  "googleBtn": "ادامه با Google",
+  "orEmail": "یا با ایمیل ادامه دهید"
+ },
+ "hi": {
+  "welcome": "स्वागत है",
+  "signin": "साइन इन",
+  "signup": "साइन अप",
+  "forgot": "पासवर्ड भूल गए?",
+  "remember": "मुझे याद रखें",
+  "create": "खाता बनाएं",
+  "kyc": "अपने व्यवसाय के बारे में बताएं",
+    "catLabel": "मैं किस रूप में साइन अप कर रहा हूँ:",
+    "catOwner": "🏪 व्यवसाय मालिक — अपना व्यवसाय खुद चलाता हूँ",
+    "catAgency": "🏢 मार्केटिंग एजेंसी — क्लाइंट्स की मार्केटिंग संभालता हूँ",
+    "catPartner": "🤝 रेफरल पार्टनर — बेचकर कमीशन लेता हूँ",
+  "save": "सहेजें और जारी रखें",
+  "rtl": false,
+  "email": "ईमेल",
+  "password": "पासवर्ड",
+  "createPass": "पासवर्ड बनाएं (कम से कम 8 अक्षर)",
+  "confirmPass": "पासवर्ड की पुष्टि करें",
+  "showPass": "पासवर्ड दिखाएं",
+  "terms": "मैं नियम व गोपनीयता नीति से सहमत हूँ",
+  "yourEmail": "आपका ईमेल",
+  "sendReset": "रीसेट लिंक भेजें",
+  "backSignIn": "← साइन इन पर वापस जाएं",
+  "alreadyIn": "आप पहले से साइन इन हैं।",
+  "continueDash": "डैशबोर्ड पर जारी रखें →",
+  "signOut": "साइन आउट करें / दूसरा खाता उपयोग करें",
+  "sub": "BMS — आपके व्यवसाय के लिए बिक्री, स्टॉक, स्टाफ और चालान",
+  "trust1": "✓ बिक्री, स्टॉक और नकदी एक जगह",
+  "trust2": "✓ आपका डेटा आपका है — कभी भी एक्सपोर्ट करें",
+  "trust3": "✓ 15 भाषाएँ • मोबाइल अनुकूल",
+  "weak": "कमज़ोर",
+  "medium": "मध्यम",
+  "strong": "मज़बूत",
+  "ownerName": "आपका पूरा नाम",
+  "bizName": "व्यवसाय का नाम",
+  "sector": "व्यवसाय क्षेत्र",
+  "type": "व्यवसाय का प्रकार / श्रेणी (जैसे क्लिनिक, जिम, सैलून)",
+  "country": "देश",
+  "city": "शहर (पहले देश चुनें)",
+  "address": "पूरा पता",
+  "whats": "व्हाट्सएप नंबर (देश कोड सहित)",
+  "existing": "मौजूदा ग्राहक",
+  "size": "व्यवसाय का आकार (लोग)",
+  "channels": "रुचि वाले चैनल:",
+  "heard": "आपने हमारे बारे में कैसे सुना?",
+  "referral": "रेफ़रल कोड (वैकल्पिक — यदि किसी पार्टनर ने भेजा हो)",
+  "sec_health": "स्वास्थ्य सेवा",
+  "sec_fitness": "फिटनेस / जिम",
+  "sec_beauty": "ब्यूटी / सैलून",
+  "sec_food": "खाना / रेस्टोरेंट",
+  "sec_retail": "रिटेल / दुकान",
+  "sec_realestate": "रियल एस्टेट",
+  "sec_edu": "शिक्षा",
+  "sec_services": "सेवाएँ",
+  "sec_ecom": "ई-कॉमर्स",
+  "sec_other": "अन्य",
+  "heard_google": "गूगल",
+  "heard_social": "सोशल मीडिया",
+  "heard_friend": "मित्र / रेफ़रल",
+  "heard_partner": "पार्टनर वेबसाइट",
+  "heard_other": "अन्य",
+  "googleBtn": "Google से जारी रखें",
+  "orEmail": "या ईमेल से जारी रखें"
+ },
+ "bn": {
+  "welcome": "স্বাগতম",
+  "signin": "সাইন ইন",
+  "signup": "সাইন আপ",
+  "forgot": "পাসওয়ার্ড ভুলে গেছেন?",
+  "remember": "আমাকে মনে রাখুন",
+  "create": "অ্যাকাউন্ট তৈরি করুন",
+  "kyc": "আপনার ব্যবসা সম্পর্কে বলুন",
+    "catLabel": "আমি হিসেবে সাইন আপ করছি:",
+    "catOwner": "🏪 ব্যবসার মালিক — নিজের ব্যবসা নিজে চালাই",
+    "catAgency": "🏢 মার্কেটিং এজেন্সি — ক্লায়েন্টদের মার্কেটিং সামলাই",
+    "catPartner": "🤝 রেফারাল পার্টনার — বিক্রি করে কমিশন নিই",
+  "save": "সংরক্ষণ করুন ও এগিয়ে যান",
+  "rtl": false,
+  "email": "ইমেইল",
+  "password": "পাসওয়ার্ড",
+  "createPass": "পাসওয়ার্ড তৈরি করুন (কমপক্ষে ৮ অক্ষর)",
+  "confirmPass": "পাসওয়ার্ড নিশ্চিত করুন",
+  "showPass": "পাসওয়ার্ড দেখান",
+  "terms": "আমি শর্তাবলী ও গোপনীয়তা নীতিতে সম্মত",
+  "yourEmail": "আপনার ইমেইল",
+  "sendReset": "রিসেট লিংক পাঠান",
+  "backSignIn": "← সাইন ইনে ফিরে যান",
+  "alreadyIn": "আপনি ইতিমধ্যে সাইন ইন করেছেন।",
+  "continueDash": "ড্যাশবোর্ডে চালিয়ে যান →",
+  "signOut": "সাইন আউট করুন / অন্য অ্যাকাউন্ট ব্যবহার করুন",
+  "sub": "BMS — আপনার ব্যবসার জন্য বিক্রয়, স্টক, কর্মী ও চালান",
+  "trust1": "✓ বিক্রয়, স্টক ও নগদ এক জায়গায়",
+  "trust2": "✓ আপনার ডেটা আপনারই — যেকোনো সময় এক্সপোর্ট করুন",
+  "trust3": "✓ ১৫টি ভাষা • মোবাইল-বান্ধব",
+  "weak": "দুর্বল",
+  "medium": "মাঝারি",
+  "strong": "শক্তিশালী",
+  "ownerName": "আপনার পুরো নাম",
+  "bizName": "ব্যবসার নাম",
+  "sector": "ব্যবসার খাত",
+  "type": "ব্যবসার ধরন / বিভাগ (যেমন ক্লিনিক, জিম, সেলুন)",
+  "country": "দেশ",
+  "city": "শহর (আগে দেশ বেছে নিন)",
+  "address": "সম্পূর্ণ ঠিকানা",
+  "whats": "হোয়াটসঅ্যাপ নম্বর (দেশের কোডসহ)",
+  "existing": "বিদ্যমান গ্রাহক",
+  "size": "ব্যবসার আকার (জন)",
+  "channels": "আগ্রহের চ্যানেল:",
+  "heard": "আপনি আমাদের সম্পর্কে কীভাবে জানলেন?",
+  "referral": "রেফারেল কোড (ঐচ্ছিক — কোনো পার্টনার পাঠিয়ে থাকলে)",
+  "sec_health": "স্বাস্থ্যসেবা",
+  "sec_fitness": "ফিটনেস / জিম",
+  "sec_beauty": "বিউটি / সেলুন",
+  "sec_food": "খাবার / রেস্তোরাঁ",
+  "sec_retail": "খুচরা / দোকান",
+  "sec_realestate": "রিয়েল এস্টেট",
+  "sec_edu": "শিক্ষা",
+  "sec_services": "সেবা",
+  "sec_ecom": "ই-কমার্স",
+  "sec_other": "অন্যান্য",
+  "heard_google": "গুগল",
+  "heard_social": "সোশ্যাল মিডিয়া",
+  "heard_friend": "বন্ধু / রেফারেল",
+  "heard_partner": "পার্টনার ওয়েবসাইট",
+  "heard_other": "অন্যান্য",
+  "googleBtn": "Google দিয়ে চালিয়ে যান",
+  "orEmail": "অথবা ইমেল দিয়ে চালিয়ে যান"
+ },
+ "es": {
+  "welcome": "Bienvenido",
+  "signin": "Iniciar sesión",
+  "signup": "Registrarse",
+  "forgot": "¿Olvidaste tu contraseña?",
+  "remember": "Recuérdame",
+  "create": "Crear cuenta",
+  "kyc": "Cuéntanos sobre tu negocio",
+    "catLabel": "Me registro como:",
+    "catOwner": "🏪 Dueño de negocio — manejo mi propio negocio",
+    "catAgency": "🏢 Agencia de marketing — gestiono el marketing de clientes",
+    "catPartner": "🤝 Socio de referidos — vendo y gano comisión",
+  "save": "Guardar y continuar",
+  "rtl": false,
+  "email": "Correo electrónico",
+  "password": "Contraseña",
+  "createPass": "Crea una contraseña (mín. 8 caracteres)",
+  "confirmPass": "Confirmar contraseña",
+  "showPass": "Mostrar contraseña",
+  "terms": "Acepto los Términos y la Política de Privacidad",
+  "yourEmail": "Tu correo electrónico",
+  "sendReset": "Enviar enlace de restablecimiento",
+  "backSignIn": "← Volver a Iniciar sesión",
+  "alreadyIn": "Ya has iniciado sesión.",
+  "continueDash": "Continuar al Panel →",
+  "signOut": "Cerrar sesión / Usar otra cuenta",
+  "sub": "BMS — Ventas, stock, personal y facturas para tu negocio",
+  "trust1": "✓ Ventas, stock y efectivo en un lugar",
+  "trust2": "✓ Tus datos son tuyos — expórtalos cuando quieras",
+  "trust3": "✓ 15 idiomas • Compatible con móvil",
+  "weak": "Débil",
+  "medium": "Media",
+  "strong": "Fuerte",
+  "ownerName": "Tu nombre completo",
+  "bizName": "Nombre del negocio",
+  "sector": "Sector del negocio",
+  "type": "Tipo / categoría del negocio (ej. Clínica, Gimnasio, Salón)",
+  "country": "País",
+  "city": "Ciudad (selecciona primero el país)",
+  "address": "Dirección completa",
+  "whats": "Número de WhatsApp (con código de país)",
+  "existing": "Clientes actuales",
+  "size": "Tamaño del negocio (personas)",
+  "channels": "Canales de interés:",
+  "heard": "¿Cómo te enteraste de nosotros?",
+  "referral": "Código de referido (opcional — si te lo envió un socio)",
+  "sec_health": "Salud",
+  "sec_fitness": "Fitness / Gimnasio",
+  "sec_beauty": "Belleza / Salón",
+  "sec_food": "Comida / Restaurante",
+  "sec_retail": "Venta minorista / Tienda",
+  "sec_realestate": "Bienes raíces",
+  "sec_edu": "Educación",
+  "sec_services": "Servicios",
+  "sec_ecom": "Comercio electrónico",
+  "sec_other": "Otro",
+  "heard_google": "Google",
+  "heard_social": "Redes sociales",
+  "heard_friend": "Amigo / Referido",
+  "heard_partner": "Sitio web de socio",
+  "heard_other": "Otro",
+  "googleBtn": "Continuar con Google",
+  "orEmail": "o continuar con correo electrónico"
+ },
+ "fr": {
+  "welcome": "Bienvenue",
+  "signin": "Connexion",
+  "signup": "Inscription",
+  "forgot": "Mot de passe oublié ?",
+  "remember": "Se souvenir de moi",
+  "create": "Créer un compte",
+  "kyc": "Parlez-nous de votre entreprise",
+    "catLabel": "Je m'inscris en tant que :",
+    "catOwner": "🏪 Propriétaire d'entreprise — je gère ma propre entreprise",
+    "catAgency": "🏢 Agence marketing — je gère le marketing de clients",
+    "catPartner": "🤝 Partenaire de parrainage — je vends et je gagne une commission",
+  "save": "Enregistrer et continuer",
+  "rtl": false,
+  "email": "E-mail",
+  "password": "Mot de passe",
+  "createPass": "Créez un mot de passe (8 caractères min.)",
+  "confirmPass": "Confirmer le mot de passe",
+  "showPass": "Afficher le mot de passe",
+  "terms": "J'accepte les Conditions et la Politique de confidentialité",
+  "yourEmail": "Votre e-mail",
+  "sendReset": "Envoyer le lien de réinitialisation",
+  "backSignIn": "← Retour à la connexion",
+  "alreadyIn": "Vous êtes déjà connecté(e).",
+  "continueDash": "Continuer vers le tableau de bord →",
+  "signOut": "Se déconnecter / Utiliser un autre compte",
+  "sub": "BMS — Ventes, stock, personnel et factures pour votre entreprise",
+  "trust1": "✓ Ventes, stock et caisse au même endroit",
+  "trust2": "✓ Vos données vous appartiennent — exportez-les quand vous voulez",
+  "trust3": "✓ 15 langues • Compatible mobile",
+  "weak": "Faible",
+  "medium": "Moyenne",
+  "strong": "Forte",
+  "ownerName": "Votre nom complet",
+  "bizName": "Nom de l'entreprise",
+  "sector": "Secteur d'activité",
+  "type": "Type / catégorie (ex. Clinique, Salle de sport, Salon)",
+  "country": "Pays",
+  "city": "Ville (sélectionnez d'abord le pays)",
+  "address": "Adresse complète",
+  "whats": "Numéro WhatsApp (avec l'indicatif du pays)",
+  "existing": "Clients existants",
+  "size": "Taille de l'entreprise (personnes)",
+  "channels": "Canaux qui vous intéressent :",
+  "heard": "Comment avez-vous entendu parler de nous ?",
+  "referral": "Code de parrainage (facultatif — si un partenaire vous l'a envoyé)",
+  "sec_health": "Santé",
+  "sec_fitness": "Fitness / Salle de sport",
+  "sec_beauty": "Beauté / Salon",
+  "sec_food": "Restauration",
+  "sec_retail": "Commerce / Boutique",
+  "sec_realestate": "Immobilier",
+  "sec_edu": "Éducation",
+  "sec_services": "Services",
+  "sec_ecom": "E-commerce",
+  "sec_other": "Autre",
+  "heard_google": "Google",
+  "heard_social": "Réseaux sociaux",
+  "heard_friend": "Ami / Parrainage",
+  "heard_partner": "Site partenaire",
+  "heard_other": "Autre",
+  "googleBtn": "Continuer avec Google",
+  "orEmail": "ou continuer avec e-mail"
+ },
+ "pt": {
+  "welcome": "Bem-vindo",
+  "signin": "Entrar",
+  "signup": "Cadastrar",
+  "forgot": "Esqueceu a senha?",
+  "remember": "Lembrar de mim",
+  "create": "Criar conta",
+  "kyc": "Conte sobre seu negócio",
+    "catLabel": "Estou me cadastrando como:",
+    "catOwner": "🏪 Dono de negócio — gerencio meu próprio negócio",
+    "catAgency": "🏢 Agência de marketing — gerencio o marketing de clientes",
+    "catPartner": "🤝 Parceiro de indicação — vendo e ganho comissão",
+  "save": "Salvar e continuar",
+  "rtl": false,
+  "email": "E-mail",
+  "password": "Senha",
+  "createPass": "Crie uma senha (mín. 8 caracteres)",
+  "confirmPass": "Confirmar senha",
+  "showPass": "Mostrar senha",
+  "terms": "Concordo com os Termos e a Política de Privacidade",
+  "yourEmail": "Seu e-mail",
+  "sendReset": "Enviar link de redefinição",
+  "backSignIn": "← Voltar para Entrar",
+  "alreadyIn": "Você já está conectado.",
+  "continueDash": "Continuar para o Painel →",
+  "signOut": "Sair / Usar outra conta",
+  "sub": "BMS — Vendas, estoque, equipe e faturas para o seu negócio",
+  "trust1": "✓ Vendas, estoque e caixa em um só lugar",
+  "trust2": "✓ Seus dados são seus — exporte quando quiser",
+  "trust3": "✓ 15 idiomas • Compatível com celular",
+  "weak": "Fraca",
+  "medium": "Média",
+  "strong": "Forte",
+  "ownerName": "Seu nome completo",
+  "bizName": "Nome da empresa",
+  "sector": "Setor da empresa",
+  "type": "Tipo / categoria (ex. Clínica, Academia, Salão)",
+  "country": "País",
+  "city": "Cidade (selecione o país primeiro)",
+  "address": "Endereço completo",
+  "whats": "Número do WhatsApp (com código do país)",
+  "existing": "Clientes atuais",
+  "size": "Tamanho da empresa (pessoas)",
+  "channels": "Canais de interesse:",
+  "heard": "Como você soube de nós?",
+  "referral": "Código de indicação (opcional — se um parceiro enviou)",
+  "sec_health": "Saúde",
+  "sec_fitness": "Fitness / Academia",
+  "sec_beauty": "Beleza / Salão",
+  "sec_food": "Comida / Restaurante",
+  "sec_retail": "Varejo / Loja",
+  "sec_realestate": "Imóveis",
+  "sec_edu": "Educação",
+  "sec_services": "Serviços",
+  "sec_ecom": "E-commerce",
+  "sec_other": "Outro",
+  "heard_google": "Google",
+  "heard_social": "Redes sociais",
+  "heard_friend": "Amigo / Indicação",
+  "heard_partner": "Site parceiro",
+  "heard_other": "Outro",
+  "googleBtn": "Continuar com o Google",
+  "orEmail": "ou continuar com e-mail"
+ },
+ "tr": {
+  "welcome": "Hoş geldiniz",
+  "signin": "Giriş",
+  "signup": "Kaydol",
+  "forgot": "Şifrenizi mi unuttunuz?",
+  "remember": "Beni hatırla",
+  "create": "Hesap oluştur",
+  "kyc": "İşletmenizden bahsedin",
+    "catLabel": "Şu şekilde kaydoluyorum:",
+    "catOwner": "🏪 İşletme Sahibi — kendi işimi yönetiyorum",
+    "catAgency": "🏢 Pazarlama Ajansı — müşterilerin pazarlamasını yönetiyorum",
+    "catPartner": "🤝 Yönlendirme Ortağı — satıp komisyon alıyorum",
+  "save": "Kaydet ve devam et",
+  "rtl": false,
+  "email": "E-posta",
+  "password": "Şifre",
+  "createPass": "Şifre oluşturun (en az 8 karakter)",
+  "confirmPass": "Şifreyi onaylayın",
+  "showPass": "Şifreyi göster",
+  "terms": "Şartlar ve Gizlilik Politikasını kabul ediyorum",
+  "yourEmail": "E-posta adresiniz",
+  "sendReset": "Sıfırlama Bağlantısı Gönder",
+  "backSignIn": "← Girişe Dön",
+  "alreadyIn": "Zaten giriş yaptınız.",
+  "continueDash": "Panele Devam Et →",
+  "signOut": "Çıkış yap / Başka hesap kullan",
+  "sub": "BMS — İşletmeniz için satış, stok, personel ve faturalar",
+  "trust1": "✓ Satış, stok ve kasa tek yerde",
+  "trust2": "✓ Verileriniz sizindir — istediğiniz zaman dışa aktarın",
+  "trust3": "✓ 15 dil • Mobil uyumlu",
+  "weak": "Zayıf",
+  "medium": "Orta",
+  "strong": "Güçlü",
+  "ownerName": "Adınız soyadınız",
+  "bizName": "İşletme adı",
+  "sector": "İşletme sektörü",
+  "type": "İşletme türü / kategorisi (örn. Klinik, Spor Salonu, Kuaför)",
+  "country": "Ülke",
+  "city": "Şehir (önce ülke seçin)",
+  "address": "Tam adres",
+  "whats": "WhatsApp numarası (ülke koduyla)",
+  "existing": "Mevcut müşteriler",
+  "size": "İşletme büyüklüğü (kişi)",
+  "channels": "İlgilendiğiniz kanallar:",
+  "heard": "Bizi nasıl duydunuz?",
+  "referral": "Referans kodu (isteğe bağlı — bir ortak gönderdiyse)",
+  "sec_health": "Sağlık",
+  "sec_fitness": "Fitness / Spor Salonu",
+  "sec_beauty": "Güzellik / Kuaför",
+  "sec_food": "Yemek / Restoran",
+  "sec_retail": "Perakende / Mağaza",
+  "sec_realestate": "Emlak",
+  "sec_edu": "Eğitim",
+  "sec_services": "Hizmetler",
+  "sec_ecom": "E-ticaret",
+  "sec_other": "Diğer",
+  "heard_google": "Google",
+  "heard_social": "Sosyal Medya",
+  "heard_friend": "Arkadaş / Referans",
+  "heard_partner": "Ortak Web Sitesi",
+  "heard_other": "Diğer",
+  "googleBtn": "Google ile devam et",
+  "orEmail": "veya e-posta ile devam et"
+ },
+ "id": {
+  "welcome": "Selamat datang",
+  "signin": "Masuk",
+  "signup": "Daftar",
+  "forgot": "Lupa kata sandi?",
+  "remember": "Ingat saya",
+  "create": "Buat akun",
+  "kyc": "Ceritakan bisnis Anda",
+    "catLabel": "Saya mendaftar sebagai:",
+    "catOwner": "🏪 Pemilik Bisnis — saya menjalankan bisnis sendiri",
+    "catAgency": "🏢 Agensi Pemasaran — saya mengelola pemasaran klien",
+    "catPartner": "🤝 Mitra Referral — saya menjual & dapat komisi",
+  "save": "Simpan & lanjutkan",
+  "rtl": false,
+  "email": "Email",
+  "password": "Kata sandi",
+  "createPass": "Buat kata sandi (min. 8 karakter)",
+  "confirmPass": "Konfirmasi kata sandi",
+  "showPass": "Tampilkan kata sandi",
+  "terms": "Saya menyetujui Syarat & Kebijakan Privasi",
+  "yourEmail": "Email Anda",
+  "sendReset": "Kirim Tautan Reset",
+  "backSignIn": "← Kembali Masuk",
+  "alreadyIn": "Anda sudah masuk.",
+  "continueDash": "Lanjut ke Dasbor →",
+  "signOut": "Keluar / Gunakan akun lain",
+  "sub": "BMS — Penjualan, stok, staf & faktur untuk bisnis Anda",
+  "trust1": "✓ Penjualan, stok & kas di satu tempat",
+  "trust2": "✓ Data Anda milik Anda — ekspor kapan saja",
+  "trust3": "✓ 15 bahasa • Ramah seluler",
+  "weak": "Lemah",
+  "medium": "Sedang",
+  "strong": "Kuat",
+  "ownerName": "Nama lengkap Anda",
+  "bizName": "Nama bisnis",
+  "sector": "Sektor bisnis",
+  "type": "Jenis / kategori bisnis (mis. Klinik, Gym, Salon)",
+  "country": "Negara",
+  "city": "Kota (pilih negara dulu)",
+  "address": "Alamat lengkap",
+  "whats": "Nomor WhatsApp (dengan kode negara)",
+  "existing": "Pelanggan saat ini",
+  "size": "Ukuran bisnis (orang)",
+  "channels": "Saluran yang diminati:",
+  "heard": "Bagaimana Anda tahu tentang kami?",
+  "referral": "Kode referensi (opsional — jika dikirim mitra)",
+  "sec_health": "Kesehatan",
+  "sec_fitness": "Kebugaran / Gym",
+  "sec_beauty": "Kecantikan / Salon",
+  "sec_food": "Makanan / Restoran",
+  "sec_retail": "Ritel / Toko",
+  "sec_realestate": "Properti",
+  "sec_edu": "Pendidikan",
+  "sec_services": "Layanan",
+  "sec_ecom": "E-commerce",
+  "sec_other": "Lainnya",
+  "heard_google": "Google",
+  "heard_social": "Media Sosial",
+  "heard_friend": "Teman / Referensi",
+  "heard_partner": "Situs Mitra",
+  "heard_other": "Lainnya",
+  "googleBtn": "Lanjutkan dengan Google",
+  "orEmail": "atau lanjutkan dengan email"
+ },
+ "zh": {
+  "welcome": "欢迎",
+  "signin": "登录",
+  "signup": "注册",
+  "forgot": "忘记密码？",
+  "remember": "记住我",
+  "create": "创建账户",
+  "kyc": "告诉我们您的业务",
+    "catLabel": "我注册的身份是：",
+    "catOwner": "🏪 企业主 — 我经营自己的生意",
+    "catAgency": "🏢 营销代理 — 我管理客户的营销",
+    "catPartner": "🤝 推荐合作伙伴 — 我销售并赚佣金",
+  "save": "保存并继续",
+  "rtl": false,
+  "email": "电子邮箱",
+  "password": "密码",
+  "createPass": "创建密码（至少8个字符）",
+  "confirmPass": "确认密码",
+  "showPass": "显示密码",
+  "terms": "我同意条款与隐私政策",
+  "yourEmail": "您的邮箱",
+  "sendReset": "发送重置链接",
+  "backSignIn": "← 返回登录",
+  "alreadyIn": "您已登录。",
+  "continueDash": "继续前往仪表板 →",
+  "signOut": "退出登录 / 使用其他账号",
+  "sub": "BMS — 为您的业务提供销售、库存、员工与发票",
+  "trust1": "✓ 销售、库存与现金一目了然",
+  "trust2": "✓ 您的数据属于您 — 随时导出",
+  "trust3": "✓ 15 种语言 • 适配手机",
+  "weak": "弱",
+  "medium": "中",
+  "strong": "强",
+  "ownerName": "您的全名",
+  "bizName": "商家名称",
+  "sector": "业务领域",
+  "type": "业务类型 / 类别（例如诊所、健身房、沙龙）",
+  "country": "国家",
+  "city": "城市（请先选择国家）",
+  "address": "完整地址",
+  "whats": "WhatsApp 号码（含国家代码）",
+  "existing": "现有客户",
+  "size": "业务规模（人数）",
+  "channels": "感兴趣的渠道：",
+  "heard": "您是如何了解到我们的？",
+  "referral": "推荐代码（可选 — 如由合作伙伴提供）",
+  "sec_health": "医疗健康",
+  "sec_fitness": "健身 / 健身房",
+  "sec_beauty": "美容 / 沙龙",
+  "sec_food": "餐饮",
+  "sec_retail": "零售 / 商店",
+  "sec_realestate": "房地产",
+  "sec_edu": "教育",
+  "sec_services": "服务",
+  "sec_ecom": "电子商务",
+  "sec_other": "其他",
+  "heard_google": "谷歌",
+  "heard_social": "社交媒体",
+  "heard_friend": "朋友 / 推荐",
+  "heard_partner": "合作伙伴网站",
+  "heard_other": "其他",
+  "googleBtn": "使用 Google 继续",
+  "orEmail": "或使用电子邮件继续"
+ },
+ "ru": {
+  "welcome": "Добро пожаловать",
+  "signin": "Вход",
+  "signup": "Регистрация",
+  "forgot": "Забыли пароль?",
+  "remember": "Запомнить меня",
+  "create": "Создать аккаунт",
+  "kyc": "Расскажите о вашем бизнесе",
+    "catLabel": "Я регистрируюсь как:",
+    "catOwner": "🏪 Владелец бизнеса — веду свой бизнес",
+    "catAgency": "🏢 Маркетинговое агентство — веду маркетинг клиентов",
+    "catPartner": "🤝 Реферальный партнёр — продаю и получаю комиссию",
+  "save": "Сохранить и продолжить",
+  "rtl": false,
+  "email": "Электронная почта",
+  "password": "Пароль",
+  "createPass": "Создайте пароль (мин. 8 символов)",
+  "confirmPass": "Подтвердите пароль",
+  "showPass": "Показать пароль",
+  "terms": "Я соглашаюсь с Условиями и Политикой конфиденциальности",
+  "yourEmail": "Ваша почта",
+  "sendReset": "Отправить ссылку для сброса",
+  "backSignIn": "← Назад ко входу",
+  "alreadyIn": "Вы уже вошли.",
+  "continueDash": "Перейти к панели →",
+  "signOut": "Выйти / Использовать другой аккаунт",
+  "sub": "BMS — Продажи, склад, персонал и счета для вашего бизнеса",
+  "trust1": "✓ Продажи, склад и касса в одном месте",
+  "trust2": "✓ Ваши данные — ваши: экспортируйте в любое время",
+  "trust3": "✓ 15 языков • Удобно на телефоне",
+  "weak": "Слабый",
+  "medium": "Средний",
+  "strong": "Надёжный",
+  "ownerName": "Ваше полное имя",
+  "bizName": "Название компании",
+  "sector": "Сфера бизнеса",
+  "type": "Тип / категория бизнеса (напр., клиника, спортзал, салон)",
+  "country": "Страна",
+  "city": "Город (сначала выберите страну)",
+  "address": "Полный адрес",
+  "whats": "Номер WhatsApp (с кодом страны)",
+  "existing": "Текущие клиенты",
+  "size": "Размер компании (человек)",
+  "channels": "Интересующие каналы:",
+  "heard": "Как вы узнали о нас?",
+  "referral": "Реферальный код (необязательно — если прислал партнёр)",
+  "sec_health": "Здравоохранение",
+  "sec_fitness": "Фитнес / Спортзал",
+  "sec_beauty": "Красота / Салон",
+  "sec_food": "Еда / Ресторан",
+  "sec_retail": "Розница / Магазин",
+  "sec_realestate": "Недвижимость",
+  "sec_edu": "Образование",
+  "sec_services": "Услуги",
+  "sec_ecom": "Электронная коммерция",
+  "sec_other": "Другое",
+  "heard_google": "Google",
+  "heard_social": "Соцсети",
+  "heard_friend": "Друг / Реферал",
+  "heard_partner": "Сайт партнёра",
+  "heard_other": "Другое",
+  "googleBtn": "Продолжить с Google",
+  "orEmail": "или продолжить с электронной почтой"
+ },
+ "de": {
+  "welcome": "Willkommen",
+  "signin": "Anmelden",
+  "signup": "Registrieren",
+  "forgot": "Passwort vergessen?",
+  "remember": "Angemeldet bleiben",
+  "create": "Konto erstellen",
+  "kyc": "Erzählen Sie uns von Ihrem Unternehmen",
+    "catLabel": "Ich registriere mich als:",
+    "catOwner": "🏪 Geschäftsinhaber — ich führe mein eigenes Geschäft",
+    "catAgency": "🏢 Marketingagentur — ich betreue Kundenmarketing",
+    "catPartner": "🤝 Empfehlungspartner — ich verkaufe & verdiene Provision",
+  "save": "Speichern & weiter",
+  "rtl": false,
+  "email": "E-Mail",
+  "password": "Passwort",
+  "createPass": "Passwort erstellen (mind. 8 Zeichen)",
+  "confirmPass": "Passwort bestätigen",
+  "showPass": "Passwort anzeigen",
+  "terms": "Ich stimme den AGB und der Datenschutzerklärung zu",
+  "yourEmail": "Ihre E-Mail",
+  "sendReset": "Link zum Zurücksetzen senden",
+  "backSignIn": "← Zurück zur Anmeldung",
+  "alreadyIn": "Sie sind bereits angemeldet.",
+  "continueDash": "Weiter zum Dashboard →",
+  "signOut": "Abmelden / Anderes Konto verwenden",
+  "sub": "BMS — Verkauf, Lager, Mitarbeiter und Rechnungen für Ihr Unternehmen",
+  "trust1": "✓ Verkauf, Lager und Kasse an einem Ort",
+  "trust2": "✓ Ihre Daten gehören Ihnen — jederzeit exportierbar",
+  "trust3": "✓ 15 Sprachen • Mobilfreundlich",
+  "weak": "Schwach",
+  "medium": "Mittel",
+  "strong": "Stark",
+  "ownerName": "Ihr vollständiger Name",
+  "bizName": "Firmenname",
+  "sector": "Branche",
+  "type": "Unternehmenstyp / Kategorie (z. B. Klinik, Fitnessstudio, Salon)",
+  "country": "Land",
+  "city": "Stadt (bitte zuerst Land wählen)",
+  "address": "Vollständige Adresse",
+  "whats": "WhatsApp-Nummer (mit Ländervorwahl)",
+  "existing": "Bestandskunden",
+  "size": "Unternehmensgröße (Personen)",
+  "channels": "Interessante Kanäle:",
+  "heard": "Wie haben Sie von uns erfahren?",
+  "referral": "Empfehlungscode (optional — falls von einem Partner gesendet)",
+  "sec_health": "Gesundheitswesen",
+  "sec_fitness": "Fitness / Fitnessstudio",
+  "sec_beauty": "Beauty / Salon",
+  "sec_food": "Essen / Restaurant",
+  "sec_retail": "Einzelhandel / Geschäft",
+  "sec_realestate": "Immobilien",
+  "sec_edu": "Bildung",
+  "sec_services": "Dienstleistungen",
+  "sec_ecom": "E-Commerce",
+  "sec_other": "Sonstiges",
+  "heard_google": "Google",
+  "heard_social": "Soziale Medien",
+  "heard_friend": "Freund / Empfehlung",
+  "heard_partner": "Partner-Website",
+  "heard_other": "Sonstiges",
+  "googleBtn": "Mit Google fortfahren",
+  "orEmail": "oder mit E-Mail fortfahren"
+ },
+ "ja": {
+  "welcome": "ようこそ",
+  "signin": "ログイン",
+  "signup": "登録",
+  "forgot": "パスワードをお忘れですか？",
+  "remember": "ログインを保持",
+  "create": "アカウントを作成",
+  "kyc": "ビジネスについて教えてください",
+    "catLabel": "登録区分：",
+    "catOwner": "🏪 ビジネスオーナー — 自分のビジネスを運営",
+    "catAgency": "🏢 マーケティング代理店 — クライアントのマーケティングを管理",
+    "catPartner": "🤝 紹介パートナー — 販売して手数料を得る",
+  "save": "保存して続ける",
+  "rtl": false,
+  "email": "メールアドレス",
+  "password": "パスワード",
+  "createPass": "パスワードを作成（8文字以上）",
+  "confirmPass": "パスワードを確認",
+  "showPass": "パスワードを表示",
+  "terms": "利用規約とプライバシーポリシーに同意します",
+  "yourEmail": "あなたのメールアドレス",
+  "sendReset": "リセットリンクを送信",
+  "backSignIn": "← ログインに戻る",
+  "alreadyIn": "すでにログインしています。",
+  "continueDash": "ダッシュボードへ進む →",
+  "signOut": "ログアウト / 別のアカウントを使用",
+  "sub": "BMS — あなたのビジネスのための売上、在庫、スタッフと請求書",
+  "trust1": "✓ 売上、在庫、現金を一か所で",
+  "trust2": "✓ あなたのデータはあなたのもの — いつでもエクスポート",
+  "trust3": "✓ 15言語 • モバイル対応",
+  "weak": "弱い",
+  "medium": "普通",
+  "strong": "強い",
+  "ownerName": "お名前（フルネーム）",
+  "bizName": "ビジネス名",
+  "sector": "業種",
+  "type": "ビジネスタイプ / カテゴリ（例：クリニック、ジム、サロン）",
+  "country": "国",
+  "city": "都市（まず国を選択）",
+  "address": "住所（フル）",
+  "whats": "WhatsApp番号（国コード付き）",
+  "existing": "既存顧客",
+  "size": "ビジネス規模（人数）",
+  "channels": "興味のあるチャネル：",
+  "heard": "当社をどのように知りましたか？",
+  "referral": "紹介コード（任意 — パートナーから送られた場合）",
+  "sec_health": "ヘルスケア",
+  "sec_fitness": "フィットネス / ジム",
+  "sec_beauty": "ビューティー / サロン",
+  "sec_food": "飲食 / レストラン",
+  "sec_retail": "小売 / ショップ",
+  "sec_realestate": "不動産",
+  "sec_edu": "教育",
+  "sec_services": "サービス",
+  "sec_ecom": "Eコマース",
+  "sec_other": "その他",
+  "heard_google": "Google",
+  "heard_social": "ソーシャルメディア",
+  "heard_friend": "友人 / 紹介",
+  "heard_partner": "パートナーサイト",
+  "heard_other": "その他",
+  "googleBtn": "Googleで続ける",
+  "orEmail": "またはメールで続ける"
+ }
+};
+let curLang = "en";
+function setOpt(selId, idx, text){ const s = document.getElementById(selId); if (s && s.options[idx]) s.options[idx].textContent = text; }
+function setOptByVal(selId, val, text){ const s = document.getElementById(selId); if (!s) return; for (const o of s.options){ if (o.value === val) o.textContent = text; } }
+function setTxt(id, v){ const el = document.getElementById(id); if (el) el.innerText = v; }
+function setPh(id, v){ const el = document.getElementById(id); if (el) el.placeholder = v; }
+function setLang(l){ var cur = localStorage.getItem("lang") || "en"; localStorage.setItem("lang", l); if (cur !== l) location.reload(); }
+function showTab(t){
+  document.getElementById("signinForm").style.display = t==="in" ? "block" : "none";
+  document.getElementById("signupForm").style.display = t==="up" ? "block" : "none";
+  document.getElementById("forgotForm").style.display = "none";
+  document.getElementById("tabIn").classList.toggle("active", t==="in");
+  document.getElementById("tabUp").classList.toggle("active", t==="up");
+}
+function showForgot(){
+  document.getElementById("signinForm").style.display="none";
+  document.getElementById("signupForm").style.display="none";
+  document.getElementById("forgotForm").style.display="block";
+}
+function togglePass(id, box){ document.getElementById(id).type = box.checked ? "text" : "password"; }
+function strength(p){
+  let s = 0;
+  if (p.length >= 8) s++;
+  if (p.length >= 12) s++;
+  if (/[a-z]/.test(p) && /[A-Z]/.test(p)) s++;
+  if (/\d/.test(p)) s++;
+  if (/[^A-Za-z0-9]/.test(p)) s++;
+  const bar = document.getElementById("strengthBar"), txt = document.getElementById("strengthText");
+  const wl = words[curLang] || words.en;
+  if (s <= 2){ bar.style.width="33%"; bar.style.background="red"; txt.innerText=wl.weak; }
+  else if (s <= 4){ bar.style.width="66%"; bar.style.background="orange"; txt.innerText=wl.medium; }
+  else { bar.style.width="100%"; bar.style.background="green"; txt.innerText=wl.strong; }
+}
+function say(t){ document.getElementById("msg").innerText = t; }
+const allCountries = "Afghanistan|Albania|Algeria|Andorra|Angola|Antigua and Barbuda|Argentina|Armenia|Australia|Austria|Azerbaijan|Bahamas|Bahrain|Bangladesh|Barbados|Belarus|Belgium|Belize|Benin|Bhutan|Bolivia|Bosnia and Herzegovina|Botswana|Brazil|Brunei|Bulgaria|Burkina Faso|Burundi|Cabo Verde|Cambodia|Cameroon|Canada|Central African Republic|Chad|Chile|China|Colombia|Comoros|Congo|Costa Rica|Croatia|Cuba|Cyprus|Czechia|Denmark|Djibouti|Dominica|Dominican Republic|Ecuador|Egypt|El Salvador|Equatorial Guinea|Eritrea|Estonia|Eswatini|Ethiopia|Fiji|Finland|France|Gabon|Gambia|Georgia|Germany|Ghana|Greece|Grenada|Guatemala|Guinea|Guinea-Bissau|Guyana|Haiti|Honduras|Hungary|Iceland|India|Indonesia|Iran|Iraq|Ireland|Israel|Italy|Jamaica|Japan|Jordan|Kazakhstan|Kenya|Kiribati|Kuwait|Kyrgyzstan|Laos|Latvia|Lebanon|Lesotho|Liberia|Libya|Liechtenstein|Lithuania|Luxembourg|Madagascar|Malawi|Malaysia|Maldives|Mali|Malta|Marshall Islands|Mauritania|Mauritius|Mexico|Micronesia|Moldova|Monaco|Mongolia|Montenegro|Morocco|Mozambique|Myanmar|Namibia|Nauru|Nepal|Netherlands|New Zealand|Nicaragua|Niger|Nigeria|North Korea|North Macedonia|Norway|Oman|Pakistan|Palau|Palestine|Panama|Papua New Guinea|Paraguay|Peru|Philippines|Poland|Portugal|Qatar|Romania|Russia|Rwanda|Saint Kitts and Nevis|Saint Lucia|Saint Vincent and the Grenadines|Samoa|San Marino|Sao Tome and Principe|Saudi Arabia|Senegal|Serbia|Seychelles|Sierra Leone|Singapore|Slovakia|Slovenia|Solomon Islands|Somalia|South Africa|South Korea|South Sudan|Spain|Sri Lanka|Sudan|Suriname|Sweden|Switzerland|Syria|Taiwan|Tajikistan|Tanzania|Thailand|Timor-Leste|Togo|Tonga|Trinidad and Tobago|Tunisia|Turkey|Turkmenistan|Tuvalu|Uganda|Ukraine|United Arab Emirates|United Kingdom|United States|Uruguay|Uzbekistan|Vanuatu|Vatican City|Venezuela|Vietnam|Yemen|Zambia|Zimbabwe".split("|");
+const countryCities = {
+  "Pakistan": ["Karachi","Lahore","Islamabad","Rawalpindi","Faisalabad","Multan","Peshawar","Quetta","Hyderabad","Sialkot","Gujranwala","Other"],
+  "India": ["Delhi","Mumbai","Bangalore","Hyderabad","Chennai","Kolkata","Pune","Ahmedabad","Jaipur","Lucknow","Other"],
+  "Bangladesh": ["Dhaka","Chittagong","Khulna","Rajshahi","Sylhet","Other"],
+  "Saudi Arabia": ["Riyadh","Jeddah","Makkah","Madinah","Dammam","Khobar","Other"],
+  "United Arab Emirates": ["Dubai","Abu Dhabi","Sharjah","Ajman","Ras Al Khaimah","Other"],
+  "United States": ["New York","Los Angeles","Chicago","Houston","Phoenix","Dallas","Other"],
+  "United Kingdom": ["London","Birmingham","Manchester","Leeds","Glasgow","Other"],
+  "Canada": ["Toronto","Vancouver","Montreal","Calgary","Ottawa","Other"],
+  "Australia": ["Sydney","Melbourne","Brisbane","Perth","Adelaide","Other"],
+  "Turkey": ["Istanbul","Ankara","Izmir","Antalya","Other"],
+  "Indonesia": ["Jakarta","Surabaya","Bandung","Medan","Other"],
+  "Egypt": ["Cairo","Alexandria","Giza","Other"],
+  "Malaysia": ["Kuala Lumpur","Penang","Johor Bahru","Other"],
+  "Qatar": ["Doha","Al Rayyan","Other"],
+  "Kuwait": ["Kuwait City","Other"],
+  "China": ["Beijing","Shanghai","Guangzhou","Shenzhen","Other"],
+  "Japan": ["Tokyo","Osaka","Kyoto","Other"],
+  "Germany": ["Berlin","Munich","Hamburg","Frankfurt","Other"],
+  "France": ["Paris","Marseille","Lyon","Other"],
+  "Spain": ["Madrid","Barcelona","Valencia","Other"],
+  "Italy": ["Rome","Milan","Naples","Other"],
+  "Netherlands": ["Amsterdam","Rotterdam","Other"],
+  "South Korea": ["Seoul","Busan","Other"],
+  "Thailand": ["Bangkok","Chiang Mai","Other"],
+  "Vietnam": ["Hanoi","Ho Chi Minh City","Other"],
+  "Philippines": ["Manila","Cebu","Other"],
+  "Singapore": ["Singapore","Other"],
+  "Nepal": ["Kathmandu","Pokhara","Other"],
+  "Sri Lanka": ["Colombo","Kandy","Other"],
+  "Afghanistan": ["Kabul","Herat","Kandahar","Other"],
+  "Iran": ["Tehran","Mashhad","Isfahan","Other"],
+  "Iraq": ["Baghdad","Basra","Erbil","Other"],
+  "Jordan": ["Amman","Other"],
+  "Lebanon": ["Beirut","Other"],
+  "Oman": ["Muscat","Other"],
+  "Bahrain": ["Manama","Other"],
+  "Kenya": ["Nairobi","Mombasa","Other"],
+  "Nigeria": ["Lagos","Abuja","Other"],
+  "South Africa": ["Johannesburg","Cape Town","Durban","Other"],
+  "Brazil": ["Sao Paulo","Rio de Janeiro","Brasilia","Other"],
+  "Mexico": ["Mexico City","Guadalajara","Monterrey","Other"],
+  "Argentina": ["Buenos Aires","Cordoba","Other"],
+  "Chile": ["Santiago","Other"],
+  "Peru": ["Lima","Other"],
+  "Colombia": ["Bogota","Medellin","Other"]
+};
+function fillCities(){
+  const c = document.getElementById("kCountry").value;
+  const citySel = document.getElementById("kCity");
+  citySel.innerHTML = '<option value="">City</option>';
+  (countryCities[c] || ["Other"]).forEach(city => {
+    const o = document.createElement("option"); o.text = city; citySel.add(o);
+  });
+}
+async function signUp(){
+  const email = document.getElementById("upEmail").value.trim();
+  const pass = document.getElementById("upPass").value;
+  const pass2 = document.getElementById("upPass2").value;
+  if (!email || pass.length < 8){ say("Please enter a valid email and a password of at least 8 characters."); return; }
+  if (pass !== pass2){ say("Passwords do not match."); return; }
+  if (!document.getElementById("terms").checked){ say("Please agree to the Terms & Privacy Policy."); return; }
+  const { data, error } = await sb.auth.signUp({ email, password: pass, options:{ emailRedirectTo: location.origin + "/login.html" }});
+  if (error){
+    if (error.message.toLowerCase().includes("already")) say("This email is already registered. Please Sign In.");
+    else say("Error: " + error.message);
+    return;
+  }
+  if (data.user && data.user.identities && data.user.identities.length === 0){
+    say("This email is already registered. Please Sign In.");
+    showTab('in');
+    return;
+  }
+  if (data.session){ say("Account created!"); checkBusiness(); }
+  else say("Account created! Please check your email and click the verification link, then Sign In.");
+}
+async function signIn(){
+  const email = document.getElementById("inEmail").value.trim();
+  const pass = document.getElementById("inPass").value;
+  sb = makeClient(document.getElementById("remember").checked);
+  const { error } = await sb.auth.signInWithPassword({ email, password: pass });
+  if (error){ say("Email or password is incorrect. Please try again or use Forgot password."); return; }
+  say("Welcome back!");
+  checkBusiness();
+}
+async function signInGoogle(){
+  const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + "/login.html" } });
+  if (error) say("Google sign-in is not enabled yet. Please use email sign-in, or ask the owner to enable Google in Supabase.");
+}
+async function sendReset(){
+  const email = document.getElementById("fEmail").value.trim();
+  if (!email){ say("Please enter your email."); return; }
+  await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + "/reset-password.html" });
+  say("If an account exists for this email, a reset link has been sent. Please check your inbox.");
+}
+async function checkBusiness(){
+  const { data: { user } } = await sb.auth.getUser();
+  if (!user) return;
+  const { data } = await sb.from("businesses").select("*").eq("auth_user_id", user.id);
+  if (data && data.length > 0){ window.location.href = "/dashboard.html"; }
+  else {
+    document.getElementById("authBox").style.display = "none";
+    document.getElementById("continueBox").style.display = "none";
+    document.getElementById("kycBox").style.display = "block";
+  }
+}
+async function logoutHere(){
+  await sb.auth.signOut();
+  document.getElementById("continueBox").style.display = "none";
+  say("Signed out. Please Sign In.");
+}
+async function saveKyc(){
+  const { data: { user } } = await sb.auth.getUser();
+  if (!user){ say("Please sign in first."); return; }
+  const chans = Array.from(document.querySelectorAll(".kChan:checked")).map(c => c.value).join(",");
+  const row = {
+    auth_user_id: user.id, email: user.email,
+    name: document.getElementById("kBiz").value,
+    owner_name: document.getElementById("kOwner").value,
+    business_sector: document.getElementById("kSector").value,
+    bms_segment: ({"Healthcare":"clinic","Fitness / Gym":"salon","Beauty / Salon":"salon","Food / Restaurant":"restaurant","Retail / Shop":"retail","Real Estate":"agency","Education":"agency","Services":"salon","E-commerce":"retail","Other":"retail"})[document.getElementById("kSector").value] || "retail",
+    business_type: document.getElementById("kType").value,
+    country: document.getElementById("kCountry").value,
+    city: document.getElementById("kCity").value,
+    address: document.getElementById("kAddress").value,
+    phone: document.getElementById("kWhats").value,
+    existing_customers: document.getElementById("kExisting").value,
+    business_size: document.getElementById("kSize").value,
+    channels_interested: chans,
+    heard_from: document.getElementById("kHeard").value,
+    referred_by: (document.getElementById("kycReferral").value.trim() || new URLSearchParams(location.search).get("ref") || "").toUpperCase() || null,
+    account_category: document.getElementById("kCategory").value,
+    language: localStorage.getItem("lang") || "en", plan: "trial",
+    terms_accepted_at: new Date().toISOString(), terms_version: "1.0"
+  };
+  if (!row.name || !row.phone){ say("Business name and WhatsApp number are required."); return; }
+  const { data: existing } = await sb.from("businesses").select("*").eq("email", user.email);
+  let error = null;
+  if (existing && existing.length > 0){
+    const res = await sb.from("businesses").update(row).eq("email", user.email);
+    error = res.error;
+  } else {
+    const res = await sb.from("businesses").insert([row]);
+    error = res.error;
+  }
+  if (error){ say("Error: " + error.message); return; }
+  say("Saved! Taking you to your dashboard...");
+  setTimeout(() => window.location.href = "/dashboard.html", 800);
+}
+async function loadPrice(){
+  const box = document.getElementById("priceBox");
+  box.style.display = "none";
+  try {
+    const { data } = await sb.from("settings").select("*").in("key", ["login_offer_active","login_offer_text"]);
+    const map = {};
+    (data || []).forEach(r => map[r.key] = r.value);
+    if (map["login_offer_active"] === "on" && map["login_offer_text"]){
+      box.innerText = map["login_offer_text"];
+      box.style.display = "block";
+    }
+  } catch(e) {}
+}
+(function(){
+  const sel = document.getElementById("kCountry");
+  allCountries.forEach(c => { const o = document.createElement("option"); o.text = c; sel.add(o); });
+})();
+const savedLang = localStorage.getItem("lang") || "en";
+document.getElementById("lang").value = savedLang;
+setLang(savedLang);
+loadPrice();
+// Auto-login: if a session already exists (email, Google, or a previous visit),
+// go straight into the account — no extra click.
+sb.auth.getSession().then(({ data }) => {
+  if (data.session) checkBusiness();
+});
+</script>
+<script>
+// Universal theme — reads ALL owner colour settings, applies to this page
+(async function(){
+  try{
+    const { data } = await sb.from('settings').select('key,value');
+    const s = {}; (data||[]).forEach(r => s[r.key] = r.value);
+    const c = s.brand_color || '#0a7d4f';
+    const sidebar = s.color_sidebar || c;
+    const btn = s.color_button || c;
+    const head = s.color_heading || c;
+    const bg1 = s.color_bg1 || '#e8f5ee';
+    const bg2 = s.color_bg2 || '#ffffff';
+    const card = s.color_card || '#ffffff';
+    const style = s.theme_style || 'matte';
+  function _lum(h){try{h=String(h).replace('#','');if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];var r=parseInt(h.substr(0,2),16)/255,g=parseInt(h.substr(2,2),16)/255,b=parseInt(h.substr(4,2),16)/255;function f(v){return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);}return 0.2126*f(r)+0.7152*f(g)+0.0722*f(b);}catch(e){return 0;}}
+  function _on(h){return _lum(h)>0.25?'#1a1a1a':'#ffffff';}
+  function _ink(h){return _lum(h)>0.25?'#1a1a1a':h;}
+    try{ localStorage.setItem('lm_theme', JSON.stringify({color:c, sidebar:sidebar, button:btn, heading:head, bg1:bg1, bg2:bg2, card:card, style:style})); }catch(e){}
+    let css = 'body{background:linear-gradient(135deg,'+bg1+','+bg2+' 60%,'+bg1+')!important} '
+      + '.sidebar{background:'+sidebar+'!important} .sidebar a.active{color:'+sidebar+'!important} '
+      + 'h1,h2,h3{color:'+head+'!important} button{background:'+btn+'!important;color:#ffffff!important} '
+      + '.stat{border-top:4px solid '+btn+'!important;background:'+card+'!important} .stat b{color:'+btn+'!important} '
+      + '.card,.panel,.campaign{background:'+card+'!important} .actions a{background:'+btn+'!important} .main{padding-bottom:90px!important} '
+      + '.topbar{background:'+sidebar+'!important} .hero,.cta{background:linear-gradient(135deg,'+c+','+c+')!important} '
+      + '.hero h1,.hero h2,.cta h1,.cta h2{color:#ffffff!important} .btn.green,.stepnum{background:'+btn+'!important} .btn.white{color:'+btn+'!important} '
+      + '.refreshbtn,.toolbtn{background:#ffffff!important;color:'+btn+'!important;border-color:'+btn+'!important} '
+      + '.prevnext a{color:'+btn+'!important;border-color:'+btn+'!important} .link{color:'+btn+'!important} .barfill{background:'+btn+'!important} '
+      + 'input:focus,select:focus,textarea:focus{outline-color:'+btn+'!important;border-color:'+btn+'!important} '
+      + 'summary,.campaign b,.row b,.cell b{color:'+head+'!important} '
+      + '.tabs button,.toggle button{background:#ffffff!important;color:'+btn+'!important;border-color:'+btn+'!important} '
+      + '.tabs button.active,.toggle button.on{background:'+btn+'!important;color:#ffffff!important;border-color:'+btn+'!important} '
+      + 'button[id^="tab_"]:not(.tab-off),button[id^="reptab_"]:not(.tab-off){color:#ffffff!important} '
+      + '.chip{background:'+bg1+'!important;color:'+btn+'!important;border-color:'+btn+'!important} '
+      + '.resumebtn,.rejectbtn,.pausebtn,.cancelbtn,.danger{background:#ffffff!important} '
+      + '.linkbtn,.svc a.btn{background:'+btn+'!important;color:#ffffff!important} '
+      + '.styleBtn{background:#ffffff!important;color:'+btn+'!important;border-color:'+btn+'!important} '
+      + '.styleBtn.on{background:'+btn+'!important;color:#ffffff!important} '
+      + 'button[onclick="resetTheme()"]{background:#ffffff!important;color:'+btn+'!important;border-color:'+btn+'!important} '
+      + '.resumebtn{color:#1565c0!important}.rejectbtn,.pausebtn,.cancelbtn,.danger{color:#c62828!important} '
+      + '.btn.ghost,.varbtn{background:#ffffff!important;color:'+btn+'!important;border:2px solid '+btn+'!important} '
+      + '.sb-chips button{background:#ffffff!important;color:'+btn+'!important;border-color:'+btn+'!important} '
+      + '.sb-head button{background:transparent!important} '
+      + 'button{color:'+_on(btn)+'!important} '
+      + '.tabs button,.toggle button,.styleBtn,.btn.ghost,.varbtn,.sb-chips button,.refreshbtn,.toolbtn,button[onclick="resetTheme()"],.prevnext a,.link,.stat b,.btn.white{color:'+_ink(btn)+'!important} '
+      + '.tabs button.active,.toggle button.on,.styleBtn.on,.linkbtn,.svc a.btn,.actions a,.btn.green,.stepnum,.sb-head button,button[id^="tab_"]:not(.tab-off),button[id^="reptab_"]:not(.tab-off){color:'+_on(btn)+'!important} '
+      + 'h1,h2,h3,summary,.campaign b,.row b,.cell b{color:'+_ink(head)+'!important} '
+      + '.hero,.cta,.hero h1,.hero h2,.cta h1,.cta h2{color:'+_on(c)+'!important} '
+      + '.chip{color:'+(_lum(bg1)>0.25?_ink(btn):'#ffffff')+'!important} '
+      + '.sidebar a,.brand,.logout,.topbar a,.topbar h1,.topbar h2,.topbar h3{color:'+_on(sidebar)+'!important} '
+      + '.sidebar a.active{background:#ffffff!important;color:'+_ink(sidebar)+'!important} '
+      + '.logout{border-color:'+_on(sidebar)+'!important}';
+    if (style === 'shine' || style === 'mix') {
+      css += ' button{background:linear-gradient(180deg,'+btn+','+btn+'dd)!important;box-shadow:0 4px 14px rgba(0,0,0,.20)!important} .stat,.card,.panel{box-shadow:0 6px 18px rgba(0,0,0,.08)!important}';
+    }
+    const st = document.createElement('style');
+    st.textContent = css;
+    document.head.appendChild(st);
+    var _m = document.querySelector('meta[name="theme-color"]'); if (_m) _m.content = c;
+  }catch(e){}
+})();
+</script>
+<script src="/support.js?v=bms9"></script>
+<script>
+// PWA: register service worker + Install App button
+if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/sw.js").catch(function(){}); }
+let _deferredPrompt = null;
+window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); _deferredPrompt = e; document.querySelectorAll("[data-install-btn]").forEach(function(b){ b.style.display = ""; }); });
+async function installApp(){
+  if (!_deferredPrompt) return;
+  _deferredPrompt.prompt();
+  await _deferredPrompt.userChoice;
+  _deferredPrompt = null;
+  document.querySelectorAll("[data-install-btn]").forEach(function(b){ b.style.display = "none"; });
+}
+window.addEventListener("appinstalled", function(){ document.querySelectorAll("[data-install-btn]").forEach(function(b){ b.style.display = "none"; }); });
+</script>
+<script>
+// Global owner controls: announcement, maintenance, suspension, Ctrl+K search, dark mode
+(function(){
+  try {
+    if (localStorage.getItem("lm_dark") === "1"){
+      const st = document.createElement("style");
+      st.textContent = "body{background:#12181a!important;color:#e8ecec!important}.panel,.card,.stat,.svc,.plan,.biz,.order,.cartrow,.review{background:#1c2426!important;color:#e8ecec!important;border-color:#33403f!important}input,select,textarea{background:#232d2f!important;color:#e8ecec!important;border-color:#3a4744!important}p,span,li,td,th,label{color:inherit}.empty{color:#9fb3ae!important}";
+      document.head.appendChild(st);
+    }
+  } catch(e) {}
+  document.addEventListener("keydown", function(e){
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k"){
+      e.preventDefault();
+      if (document.getElementById("lmSearch")) return;
+      const tabs = [["Dashboard","dashboard"],["Contacts","contacts"],["Campaigns","campaigns"],["AI Composer","composer"],["Inbox","inbox"],["Reports","reports"],["Channels","channels"],["Planner","planner"],["Approvals","approvals"],["Social Inbox","social_inbox"],["Integrations","integrations"],["Reviews","reviews"],["Services","services"],["Team","team"],["Agency","agency"],["Subscription","subscription"],["Checkout","checkout"],["User Guide","guide"],["FAQs","faq"],["Cart","cart"]];
+      const ov = document.createElement("div"); ov.id = "lmSearch";
+      ov.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10000;display:flex;align-items:flex-start;justify-content:center;padding:60px 16px";
+      ov.innerHTML = '<div style="background:#fff;border-radius:14px;max-width:480px;width:100%;padding:16px;color:#222"><input id="lmSearchIn" placeholder="🔍 Tab ya feature dhundein..." style="width:100%;padding:12px;border:1px solid #ccc;border-radius:10px;font-size:16px"><div id="lmSearchList" style="margin-top:10px;max-height:320px;overflow:auto"></div></div>';
+      document.body.appendChild(ov);
+      const render = q => {
+        document.getElementById("lmSearchList").innerHTML = tabs.filter(t => t[0].toLowerCase().includes(q.toLowerCase()))
+          .map(t => '<a href="/' + t[1] + '.html" style="display:block;padding:11px 12px;border-radius:8px;color:#222;text-decoration:none;font-weight:600">' + t[0] + '</a>').join("") || '<p style="color:#888;padding:10px">Kuch nahi mila.</p>';
+      };
+      render("");
+      const inp = document.getElementById("lmSearchIn"); inp.focus();
+      inp.addEventListener("input", () => render(inp.value));
+      ov.addEventListener("click", ev => { if (ev.target === ov) ov.remove(); });
+      document.addEventListener("keydown", function esc(ev){ if (ev.key === "Escape"){ ov.remove(); document.removeEventListener("keydown", esc); } });
+    }
+  });
+  (async function(){
+    try {
+      if (typeof sb === "undefined") return;
+      const page = (location.pathname.split("/").pop() || "index.html").replace(".html","");
+      const { data } = await sb.from("settings").select("key,value");
+      const map = {}; (data || []).forEach(r => map[r.key] = r.value);
+      if (map["announcement_active"] === "on" && (map["announcement_text"] || map["announcement_image"])){
+        const bar = document.createElement("div");
+        bar.style.cssText = "background:#0b2a4a;color:#fff;text-align:center;padding:10px 16px;font-weight:700;font-size:14px;position:relative;z-index:9000";
+        if (map["announcement_image"]){
+          bar.style.padding = "0";
+          const img = document.createElement("img");
+          img.src = map["announcement_image"];
+          img.alt = map["announcement_text"] || "Announcement";
+          img.style.cssText = "display:block;width:100%;max-height:220px;object-fit:cover";
+          if (map["announcement_link"]){
+            const a = document.createElement("a");
+            a.href = map["announcement_link"]; a.appendChild(img); bar.appendChild(a);
+          } else bar.appendChild(img);
+          if (map["announcement_text"]){
+            const cap = document.createElement("div");
+            cap.style.cssText = "padding:8px 16px";
+            cap.textContent = "📢 " + map["announcement_text"];
+            bar.appendChild(cap);
+          }
+        } else {
+          bar.textContent = "📢 " + map["announcement_text"];
+        }
+        document.body.insertBefore(bar, document.body.firstChild);
+      }
+      const { data: { user } } = await sb.auth.getUser();
+      if (!user || user.email === "syedausaf1991@gmail.com") return;
+      let maint = []; try { maint = JSON.parse(map["maintenance_tabs"] || "[]"); } catch(e) {}
+      let suspended = false;
+      try {
+        const { data: biz } = await sb.from("businesses").select("suspended").eq("auth_user_id", user.id);
+        suspended = (biz || []).some(b => b.suspended);
+      } catch(e) {}
+      const block = (icon, title, text) => {
+        const ov = document.createElement("div");
+        ov.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:10001;display:flex;align-items:center;justify-content:center;padding:20px";
+        ov.innerHTML = '<div style="background:#fff;border-radius:16px;max-width:440px;width:100%;padding:30px;text-align:center;color:#222"><div style="font-size:44px">' + icon + '</div><h2 style="margin:10px 0">' + title + '</h2><p style="color:#555;line-height:1.6">' + text + '</p><a href="/dashboard.html" style="display:inline-block;margin-top:14px;padding:13px 26px;border-radius:10px;background:#0a7d4f;color:#fff;font-weight:bold;text-decoration:none">Dashboard</a></div>';
+        document.body.appendChild(ov);
+      };
+      if (suspended && page !== "dashboard") block("⏸️", "Account Paused", "Your account is temporarily paused by the owner. Please contact support to reactivate.");
+      else if (maint.includes(page)) block("🛠️", "Coming Soon", "This section is under maintenance and will be back shortly. Thank you for your patience.");
+    } catch(e) {}
+  })();
+})();
+</script>
+<script src="lang.js?v=bms9"></script>
+<p style="text-align:center;color:#555;font-weight:bold;padding:16px;">Business, On Your Command.</p><script src="branleash-hub.js" defer></script></body>
+</html>

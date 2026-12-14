@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><link rel="manifest" href="/manifest.json?v=bmsv9"><link rel="icon" href="/favicon.ico?v=bmsv9" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v9"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v9"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v9">
+<meta charset="utf-8">
+<meta name="description" content="Branleash BMS — Business Management System by HiFive Matrix: HRMS, accounting, inventory, POS, booking, payroll, CRM, support and branches, in your own language.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <meta name="theme-color" content="#0a7d4f">
+  
+<title>Business Profile — BMS</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: Arial, sans-serif; background:#F2F7F4; margin:0; min-height:100vh; display:flex; align-items:flex-start; justify-content:center; padding:40px 16px; }
+  .card { background:white; border-radius:16px; padding:28px 22px; box-shadow:0 4px 18px rgba(10,125,79,.12); max-width:420px; width:100%; text-align:center; }
+  h1 { color:#0a7d4f; margin:0 0 18px 0; font-size:26px; }
+  .linkbtn { display:block; background:#0a7d4f; color:white; text-decoration:none; padding:14px; border-radius:10px; font-size:17px; font-weight:bold; margin:10px 0; }
+  .linkbtn:hover { background:#096b43; }
+  #msg { font-weight:bold; color:#0a7d4f; }
+</style>
+<style>
+/* Mobile-friendly overrides */
+img,video{max-width:100%;height:auto}
+@media (max-width:760px){
+  .layout{flex-direction:column!important}
+  .sidebar{width:100%!important;flex-direction:row!important;flex-wrap:nowrap!important;overflow-x:auto!important;align-items:center!important;padding:10px!important;gap:6px;position:sticky;top:0;z-index:900;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .sidebar::-webkit-scrollbar{display:none}
+  .brand{width:auto!important;flex:0 0 auto;font-size:16px!important;margin:0 4px 0 0!important;white-space:nowrap}
+  .brandsub{display:none!important}
+  .sidebar a{flex:0 0 auto!important;white-space:nowrap;padding:9px 12px!important;font-size:14px!important;margin:0!important}
+  .sidebar .spacer{display:none!important}
+  .logout{flex:0 0 auto!important;width:auto!important;padding:9px 12px!important;font-size:14px!important;white-space:nowrap}
+  .main{padding:14px!important}
+  .panel{padding:16px!important}
+  h1{font-size:24px!important}
+  input,select,textarea{font-size:16px!important}
+  button{min-height:44px}
+  .addrow input,.addrow select{flex:1 1 100%!important}
+  .card{margin:16px 12px!important;padding:22px!important}
+  .stats{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))!important}
+}
+</style>
+<link rel="preconnect" href="https://knobvpnvbvdgogkmldby.supabase.co" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="dns-prefetch" href="https://knobvpnvbvdgogkmldby.supabase.co">
+<link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+<style id="logo-polish">
+img[src*="s2/favicons"]{object-fit:contain!important;flex:0 0 auto!important;vertical-align:middle}
+button:has(>img[src*="s2/favicons"]){display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;line-height:1.2!important}
+button:has(>img[src*="s2/favicons"]) img{width:20px!important;height:20px!important;border-radius:5px!important}
+.acct-chip{display:inline-flex!important;align-items:center!important;gap:7px!important;line-height:1.2!important}
+.acct-chip img{width:18px!important;height:18px!important;border-radius:4px!important}
+.logo-card{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:6px!important;height:100%}
+.logo-card>img[src*="s2/favicons"]{width:48px!important;height:48px!important;border-radius:12px!important;margin-bottom:4px!important}
+.logo-card p{flex:1}
+.card .icon{display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;min-height:56px!important;margin-bottom:10px!important}
+.card .icon img[src*="s2/favicons"]{border-radius:10px!important}
+h1 img[src*="s2/favicons"],h3 img[src*="s2/favicons"],b img[src*="s2/favicons"]{vertical-align:-4px!important}
+label img[src*="s2/favicons"]{vertical-align:-3px!important}
+</style>
+<script src="/conn.js?v=bms9"></script><script src="/media.js?v=bms9"></script><script src="/world-channels.js?v=bms9"></script><script src="/bms.js?v=bms9"></script></head>
+<body>
+<div class="card">
+  <h1>🔗 Links</h1>
+  <div id="bioLinks"></div>
+  <p id="msg"></p>
+</div>
+<script>
+const URL_ = "https://knobvpnvbvdgogkmldby.supabase.co";
+const KEY_ = "sb_publishable_X6wRW5Z4zvMg-bndKplOcA_s9CcRtIa"; // publishable key (same as Branleash/SCCMS) — RLS protects data
+const sb = (window.supabase && KEY_) ? window.supabase.createClient(URL_, KEY_) : null;
+function esc(s){ return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
+(async function(){
+  const b = new URLSearchParams(window.location.search).get("b");
+  if (!b){ document.getElementById("msg").innerText = "No business selected."; return; }
+  const { data, error } = await sb.from("bio_links").select("*").eq("business_id", b).eq("active", true).order("sort_order", { ascending:true });
+  if (error){ document.getElementById("msg").innerText = "Error: " + error.message; return; }
+  const list = data || [];
+  if (list.length === 0){ document.getElementById("msg").innerText = "No links yet."; return; }
+  document.getElementById("bioLinks").innerHTML = list.map(l => '<a class="linkbtn" href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">' + esc(l.title) + '</a>').join("");
+})();
+</script>
+<script src="/support.js?v=bms9"></script>
+<script>
+// PWA: register service worker + Install App button
+if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/sw.js").catch(function(){}); }
+let _deferredPrompt = null;
+window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); _deferredPrompt = e; document.querySelectorAll("[data-install-btn]").forEach(function(b){ b.style.display = ""; }); });
+async function installApp(){
+  if (!_deferredPrompt) return;
+  _deferredPrompt.prompt();
+  await _deferredPrompt.userChoice;
+  _deferredPrompt = null;
+  document.querySelectorAll("[data-install-btn]").forEach(function(b){ b.style.display = "none"; });
+}
+window.addEventListener("appinstalled", function(){ document.querySelectorAll("[data-install-btn]").forEach(function(b){ b.style.display = "none"; }); });
+</script>
+<script>
+// Global owner controls: announcement, maintenance, suspension, Ctrl+K search, dark mode
+(function(){
+  try {
+    if (localStorage.getItem("lm_dark") === "1"){
+      const st = document.createElement("style");
+      st.textContent = "body{background:#12181a!important;color:#e8ecec!important}.panel,.card,.stat,.svc,.plan,.biz,.order,.cartrow,.review{background:#1c2426!important;color:#e8ecec!important;border-color:#33403f!important}input,select,textarea{background:#232d2f!important;color:#e8ecec!important;border-color:#3a4744!important}p,span,li,td,th,label{color:inherit}.empty{color:#9fb3ae!important}";
+      document.head.appendChild(st);
+    }
+  } catch(e) {}
+  document.addEventListener("keydown", function(e){
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k"){
+      e.preventDefault();
+      if (document.getElementById("lmSearch")) return;
+      const tabs = [["Dashboard","dashboard"],["Contacts","contacts"],["Campaigns","campaigns"],["AI Composer","composer"],["Inbox","inbox"],["Reports","reports"],["Channels","channels"],["Planner","planner"],["Approvals","approvals"],["Social Inbox","social_inbox"],["Integrations","integrations"],["Reviews","reviews"],["Services","services"],["Team","team"],["Agency","agency"],["Subscription","subscription"],["Checkout","checkout"],["User Guide","guide"],["FAQs","faq"],["Cart","cart"]];
+      const ov = document.createElement("div"); ov.id = "lmSearch";
+      ov.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10000;display:flex;align-items:flex-start;justify-content:center;padding:60px 16px";
+      ov.innerHTML = '<div style="background:#fff;border-radius:14px;max-width:480px;width:100%;padding:16px;color:#222"><input id="lmSearchIn" placeholder="🔍 Tab ya feature dhundein..." style="width:100%;padding:12px;border:1px solid #ccc;border-radius:10px;font-size:16px"><div id="lmSearchList" style="margin-top:10px;max-height:320px;overflow:auto"></div></div>';
+      document.body.appendChild(ov);
+      const render = q => {
+        document.getElementById("lmSearchList").innerHTML = tabs.filter(t => t[0].toLowerCase().includes(q.toLowerCase()))
+          .map(t => '<a href="/' + t[1] + '.html" style="display:block;padding:11px 12px;border-radius:8px;color:#222;text-decoration:none;font-weight:600">' + t[0] + '</a>').join("") || '<p style="color:#888;padding:10px">Kuch nahi mila.</p>';
+      };
+      render("");
+      const inp = document.getElementById("lmSearchIn"); inp.focus();
+      inp.addEventListener("input", () => render(inp.value));
+      ov.addEventListener("click", ev => { if (ev.target === ov) ov.remove(); });
+      document.addEventListener("keydown", function esc(ev){ if (ev.key === "Escape"){ ov.remove(); document.removeEventListener("keydown", esc); } });
+    }
+  });
+  (async function(){
+    try {
+      if (typeof sb === "undefined") return;
+      const page = (location.pathname.split("/").pop() || "index.html").replace(".html","");
+      const { data } = await sb.from("settings").select("key,value");
+      const map = {}; (data || []).forEach(r => map[r.key] = r.value);
+      if (map["announcement_active"] === "on" && (map["announcement_text"] || map["announcement_image"])){
+        const bar = document.createElement("div");
+        bar.style.cssText = "background:#0b2a4a;color:#fff;text-align:center;padding:10px 16px;font-weight:700;font-size:14px;position:relative;z-index:9000";
+        if (map["announcement_image"]){
+          bar.style.padding = "0";
+          const img = document.createElement("img");
+          img.src = map["announcement_image"];
+          img.alt = map["announcement_text"] || "Announcement";
+          img.style.cssText = "display:block;width:100%;max-height:220px;object-fit:cover";
+          if (map["announcement_link"]){
+            const a = document.createElement("a");
+            a.href = map["announcement_link"]; a.appendChild(img); bar.appendChild(a);
+          } else bar.appendChild(img);
+          if (map["announcement_text"]){
+            const cap = document.createElement("div");
+            cap.style.cssText = "padding:8px 16px";
+            cap.textContent = "📢 " + map["announcement_text"];
+            bar.appendChild(cap);
+          }
+        } else {
+          bar.textContent = "📢 " + map["announcement_text"];
+        }
+        document.body.insertBefore(bar, document.body.firstChild);
+      }
+      const { data: { user } } = await sb.auth.getUser();
+      if (!user || user.email === "syedausaf1991@gmail.com") return;
+      let maint = []; try { maint = JSON.parse(map["maintenance_tabs"] || "[]"); } catch(e) {}
+      let suspended = false;
+      try {
+        const { data: biz } = await sb.from("businesses").select("suspended").eq("auth_user_id", user.id);
+        suspended = (biz || []).some(b => b.suspended);
+      } catch(e) {}
+      const block = (icon, title, text) => {
+        const ov = document.createElement("div");
+        ov.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:10001;display:flex;align-items:center;justify-content:center;padding:20px";
+        ov.innerHTML = '<div style="background:#fff;border-radius:16px;max-width:440px;width:100%;padding:30px;text-align:center;color:#222"><div style="font-size:44px">' + icon + '</div><h2 style="margin:10px 0">' + title + '</h2><p style="color:#555;line-height:1.6">' + text + '</p><a href="/dashboard.html" style="display:inline-block;margin-top:14px;padding:13px 26px;border-radius:10px;background:#0a7d4f;color:#fff;font-weight:bold;text-decoration:none">Dashboard</a></div>';
+        document.body.appendChild(ov);
+      };
+      if (suspended && page !== "dashboard") block("⏸️", "Account Paused", "Your account is temporarily paused by the owner. Please contact support to reactivate.");
+      else if (maint.includes(page)) block("🛠️", "Coming Soon", "This section is under maintenance and will be back shortly. Thank you for your patience.");
+    } catch(e) {}
+  })();
+})();
+</script>
+<script src="lang.js?v=bms9"></script>
+<script src="branleash-hub.js" defer></script></body>
+</html>

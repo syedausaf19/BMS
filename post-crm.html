@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><link rel="manifest" href="/manifest.json?v=bmsv9"><link rel="icon" href="/favicon.ico?v=bmsv9" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v9"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v9"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v9">
+<meta charset="utf-8">
+<meta name="description" content="Branleash BMS — Business Management System by HiFive Matrix: HRMS, accounting, inventory, POS, booking, payroll, CRM, support and branches, in your own language.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <meta name="theme-color" content="#0a7d4f">
+  
+<title>Customer Records — BMS</title>
+<script src="/lang.js?v=bms9"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: Arial, sans-serif; background:#F2F7F4; margin:0; min-height:100vh; }
+  .layout { display:flex; min-height:100vh; }
+  .sidebar { width:230px; background:#0a7d4f; color:white; padding:20px 14px; display:flex; flex-direction:column; }
+  .brand { font-size:20px; font-weight:800; text-align:center; margin-bottom:4px; }
+  .brandsub { font-size:12px; text-align:center; opacity:.85; margin-bottom:22px; }
+  .sidebar a { display:block; color:white; text-decoration:none; padding:12px 14px; border-radius:10px; margin:4px 0; font-size:15px; font-weight:600; }
+  .sidebar a:hover { background:rgba(255,255,255,.15); }
+  .sidebar a.active { background:white; color:#0a7d4f; }
+  .sidebar .spacer { flex:1; }
+  .logout { width:100%; padding:12px; background:transparent; color:white; border:2px solid white; border-radius:10px; font-size:15px; cursor:pointer; }
+  .logout:hover { background:rgba(255,255,255,.15); }
+  .main { flex:1; padding:24px; max-width:950px; margin:0 auto; width:100%; }
+  h1 { color:#0a7d4f; margin:0 0 16px 0; font-size:28px; }
+  .panel { background:white; border-radius:14px; padding:20px; box-shadow:0 4px 18px rgba(10,125,79,.12); margin-bottom:20px; }
+  .panel h3 { color:#0a7d4f; margin-top:0; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:14px; margin-bottom:20px; }
+  .stat { flex:1 1 150px; background:white; border-radius:14px; padding:18px; box-shadow:0 4px 18px rgba(10,125,79,.12); border-top:4px solid #0a7d4f; text-align:center; }
+  .stat b { display:block; font-size:26px; color:#0a7d4f; }
+  .stat span { font-size:14px; color:#555; }
+  .refreshbtn { width:100%; padding:13px; background:white; color:#0a7d4f; border:2px solid #0a7d4f; border-radius:10px; font-size:16px; font-weight:bold; cursor:pointer; margin-bottom:20px; }
+  .refreshbtn:hover { background:#e8f6ef; }
+  .row { border:1px solid #e0e0e0; border-radius:10px; padding:14px; margin:8px 0; background:#fafafa; }
+  .row b { color:#0a7d4f; font-size:16px; }
+  .bar { height:12px; background:#e0e0e0; border-radius:6px; overflow:hidden; margin-top:8px; }
+  .barfill { height:100%; background:#0a7d4f; border-radius:6px; }
+  .grid { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+  .cell { flex:1 1 120px; background:white; border:1px solid #e0e0e0; border-radius:8px; padding:8px; text-align:center; }
+  .cell b { display:block; color:#0a7d4f; font-size:18px; }
+  .cell span { font-size:12px; color:#666; }
+  .badge { display:inline-block; padding:2px 10px; border-radius:12px; font-size:12px; font-weight:bold; background:#e8f6ef; color:#0a7d4f; border:1px solid #0a7d4f; }
+  .prevnext { display:flex; justify-content:space-between; margin-top:10px; }
+  .prevnext a { padding:10px 16px; border:2px solid #0a7d4f; border-radius:10px; color:#0a7d4f; text-decoration:none; font-weight:bold; background:white; }
+  #msg { font-weight:bold; color:#0a7d4f; }
+  .empty { text-align:center; color:#777; padding:18px; }
+  .meta { color:#555; font-size:14px; line-height:1.6; }
+  .note { background:#fff8e1; border:1px solid #f57f17; color:#6d4c00; border-radius:10px; padding:12px; font-size:14px; line-height:1.6; }
+  @media (max-width: 760px) {
+    .layout { flex-direction:column; }
+    .sidebar { width:100%; flex-direction:row; flex-wrap:wrap; align-items:center; padding:12px; }
+    .brand, .brandsub { width:100%; }
+    .sidebar a { flex:1 1 30%; text-align:center; padding:10px 6px; font-size:14px; }
+    .sidebar .spacer { display:none; }
+    .logout { flex:1 1 30%; padding:10px 6px; font-size:14px; }
+    .main { padding:16px; }
+  }
+</style>
+<script>
+// Theme flash fix — apply saved colours BEFORE the page paints (no wait)
+try{
+  var _t = JSON.parse(localStorage.getItem('lm_theme') || '{}');
+  function _lum(h){try{h=String(h).replace('#','');if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];var r=parseInt(h.substr(0,2),16)/255,g=parseInt(h.substr(2,2),16)/255,b=parseInt(h.substr(4,2),16)/255;function f(v){return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);}return 0.2126*f(r)+0.7152*f(g)+0.0722*f(b);}catch(e){return 0;}}
+  function _on(h){return _lum(h)>0.25?'#1a1a1a':'#ffffff';}
+  function _ink(h){return _lum(h)>0.25?'#1a1a1a':h;}
+  if (_t.color){
+    var _css = 'body{background:linear-gradient(135deg,'+(_t.bg1||'#e8f5ee')+','+(_t.bg2||'#ffffff')+' 60%,'+(_t.bg1||'#e8f5ee')+')!important} '
+      + '.sidebar{background:'+(_t.sidebar||_t.color)+'!important} '
+      + 'h1,h2,h3{color:'+(_t.heading||_t.color)+'!important} button{background:'+(_t.button||_t.color)+'!important;color:#ffffff!important} '
+      + '.stat{border-top:4px solid '+(_t.button||_t.color)+'!important} .stat b{color:'+(_t.button||_t.color)+'!important} '
+      + '.topbar{background:'+(_t.sidebar||_t.color)+'!important} .hero,.cta{background:linear-gradient(135deg,'+_t.color+','+_t.color+')!important} '
+      + '.hero h1,.hero h2,.cta h1,.cta h2{color:#ffffff!important} .btn.green,.stepnum{background:'+(_t.button||_t.color)+'!important} .btn.white{color:'+(_t.button||_t.color)+'!important} '
+      + '.refreshbtn,.toolbtn{background:#ffffff!important;color:'+(_t.button||_t.color)+'!important;border-color:'+(_t.button||_t.color)+'!important} '
+      + '.prevnext a{color:'+(_t.button||_t.color)+'!important;border-color:'+(_t.button||_t.color)+'!important} .link{color:'+(_t.button||_t.color)+'!important} .barfill{background:'+(_t.button||_t.color)+'!important} '
+      + 'input:focus,select:focus,textarea:focus{outline-color:'+(_t.button||_t.color)+'!important;border-color:'+(_t.button||_t.color)+'!important} '
+      + 'summary,.campaign b,.row b,.cell b{color:'+(_t.heading||_t.color)+'!important} '
+      + '.tabs button,.toggle button{background:#ffffff!important;color:'+(_t.button||_t.color)+'!important;border-color:'+(_t.button||_t.color)+'!important} '
+      + '.tabs button.active,.toggle button.on{background:'+(_t.button||_t.color)+'!important;color:#ffffff!important;border-color:'+(_t.button||_t.color)+'!important} '
+      + 'button[id^="tab_"]:not(.tab-off),button[id^="reptab_"]:not(.tab-off){color:#ffffff!important} '
+      + '.chip{background:'+(_t.bg1||'#e8f5ee')+'!important;color:'+(_t.button||_t.color)+'!important;border-color:'+(_t.button||_t.color)+'!important} '
+      + '.resumebtn,.rejectbtn,.pausebtn,.cancelbtn,.danger{background:#ffffff!important} '
+      + '.linkbtn,.svc a.btn{background:'+(_t.button||_t.color)+'!important;color:#ffffff!important} '
+      + '.styleBtn{background:#ffffff!important;color:'+(_t.button||_t.color)+'!important;border-color:'+(_t.button||_t.color)+'!important} '
+      + '.styleBtn.on{background:'+(_t.button||_t.color)+'!important;color:#ffffff!important} '
+      + 'button[onclick="resetTheme()"]{background:#ffffff!important;color:'+(_t.button||_t.color)+'!important;border-color:'+(_t.button||_t.color)+'!important} '
+      + '.resumebtn{color:#1565c0!important}.rejectbtn,.pausebtn,.cancelbtn,.danger{color:#c62828!important} '
+      + '.btn.ghost,.varbtn{background:#ffffff!important;color:'+(_t.button||_t.color)+'!important;border:2px solid '+(_t.button||_t.color)+'!important} '
+      + '.sb-chips button{background:#ffffff!important;color:'+(_t.button||_t.color)+'!important;border-color:'+(_t.button||_t.color)+'!important} '
+      + '.sb-head button{background:transparent!important} '
+      + 'button{color:'+_on(_t.button||_t.color)+'!important} '
+      + '.tabs button,.toggle button,.styleBtn,.btn.ghost,.varbtn,.sb-chips button,.refreshbtn,.toolbtn,button[onclick="resetTheme()"],.prevnext a,.link,.stat b,.btn.white{color:'+_ink(_t.button||_t.color)+'!important} '
+      + '.tabs button.active,.toggle button.on,.styleBtn.on,.linkbtn,.svc a.btn,.actions a,.btn.green,.stepnum,.sb-head button,button[id^="tab_"]:not(.tab-off),button[id^="reptab_"]:not(.tab-off){color:'+_on(_t.button||_t.color)+'!important} '
+      + 'h1,h2,h3,summary,.campaign b,.row b,.cell b{color:'+_ink(_t.heading||_t.color)+'!important} '
+      + '.hero,.cta,.hero h1,.hero h2,.cta h1,.cta h2{color:'+_on(_t.color)+'!important} '
+      + '.chip{color:'+(_lum(_t.bg1||'#e8f5ee')>0.25?_ink(_t.button||_t.color):'#ffffff')+'!important} '
+      + '.sidebar a,.brand,.logout,.topbar a,.topbar h1,.topbar h2,.topbar h3{color:'+_on(_t.sidebar||_t.color)+'!important} '
+      + '.sidebar a.active{background:#ffffff!important;color:'+_ink(_t.sidebar||_t.color)+'!important} '
+      + '.logout{border-color:'+_on(_t.sidebar||_t.color)+'!important}';
+    var _st = document.createElement('style');
+    _st.textContent = _css;
+    document.head.appendChild(_st);
+    var _m = document.querySelector('meta[name="theme-color"]'); if (_m) _m.content = _t.color;
+  }
+}catch(e){}
+</script>
+<style>
+  button{padding:10px 16px;background:#0a7d4f;color:white;border:none;border-radius:10px;font-size:15px;font-weight:bold;cursor:pointer;margin:4px;}
+</style>
+<style>
+/* Mobile-friendly overrides */
+img,video{max-width:100%;height:auto}
+@media (max-width:760px){
+  .layout{flex-direction:column!important}
+  .sidebar{width:100%!important;flex-direction:row!important;flex-wrap:nowrap!important;overflow-x:auto!important;align-items:center!important;padding:10px!important;gap:6px;position:sticky;top:0;z-index:900;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .sidebar::-webkit-scrollbar{display:none}
+  .brand{width:auto!important;flex:0 0 auto;font-size:16px!important;margin:0 4px 0 0!important;white-space:nowrap}
+  .brandsub{display:none!important}
+  .sidebar a{flex:0 0 auto!important;white-space:nowrap;padding:9px 12px!important;font-size:14px!important;margin:0!important}
+  .sidebar .spacer{display:none!important}
+  .logout{flex:0 0 auto!important;width:auto!important;padding:9px 12px!important;font-size:14px!important;white-space:nowrap}
+  .main{padding:14px!important}
+  .panel{padding:16px!important}
+  h1{font-size:24px!important}
+  input,select,textarea{font-size:16px!important}
+  button{min-height:44px}
+  .addrow input,.addrow select{flex:1 1 100%!important}
+  .card{margin:16px 12px!important;padding:22px!important}
+  .stats{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))!important}
+}
+</style>
+<link rel="preconnect" href="https://knobvpnvbvdgogkmldby.supabase.co" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="dns-prefetch" href="https://knobvpnvbvdgogkmldby.supabase.co">
+<link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+<style id="logo-polish">
+img[src*="s2/favicons"]{object-fit:contain!important;flex:0 0 auto!important;vertical-align:middle}
+button:has(>img[src*="s2/favicons"]){display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;line-height:1.2!important}
+button:has(>img[src*="s2/favicons"]) img{width:20px!important;height:20px!important;border-radius:5px!important}
+.acct-chip{display:inline-flex!important;align-items:center!important;gap:7px!important;line-height:1.2!important}
+.acct-chip img{width:18px!important;height:18px!important;border-radius:4px!important}
+.logo-card{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:6px!important;height:100%}
+.logo-card>img[src*="s2/favicons"]{width:48px!important;height:48px!important;border-radius:12px!important;margin-bottom:4px!important}
+.logo-card p{flex:1}
+.card .icon{display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;min-height:56px!important;margin-bottom:10px!important}
+.card .icon img[src*="s2/favicons"]{border-radius:10px!important}
+h1 img[src*="s2/favicons"],h3 img[src*="s2/favicons"],b img[src*="s2/favicons"]{vertical-align:-4px!important}
+label img[src*="s2/favicons"]{vertical-align:-3px!important}
+</style>
+<script src="/conn.js?v=bms9"></script><script src="/media.js?v=bms9"></script><script src="/world-channels.js?v=bms9"></script><script src="/bms.js?v=bms9"></script></head>
+<body>
+<div class="layout">
+  <div class="sidebar">
+<div class="brand">🌿 Branleash</div>
+<div class="brandsub">BMS · Business Management<br>Business, On Your Command.</div>
+<a href="/dashboard.html" data-i18n="nav_dashboard">🏠 Dashboard</a>
+<a href="/command.html" data-i18n="nav_command">🎯 Command Center</a>
+<a href="/modules.html" data-i18n="nav_modules">🧩 Modules</a>
+<a href="/contacts.html" data-i18n="nav_contacts">👥 Customers & Suppliers</a>
+<a href="/crm.html"><span aria-hidden="true">🤝</span> <span data-i18n="bms_crm_lite">CRM-lite</span></a>
+<a href="/services.html" data-i18n="nav_services">📦 Products & Services</a>
+<a href="/inventory.html" data-i18n="nav_channels">📦 Inventory</a>
+<a href="/pos.html" data-i18n="nav_pos">🛒 Point of Sale (POS)</a>
+<a href="/accounting.html" data-i18n="nav_accounting">🧮 Accounting</a>
+<a href="/campaigns.html" data-i18n="nav_campaigns">🧾 Sales & Invoices</a>
+<a href="/booking.html" data-i18n="nav_planner">📅 Appointments & Bookings</a>
+<a href="/hrms.html" data-i18n="nav_hrms">🧑‍💼 HRMS</a>
+<a href="/team.html" data-i18n="nav_team">👥 Staff & Team</a>
+<a href="/payroll.html"><span aria-hidden="true">💵</span> <span data-i18n="bms_payroll">Payroll</span></a>
+<a href="/support-desk.html"><span aria-hidden="true">🎧</span> <span data-i18n="bms_support_desk">Support Desk</span></a>
+<a href="/branches.html"><span aria-hidden="true">🏢</span> <span data-i18n="bms_branches">Multi-branch</span></a>
+<a href="/approvals.html" data-i18n="nav_approvals">✅ Approvals</a>
+<a href="/inbox.html" data-i18n="nav_inbox">💬 Inbox</a>
+<a href="/social_inbox.html" data-i18n="nav_social_inbox">💬 Social Inbox</a>
+<a href="/reports.html" data-i18n="nav_reports">📊 Reports</a>
+<a href="/composer.html" data-i18n="nav_composer">✍️ AI Composer</a>
+<a href="/integrations.html" data-i18n="nav_integrations">🔌 Integrations</a>
+<a href="/reviews.html" data-i18n="nav_reviews">⭐ Reviews</a>
+<a href="/subscription.html" data-i18n="nav_subscription">💳 Subscription</a>
+<a href="/agency.html" data-i18n="nav_agency">🏢 Agency</a>
+<a href="/guide.html" data-i18n="nav_guide">📖 User Guide</a>
+<a href="/faq.html" data-i18n="nav_faq">❓ FAQs</a>
+<button type="button" class="logout" onclick="logout()" data-i18n="logout">Logout</button></div>
+
+    <div class="main">
+    <h1 data-i18n="bms_purchases">🛒 Purchases &amp; Expenses</h1>
+    <p style="color:#555;" data-i18n="bms_report_hint">Reports are calculated from your real sales, purchases and expenses.</p>
+    <div class="stats">
+      <div class="stat"><b id="xPurchases">$0</b><span data-i18n="bms_purchases">Purchases</span></div>
+      <div class="stat"><b id="xExpenses">$0</b><span data-i18n="bms_expenses">Expenses</span></div>
+      <div class="stat"><b id="xPay">$0</b><span data-i18n="bms_to_pay">Money to pay</span></div>
+    </div>
+    <div class="panel">
+      <h3 data-i18n="bms_new_purchase">➕ New purchase</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;">
+        <input id="puSupplier" data-i18n-ph="bms_supplier" placeholder="Supplier" style="padding:11px;border:1px solid #ccc;border-radius:8px;">
+        <input id="puRef" data-i18n-ph="bms_reference" placeholder="Reference" style="padding:11px;border:1px solid #ccc;border-radius:8px;">
+        <input id="puDate" type="date" style="padding:11px;border:1px solid #ccc;border-radius:8px;">
+        <input id="puTotal" type="number" min="0" step="0.01" data-i18n-ph="bms_total" placeholder="Total" style="padding:11px;border:1px solid #ccc;border-radius:8px;">
+        <input id="puPaid" type="number" min="0" step="0.01" value="0" data-i18n-ph="bms_paid" placeholder="Paid" style="padding:11px;border:1px solid #ccc;border-radius:8px;">
+      </div>
+      <div style="margin-top:10px;"><button type="button" class="mainbtn" style="width:auto;padding:11px 20px;" onclick="savePurchase()" data-i18n="bms_save">💾 Save</button></div>
+    </div>
+    <div class="panel">
+      <h3 data-i18n="bms_new_expense">➕ New expense</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;">
+        <select id="exCat" style="padding:11px;border:1px solid #ccc;border-radius:8px;">
+          <option>Rent</option><option>Utilities</option><option>Salaries</option><option>Transport</option><option>Marketing</option><option>Repairs</option><option>Other</option>
+        </select>
+        <input id="exDesc" data-i18n-ph="bms_description" placeholder="Description" style="padding:11px;border:1px solid #ccc;border-radius:8px;">
+        <input id="exDate" type="date" style="padding:11px;border:1px solid #ccc;border-radius:8px;">
+        <input id="exAmount" type="number" min="0" step="0.01" data-i18n-ph="bms_total" placeholder="Total" style="padding:11px;border:1px solid #ccc;border-radius:8px;">
+        <select id="exFrom" style="padding:11px;border:1px solid #ccc;border-radius:8px;">
+          <option value="cash" data-i18n="bms_cash">Cash</option>
+          <option value="bank" data-i18n="bms_bank">Bank transfer</option>
+          <option value="card" data-i18n="bms_card">Card</option>
+        </select>
+      </div>
+      <div style="margin-top:10px;"><button type="button" class="mainbtn" style="width:auto;padding:11px 20px;" onclick="saveExpense()" data-i18n="bms_save">💾 Save</button></div>
+      <p id="msg" style="font-size:13px;"></p>
+    </div>
+    <div class="panel">
+      <h3 data-i18n="bms_purchases">🛒 Purchases</h3>
+      <div id="puList"></div>
+    </div>
+    <div class="panel">
+      <h3 data-i18n="bms_expenses">💸 Expenses</h3>
+      <div id="exList"></div>
+    </div>
+    <div class="prevnext">
+      <a href="/campaigns.html" data-i18n="bms_sales_invoices">🧾 Sales &amp; Invoices</a>
+      <a href="/reports.html" data-i18n="bms_reports">📊 Reports</a>
+    </div>
+  </div>
+</div>
+<script>
+/* BMS shared page logic (Phase 1–4). Supabase when the deployment key is set,
+   otherwise local demo mode on this device. No secrets in files. */
+const URL_ = "https://knobvpnvbvdgogkmldby.supabase.co";
+const KEY_ = "sb_publishable_X6wRW5Z4zvMg-bndKplOcA_s9CcRtIa";
+const sb = (window.supabase && KEY_) ? window.supabase.createClient(URL_, KEY_) : null;
+let myBusiness = null;
+function t(k){ const l = localStorage.getItem("lang") || "en"; return (LM_LANG[l] && LM_LANG[l][k]) || LM_LANG.en[k] || k; }
+function esc(s){ return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
+function say(m){ const e = document.getElementById("msg"); if (e) e.innerText = m; }
+function money(n){ return "$" + (Number(n) || 0).toFixed(2); }
+function num(v){ const n = parseFloat(v); return isNaN(n) ? 0 : n; }
+function todayStr(){ return new Date().toISOString().slice(0, 10); }
+function monthStr(){ return new Date().toISOString().slice(0, 7); }
+function setLang(l){ const cur = localStorage.getItem("lang") || "en"; localStorage.setItem("lang", l); if (cur !== l) location.reload(); }
+async function logout(){ if (sb) { try { await sb.auth.signOut(); } catch(e){} } window.location.href = "/index.html"; }
+function lsGet(k, f){ try { const v = JSON.parse(localStorage.getItem(k) || "null"); return v == null ? f : v; } catch(e){ return f; } }
+function lsSet(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+function bizKey(){ return myBusiness ? myBusiness.id : "demo"; }
+function lsKey(table){ return "bms_" + bizKey() + "_" + table; }
+async function loadMyBusiness(){
+  if (!sb) { myBusiness = { id: "demo", name: "Demo Business", bms_segment: lsGet("bms_demo_segment", "retail") }; return true; }
+  try {
+    const { data: { user } } = await sb.auth.getUser();
+    if (!user){ say(t("bms_signin_first")); return false; }
+    const { data: mem } = await sb.from("team_members").select("business_id, role").eq("auth_user_id", user.id).maybeSingle();
+    let biz = null;
+    if (mem) {
+      const { data: tb } = await sb.from("businesses").select("*").eq("id", mem.business_id).maybeSingle();
+      biz = tb ? [tb] : null; window.TEAM_ROLE = mem.role;
+    } else {
+      const { data: ob } = await sb.from("businesses").select("*").eq("auth_user_id", user.id);
+      biz = ob;
+    }
+    if (!biz || biz.length === 0){ say(t("bms_no_business")); return false; }
+    myBusiness = biz.find(function(x){ return x.id === localStorage.getItem("lm_business_id"); }) || biz[0];
+    window.MY_BUSINESSES = biz;
+    if (window.TEAM_ROLE) {
+      const tb = document.createElement("div");
+      tb.style.cssText = "background:#fff3cd;border:1px solid #f5a623;border-radius:10px;padding:10px 14px;margin:0 0 14px;font-size:14px;";
+      tb.innerHTML = "👥 " + esc(t("bms_viewer")) + ": <b>" + esc(myBusiness.name || "") + "</b> (" + esc(window.TEAM_ROLE) + ")";
+      const m = document.querySelector(".main"); if (m) m.insertBefore(tb, m.firstChild);
+    }
+    return true;
+  } catch(e){ say("Error: " + e.message); return false; }
+}
+function roleCanSeeMoney(){ return !window.TEAM_ROLE || window.TEAM_ROLE === "owner" || window.TEAM_ROLE === "manager"; }
+function roleIsOwner(){ return !window.TEAM_ROLE || window.TEAM_ROLE === "owner"; }
+async function bmsList(table){
+  if (sb && myBusiness && myBusiness.id !== "demo") {
+    try { const r = await sb.from(table).select("*").eq("business_id", myBusiness.id).order("created_at", { ascending: false }); if (!r.error && r.data) return r.data; } catch(e){}
+  }
+  return lsGet(lsKey(table), []);
+}
+async function bmsInsert(table, row){
+  if (sb && myBusiness && myBusiness.id !== "demo") {
+    try { const r = await sb.from(table).insert(Object.assign({}, row, { business_id: myBusiness.id })).select().single(); if (!r.error && r.data) return r.data; } catch(e){}
+  }
+  const arr = lsGet(lsKey(table), []);
+  row.id = "L" + Date.now() + Math.floor(Math.random() * 900 + 100);
+  row.created_at = new Date().toISOString();
+  arr.unshift(row); lsSet(lsKey(table), arr); return row;
+}
+async function bmsUpdate(table, id, patch){
+  if (sb && myBusiness && myBusiness.id !== "demo") {
+    try { const r = await sb.from(table).update(patch).eq("id", id).select().single(); if (!r.error) return r.data; } catch(e){}
+  }
+  const arr = lsGet(lsKey(table), []);
+  const i = arr.findIndex(function(x){ return String(x.id) === String(id); });
+  if (i >= 0) { Object.assign(arr[i], patch); lsSet(lsKey(table), arr); return arr[i]; }
+  return null;
+}
+async function bmsDel(table, id){
+  if (!confirm(t("bms_confirm_delete"))) return false;
+  if (sb && myBusiness && myBusiness.id !== "demo") {
+    try { const r = await sb.from(table).delete().eq("id", id); if (!r.error) return true; } catch(e){}
+  }
+  lsSet(lsKey(table), lsGet(lsKey(table), []).filter(function(x){ return String(x.id) !== String(id); }));
+  return true;
+}
+function bmsAudit(action, details){
+  bmsInsert("bms_audit_log", { actor: "owner", action: action, details: details || "" });
+}
+async function seedBmsSample(){
+  const has = await bmsList("bms_products");
+  if (has.length) { say(t("bms_no_records")); return; }
+  const prods = [
+    { name: "Rice 5kg", category: "Grocery", barcode: "1001", unit: "bag", cost_price: 900, sale_price: 1150, tax_rate: 0, stock_qty: 40, reorder_level: 10, is_service: false, active: true },
+    { name: "Cooking Oil 1L", category: "Grocery", barcode: "1002", unit: "bottle", cost_price: 520, sale_price: 650, tax_rate: 0, stock_qty: 8, reorder_level: 12, is_service: false, active: true },
+    { name: "Paracetamol 500mg (10 tabs)", category: "Pharmacy", barcode: "2001", unit: "strip", cost_price: 45, sale_price: 60, tax_rate: 0, stock_qty: 120, reorder_level: 30, is_service: false, active: true },
+    { name: "Haircut", category: "Services", barcode: "", unit: "service", cost_price: 0, sale_price: 500, tax_rate: 0, stock_qty: 0, reorder_level: 0, is_service: true, active: true },
+    { name: "Tea 500g", category: "Grocery", barcode: "1003", unit: "pack", cost_price: 380, sale_price: 480, tax_rate: 0, stock_qty: 25, reorder_level: 10, is_service: false, active: true }
+  ];
+  for (const p of prods) await bmsInsert("bms_products", p);
+  const invs = [
+    { invoice_no: "INV-1001", customer_name: "Ahmed Khan", customer_phone: "+92 300 1111111", sale_date: todayStr(), subtotal: 2300, discount: 0, tax: 0, total: 2300, paid_amount: 2300, payment_method: "cash", status: "paid", channel: "pos", staff_name: "", notes: "" },
+    { invoice_no: "INV-1002", customer_name: "Sara Malik", customer_phone: "+92 321 2222222", sale_date: todayStr(), subtotal: 650, discount: 0, tax: 0, total: 650, paid_amount: 0, payment_method: "credit", status: "unpaid", channel: "invoice", staff_name: "", notes: "" },
+    { invoice_no: "INV-1003", customer_name: "Walk-in customer", customer_phone: "", sale_date: todayStr(), subtotal: 1150, discount: 50, tax: 0, total: 1100, paid_amount: 1100, payment_method: "cash", status: "paid", channel: "pos", staff_name: "", notes: "" }
+  ];
+  for (const v of invs) await bmsInsert("bms_invoices", v);
+  await bmsInsert("bms_purchases", { supplier_name: "City Wholesale", invoice_no: "PUR-501", purchase_date: todayStr(), subtotal: 18000, tax: 0, total: 18000, paid_amount: 10000, status: "partially_paid", notes: "" });
+  await bmsInsert("bms_expenses", { category: "Rent", description: "Shop rent", amount: 25000, expense_date: todayStr(), paid_from: "cash", reference: "" });
+  await bmsInsert("bms_expenses", { category: "Utilities", description: "Electricity bill", amount: 8500, expense_date: todayStr(), paid_from: "cash", reference: "" });
+  await bmsInsert("bms_appointments", { customer_name: "Sara Malik", customer_phone: "+92 321 2222222", service_name: "Haircut", staff_name: "", appt_date: todayStr(), appt_time: "15:00", status: "booked", notes: "", price: 500 });
+  say(t("bms_saved"));
+}
+function clearBmsSample(){
+  if (!confirm(t("bms_confirm_delete"))) return;
+  ["bms_products","bms_invoices","bms_invoice_items","bms_purchases","bms_purchase_items","bms_expenses","bms_stock_moves","bms_reminders","bms_attendance","bms_leave","bms_payroll","bms_appointments"].forEach(function(tbl){ try { localStorage.removeItem(lsKey(tbl)); } catch(e){} });
+  say(t("bms_deleted"));
+}
+function csvDownload(filename, rows){
+  const csv = rows.map(function(r){ return r.map(function(c){ return '"' + String(c == null ? "" : c).replace(/"/g, '""') + '"'; }).join(","); }).join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+  a.download = filename; a.click();
+}
+
+let allPurchases = [], allExpenses = [];
+async function savePurchase(){
+  const total = num(document.getElementById("puTotal").value);
+  const paid = num(document.getElementById("puPaid").value);
+  if (total <= 0){ say("—"); return; }
+  await bmsInsert("bms_purchases", {
+    supplier_name: (document.getElementById("puSupplier").value || "").trim(),
+    invoice_no: (document.getElementById("puRef").value || "").trim(),
+    purchase_date: document.getElementById("puDate").value || todayStr(),
+    subtotal: total, tax: 0, total: total, paid_amount: paid,
+    status: paid >= total ? "paid" : (paid > 0 ? "partially_paid" : "unpaid"), notes: ""
+  });
+  bmsAudit("purchase_create", document.getElementById("puSupplier").value + " " + money(total));
+  say(t("bms_saved")); loadMoneyOut();
+}
+async function saveExpense(){
+  const amt = num(document.getElementById("exAmount").value);
+  if (amt <= 0){ say("—"); return; }
+  await bmsInsert("bms_expenses", {
+    category: document.getElementById("exCat").value,
+    description: (document.getElementById("exDesc").value || "").trim(),
+    amount: amt, expense_date: document.getElementById("exDate").value || todayStr(),
+    paid_from: document.getElementById("exFrom").value, reference: ""
+  });
+  say(t("bms_saved")); loadMoneyOut();
+}
+async function loadMoneyOut(){
+  const ok = await loadMyBusiness(); if (!ok) return;
+  const [pus, exs] = await Promise.all([bmsList("bms_purchases"), bmsList("bms_expenses")]);
+  allPurchases = pus; allExpenses = exs;
+  const mon = monthStr();
+  document.getElementById("xPurchases").innerText = money(pus.filter(function(v){ return (v.purchase_date || "").slice(0, 7) === mon; }).reduce(function(a, v){ return a + num(v.total); }, 0));
+  document.getElementById("xExpenses").innerText = money(exs.filter(function(v){ return (v.expense_date || "").slice(0, 7) === mon; }).reduce(function(a, v){ return a + num(v.amount); }, 0));
+  document.getElementById("xPay").innerText = money(pus.reduce(function(a, v){ return a + (num(v.total) - num(v.paid_amount)); }, 0));
+  document.getElementById("puDate").value = todayStr();
+  document.getElementById("exDate").value = todayStr();
+  document.getElementById("puList").innerHTML = pus.length ? pus.slice(0, 15).map(function(v){
+    const bal = num(v.total) - num(v.paid_amount);
+    return '<div class="row"><b>' + esc(v.supplier_name || "") + " — " + esc(v.invoice_no || "") + '</b><div class="meta">' + esc(v.purchase_date || "") + " • " + money(v.total) + (bal > 0 ? " • " + esc(t("bms_balance")) + " " + money(bal) : " • " + esc(t("bms_paid"))) + '</div></div>';
+  }).join("") : '<p style="color:#888">' + esc(t("bms_no_records")) + "</p>";
+  document.getElementById("exList").innerHTML = exs.length ? exs.slice(0, 15).map(function(v){
+    return '<div class="row"><b>' + esc(v.category || "") + " — " + esc(v.description || "") + '</b><div class="meta">' + esc(v.expense_date || "") + " • " + money(v.amount) + " • " + esc(v.paid_from || "") + '</div></div>';
+  }).join("") : '<p style="color:#888">' + esc(t("bms_no_records")) + "</p>";
+}
+loadMoneyOut();
+
+</script>
+<script>
+// Universal theme — reads ALL owner colour settings, applies to this page
+(async function(){
+  try{
+    const { data } = await sb.from('settings').select('key,value');
+    const s = {}; (data||[]).forEach(r => s[r.key] = r.value);
+    const c = s.brand_color || '#0a7d4f';
+    const sidebar = s.color_sidebar || c;
+    const btn = s.color_button || c;
+    const head = s.color_heading || c;
+    const bg1 = s.color_bg1 || '#e8f5ee';
+    const bg2 = s.color_bg2 || '#ffffff';
+    const card = s.color_card || '#ffffff';
+    const style = s.theme_style || 'matte';
+  function _lum(h){try{h=String(h).replace('#','');if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];var r=parseInt(h.substr(0,2),16)/255,g=parseInt(h.substr(2,2),16)/255,b=parseInt(h.substr(4,2),16)/255;function f(v){return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);}return 0.2126*f(r)+0.7152*f(g)+0.0722*f(b);}catch(e){return 0;}}
+  function _on(h){return _lum(h)>0.25?'#1a1a1a':'#ffffff';}
+  function _ink(h){return _lum(h)>0.25?'#1a1a1a':h;}
+    try{ localStorage.setItem('lm_theme', JSON.stringify({color:c, sidebar:sidebar, button:btn, heading:head, bg1:bg1, bg2:bg2, card:card, style:style})); }catch(e){}
+    let css = 'body{background:linear-gradient(135deg,'+bg1+','+bg2+' 60%,'+bg1+')!important} '
+      + '.sidebar{background:'+sidebar+'!important} .sidebar a.active{color:'+sidebar+'!important} '
+      + 'h1,h2,h3{color:'+head+'!important} button{background:'+btn+'!important;color:#ffffff!important} '
+      + '.stat{border-top:4px solid '+btn+'!important;background:'+card+'!important} .stat b{color:'+btn+'!important} '
+      + '.card,.panel,.campaign{background:'+card+'!important} .actions a{background:'+btn+'!important} .main{padding-bottom:90px!important} '
+      + '.topbar{background:'+sidebar+'!important} .hero,.cta{background:linear-gradient(135deg,'+c+','+c+')!important} '
+      + '.hero h1,.hero h2,.cta h1,.cta h2{color:#ffffff!important} .btn.green,.stepnum{background:'+btn+'!important} .btn.white{color:'+btn+'!important} '
+      + '.refreshbtn,.toolbtn{background:#ffffff!important;color:'+btn+'!important;border-color:'+btn+'!important} '
+      + '.prevnext a{color:'+btn+'!important;border-color:'+btn+'!important} .link{color:'+btn+'!important} .barfill{background:'+btn+'!important} '
+      + 'input:focus,select:focus,textarea:focus{outline-color:'+btn+'!important;border-color:'+btn+'!important} '
+      + 'summary,.campaign b,.row b,.cell b{color:'+head+'!important} '
+      + '.tabs button,.toggle button{background:#ffffff!important;color:'+btn+'!important;border-color:'+btn+'!important} '
+      + '.tabs button.active,.toggle button.on{background:'+btn+'!important;color:#ffffff!important;border-color:'+btn+'!important} '
+      + 'button[id^="tab_"]:not(.tab-off),button[id^="reptab_"]:not(.tab-off){color:#ffffff!important} '
+      + '.chip{background:'+bg1+'!important;color:'+btn+'!important;border-color:'+btn+'!important} '
+      + '.resumebtn,.rejectbtn,.pausebtn,.cancelbtn,.danger{background:#ffffff!important} '
+      + '.linkbtn,.svc a.btn{background:'+btn+'!important;color:#ffffff!important} '
+      + '.styleBtn{background:#ffffff!important;color:'+btn+'!important;border-color:'+btn+'!important} '
+      + '.styleBtn.on{background:'+btn+'!important;color:#ffffff!important} '
+      + 'button[onclick="resetTheme()"]{background:#ffffff!important;color:'+btn+'!important;border-color:'+btn+'!important} '
+      + '.resumebtn{color:#1565c0!important}.rejectbtn,.pausebtn,.cancelbtn,.danger{color:#c62828!important} '
+      + '.btn.ghost,.varbtn{background:#ffffff!important;color:'+btn+'!important;border:2px solid '+btn+'!important} '
+      + '.sb-chips button{background:#ffffff!important;color:'+btn+'!important;border-color:'+btn+'!important} '
+      + '.sb-head button{background:transparent!important} '
+      + 'button{color:'+_on(btn)+'!important} '
+      + '.tabs button,.toggle button,.styleBtn,.btn.ghost,.varbtn,.sb-chips button,.refreshbtn,.toolbtn,button[onclick="resetTheme()"],.prevnext a,.link,.stat b,.btn.white{color:'+_ink(btn)+'!important} '
+      + '.tabs button.active,.toggle button.on,.styleBtn.on,.linkbtn,.svc a.btn,.actions a,.btn.green,.stepnum,.sb-head button,button[id^="tab_"]:not(.tab-off),button[id^="reptab_"]:not(.tab-off){color:'+_on(btn)+'!important} '
+      + 'h1,h2,h3,summary,.campaign b,.row b,.cell b{color:'+_ink(head)+'!important} '
+      + '.hero,.cta,.hero h1,.hero h2,.cta h1,.cta h2{color:'+_on(c)+'!important} '
+      + '.chip{color:'+(_lum(bg1)>0.25?_ink(btn):'#ffffff')+'!important} '
+      + '.sidebar a,.brand,.logout,.topbar a,.topbar h1,.topbar h2,.topbar h3{color:'+_on(sidebar)+'!important} '
+      + '.sidebar a.active{background:#ffffff!important;color:'+_ink(sidebar)+'!important} '
+      + '.logout{border-color:'+_on(sidebar)+'!important}';
+    if (style === 'shine' || style === 'mix') {
+      css += ' button{background:linear-gradient(180deg,'+btn+','+btn+'dd)!important;box-shadow:0 4px 14px rgba(0,0,0,.20)!important} .stat,.card,.panel{box-shadow:0 6px 18px rgba(0,0,0,.08)!important}';
+    }
+    const st = document.createElement('style');
+    st.textContent = css;
+    document.head.appendChild(st);
+    var _m = document.querySelector('meta[name="theme-color"]'); if (_m) _m.content = c;
+  }catch(e){}
+})();
+</script>
+<script src="/support.js?v=bms9"></script>
+<script>
+// PWA: register service worker + Install App button
+if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/sw.js").catch(function(){}); }
+let _deferredPrompt = null;
+window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); _deferredPrompt = e; document.querySelectorAll("[data-install-btn]").forEach(function(b){ b.style.display = ""; }); });
+async function installApp(){
+  if (!_deferredPrompt) return;
+  _deferredPrompt.prompt();
+  await _deferredPrompt.userChoice;
+  _deferredPrompt = null;
+  document.querySelectorAll("[data-install-btn]").forEach(function(b){ b.style.display = "none"; });
+}
+window.addEventListener("appinstalled", function(){ document.querySelectorAll("[data-install-btn]").forEach(function(b){ b.style.display = "none"; }); });
+</script>
+<script>
+(function(){try{var a=document.querySelector('.sidebar a.active');if(a&&window.innerWidth<=760){a.scrollIntoView({block:'nearest',inline:'center'});}}catch(e){}})();
+</script>
+<script>
+// Global owner controls: announcement, maintenance, suspension, Ctrl+K search, dark mode
+(function(){
+  try {
+    if (localStorage.getItem("lm_dark") === "1"){
+      const st = document.createElement("style");
+      st.textContent = "body{background:#12181a!important;color:#e8ecec!important}.panel,.card,.stat,.svc,.plan,.biz,.order,.cartrow,.review{background:#1c2426!important;color:#e8ecec!important;border-color:#33403f!important}input,select,textarea{background:#232d2f!important;color:#e8ecec!important;border-color:#3a4744!important}p,span,li,td,th,label{color:inherit}.empty{color:#9fb3ae!important}";
+      document.head.appendChild(st);
+    }
+  } catch(e) {}
+  document.addEventListener("keydown", function(e){
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k"){
+      e.preventDefault();
+      if (document.getElementById("lmSearch")) return;
+      const tabs = [["Dashboard","dashboard"],["Contacts","contacts"],["Campaigns","campaigns"],["AI Composer","composer"],["Inbox","inbox"],["Reports","reports"],["Channels","channels"],["Planner","planner"],["Approvals","approvals"],["Social Inbox","social_inbox"],["Integrations","integrations"],["Reviews","reviews"],["Services","services"],["Team","team"],["Agency","agency"],["Subscription","subscription"],["Checkout","checkout"],["User Guide","guide"],["FAQs","faq"],["Cart","cart"]];
+      const ov = document.createElement("div"); ov.id = "lmSearch";
+      ov.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10000;display:flex;align-items:flex-start;justify-content:center;padding:60px 16px";
+      ov.innerHTML = '<div style="background:#fff;border-radius:14px;max-width:480px;width:100%;padding:16px;color:#222"><input id="lmSearchIn" placeholder="🔍 Tab ya feature dhundein..." style="width:100%;padding:12px;border:1px solid #ccc;border-radius:10px;font-size:16px"><div id="lmSearchList" style="margin-top:10px;max-height:320px;overflow:auto"></div></div>';
+      document.body.appendChild(ov);
+      const render = q => {
+        document.getElementById("lmSearchList").innerHTML = tabs.filter(t => t[0].toLowerCase().includes(q.toLowerCase()))
+          .map(t => '<a href="/' + t[1] + '.html" style="display:block;padding:11px 12px;border-radius:8px;color:#222;text-decoration:none;font-weight:600">' + t[0] + '</a>').join("") || '<p style="color:#888;padding:10px">Kuch nahi mila.</p>';
+      };
+      render("");
+      const inp = document.getElementById("lmSearchIn"); inp.focus();
+      inp.addEventListener("input", () => render(inp.value));
+      ov.addEventListener("click", ev => { if (ev.target === ov) ov.remove(); });
+      document.addEventListener("keydown", function esc(ev){ if (ev.key === "Escape"){ ov.remove(); document.removeEventListener("keydown", esc); } });
+    }
+  });
+  (async function(){
+    try {
+      if (typeof sb === "undefined") return;
+      const page = (location.pathname.split("/").pop() || "index.html").replace(".html","");
+      const { data } = await sb.from("settings").select("key,value");
+      const map = {}; (data || []).forEach(r => map[r.key] = r.value);
+      if (map["announcement_active"] === "on" && (map["announcement_text"] || map["announcement_image"])){
+        const bar = document.createElement("div");
+        bar.style.cssText = "background:#0b2a4a;color:#fff;text-align:center;padding:10px 16px;font-weight:700;font-size:14px;position:relative;z-index:9000";
+        if (map["announcement_image"]){
+          bar.style.padding = "0";
+          const img = document.createElement("img");
+          img.src = map["announcement_image"];
+          img.alt = map["announcement_text"] || "Announcement";
+          img.style.cssText = "display:block;width:100%;max-height:220px;object-fit:cover";
+          if (map["announcement_link"]){
+            const a = document.createElement("a");
+            a.href = map["announcement_link"]; a.appendChild(img); bar.appendChild(a);
+          } else bar.appendChild(img);
+          if (map["announcement_text"]){
+            const cap = document.createElement("div");
+            cap.style.cssText = "padding:8px 16px";
+            cap.textContent = "📢 " + map["announcement_text"];
+            bar.appendChild(cap);
+          }
+        } else {
+          bar.textContent = "📢 " + map["announcement_text"];
+        }
+        document.body.insertBefore(bar, document.body.firstChild);
+      }
+      const { data: { user } } = await sb.auth.getUser();
+      if (!user || user.email === "syedausaf1991@gmail.com") return;
+      let maint = []; try { maint = JSON.parse(map["maintenance_tabs"] || "[]"); } catch(e) {}
+      let suspended = false;
+      try {
+        const { data: biz } = await sb.from("businesses").select("suspended").eq("auth_user_id", user.id);
+        suspended = (biz || []).some(b => b.suspended);
+      } catch(e) {}
+      const block = (icon, title, text) => {
+        const ov = document.createElement("div");
+        ov.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:10001;display:flex;align-items:center;justify-content:center;padding:20px";
+        ov.innerHTML = '<div style="background:#fff;border-radius:16px;max-width:440px;width:100%;padding:30px;text-align:center;color:#222"><div style="font-size:44px">' + icon + '</div><h2 style="margin:10px 0">' + title + '</h2><p style="color:#555;line-height:1.6">' + text + '</p><a href="/dashboard.html" style="display:inline-block;margin-top:14px;padding:13px 26px;border-radius:10px;background:#0a7d4f;color:#fff;font-weight:bold;text-decoration:none">Dashboard</a></div>';
+        document.body.appendChild(ov);
+      };
+      if (suspended && page !== "dashboard") block("⏸️", "Account Paused", "Your account is temporarily paused by the owner. Please contact support to reactivate.");
+      else if (maint.includes(page)) block("🛠️", "Coming Soon", "This section is under maintenance and will be back shortly. Thank you for your patience.");
+    } catch(e) {}
+  })();
+})();
+</script>
+<script src="branleash-hub.js" defer></script></body>
+</html>

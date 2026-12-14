@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><link rel="manifest" href="/manifest.json?v=bmsv9"><link rel="icon" href="/favicon.ico?v=bmsv9" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v9"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v9"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v9">
+<meta charset="utf-8">
+<meta name="description" content="Branleash BMS — Business Management System by HiFive Matrix: HRMS, accounting, inventory, POS, booking, payroll, CRM, support and branches, in your own language.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <meta name="theme-color" content="#0a7d4f">
+  
+<title>Command Center — BMS</title>
+<script src="/lang.js?v=bms9"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: Arial, sans-serif; background:#F2F7F4; margin:0; min-height:100vh; }
+  .layout { display:flex; min-height:100vh; }
+  .sidebar { width:230px; background:#0a7d4f; color:white; padding:20px 14px; display:flex; flex-direction:column; }
+  .brand { font-size:20px; font-weight:800; text-align:center; margin-bottom:4px; }
+  .brandsub { font-size:12px; text-align:center; opacity:.85; margin-bottom:22px; }
+  .sidebar a { display:block; color:white; text-decoration:none; padding:12px 14px; border-radius:10px; margin:4px 0; font-size:15px; font-weight:600; }
+  .sidebar a:hover { background:rgba(255,255,255,.15); }
+  .sidebar a.active { background:white; color:#0a7d4f; }
+  .sidebar .spacer { flex:1; }
+  .logout { width:100%; padding:12px; background:transparent; color:white; border:2px solid white; border-radius:10px; font-size:15px; cursor:pointer; }
+  .logout:hover { background:rgba(255,255,255,.15); }
+  .main { flex:1; padding:24px; max-width:950px; margin:0 auto; width:100%; }
+  .topbar { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:16px; }
+  h1 { color:#0a7d4f; margin:0; font-size:28px; }
+  .topbar select { padding:10px; border:1px solid #ccc; border-radius:8px; font-size:15px; }
+  .panel { background:white; border-radius:14px; padding:20px; box-shadow:0 4px 18px rgba(10,125,79,.12); margin-bottom:20px; }
+  .panel h3 { color:#0a7d4f; margin-top:0; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:14px; margin-bottom:20px; }
+  .stat { flex:1 1 150px; background:white; border-radius:14px; padding:18px; box-shadow:0 4px 18px rgba(10,125,79,.12); border-top:4px solid #0a7d4f; text-align:center; }
+  .stat b { display:block; font-size:26px; color:#0a7d4f; }
+  .stat span { font-size:14px; color:#555; }
+  .actions { display:flex; flex-wrap:wrap; gap:10px; }
+  .actions a { flex:1 1 180px; text-align:center; padding:14px; background:#0a7d4f; color:white; border-radius:10px; text-decoration:none; font-size:16px; font-weight:bold; }
+  .actions a:hover { background:#096b43; }
+  .campaign { border:1px solid #e0e0e0; border-radius:10px; padding:14px; margin:8px 0; background:#fafafa; }
+  .campaign b { color:#0a7d4f; font-size:16px; }
+  .badge { display:inline-block; padding:2px 10px; border-radius:12px; font-size:12px; font-weight:bold; }
+  .badge.draft { background:#f5f5f5; color:#666; border:1px solid #999; }
+  .badge.queued { background:#fff8e1; color:#f57f17; border:1px solid #f57f17; }
+  .badge.sent { background:#e8f6ef; color:#0a7d4f; border:1px solid #0a7d4f; }
+  .badge.scheduled { background:#e3f2fd; color:#1565c0; border:1px solid #1565c0; }
+  .badge.paused { background:#ffebee; color:#c62828; border:1px solid #c62828; }
+  .prevnext { display:flex; justify-content:space-between; margin-top:10px; }
+  .prevnext a, .prevnext span { padding:10px 16px; border:2px solid #0a7d4f; border-radius:10px; color:#0a7d4f; text-decoration:none; font-weight:bold; background:white; }
+  .prevnext span { opacity:.4; }
+  #msg { font-weight:bold; color:#0a7d4f; }
+  .empty { text-align:center; color:#777; padding:18px; }
+  .meta { color:#555; font-size:14px; line-height:1.6; }
+  @media (max-width: 760px) {
+    .layout { flex-direction:column; }
+    .sidebar { width:100%; flex-direction:row; flex-wrap:wrap; align-items:center; padding:12px; }
+    .brand, .brandsub { width:100%; }
+    .sidebar a { flex:1 1 30%; text-align:center; padding:10px 6px; font-size:14px; }
+    .sidebar .spacer { display:none; }
+    .logout { flex:1 1 30%; padding:10px 6px; font-size:14px; }
+    .main { padding:16px; }
+  }
+</style>
+<script>
+// Theme flash fix — apply saved colours BEFORE the page paints (no wait)
+try{
+  var _t = JSON.parse(localStorage.getItem('lm_theme') || '{}');
+  function _lum(h){try{h=String(h).replace('#','');if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];var r=parseInt(h.substr(0,2),16)/255,g=parseInt(h.substr(2,2),16)/255,b=parseInt(h.substr(4,2),16)/255;function f(v){return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);}return 0.2126*f(r)+0.7152*f(g)+0.0722*f(b);}catch(e){return 0;}}
+  function _on(h){return _lum(h)>0.25?'#1a1a1a':'#ffffff';}
+  function _ink(h){return _lum(h)>0.25?'#1a1a1a':h;}
+  if (_t.color){
+    var _css = 'body{background:linear-gradient(135deg,'+(_t.bg1||'#e8f5ee')+','+(_t.bg2||'#ffffff')+' 60%,'+(_t.bg1||'#e8f5ee')+')!important} '
+      + '.sidebar{background:'+(_t.sidebar||_t.color)+'!important} '
+      + 'h1,h2,h3{color:'+(_t.heading||_t.color)+'!important} button{background:'+(_t.button||_t.color)+'!important;color:#ffffff!important} '
+      + '.stat{border-top:4px solid '+(_t.button||_t.color)+'!important} .stat b{color:'+(_t.button||_t.color)+'!important} '
+      + '.topbar{background:'+(_t.sidebar||_t.color)+'!important} .hero,.cta{background:linear-gradient(135deg,'+_t.color+','+_t.color+')!important} '
+      + '.hero h1,.hero h2,.cta h1,.cta h2{color:#ffffff!important} .btn.green,.stepnum{background:'+(_t.button||_t.color)+'!important} .btn.white{color:'+(_t.button||_t.color)+'!important} '
+      + '.refreshbtn,.toolbtn{background:#ffffff!important;color:'+(_t.button||_t.color)+'!important;border-color:'+(_t.button||_t.color)+'!important} '
+      + '.prevnext a{color:'+(_t.button||_t.color)+'!important;border-color:'+(_t.button||_t.color)+'!important} .link{color:'+(_t.button||_t.color)+'!important} .barfill{background:'+(_t.button||_t.color)+'!important} '
+      + 'input:focus,select:focus,textarea:focus{outline-color:'+(_t.button||_t.color)+'!important;border-color:'+(_t.button||_t.color)+'!important} '
+      + 'summary,.campaign b,.row b,.cell b{color:'+(_t.heading||_t.color)+'!important} '
+      + '.tabs button,.toggle button{background:#ffffff!important;color:'+(_t.button||_t.color)+'!important;border-color:'+(_t.button||_t.color)+'!important} '
+      + '.tabs button.active,.toggle button.on{background:'+(_t.button||_t.color)+'!important;color:#ffffff!important;border-color:'+(_t.button||_t.color)+'!important} '
+      + 'button[id^="tab_"]:not(.tab-off),button[id^="reptab_"]:not(.tab-off){color:#ffffff!important} '
+      + '.chip{background:'+(_t.bg1||'#e8f5ee')+'!important;color:'+(_t.button||_t.color)+'!important;border-color:'+(_t.button||_t.color)+'!important} '
+      + '.resumebtn,.rejectbtn,.pausebtn,.cancelbtn,.danger{background:#ffffff!important} '
+      + '.linkbtn,.svc a.btn{background:'+(_t.button||_t.color)+'!important;color:#ffffff!important} '
+      + '.styleBtn{background:#ffffff!important;color:'+(_t.button||_t.color)+'!important;border-color:'+(_t.button||_t.color)+'!important} '
+      + '.styleBtn.on{background:'+(_t.button||_t.color)+'!important;color:#ffffff!important} '
+      + 'button[onclick="resetTheme()"]{background:#ffffff!important;color:'+(_t.button||_t.color)+'!important;border-color:'+(_t.button||_t.color)+'!important} '
+      + '.resumebtn{color:#1565c0!important}.rejectbtn,.pausebtn,.cancelbtn,.danger{color:#c62828!important} '
+      + '.btn.ghost,.varbtn{background:#ffffff!important;color:'+(_t.button||_t.color)+'!important;border:2px solid '+(_t.button||_t.color)+'!important} '
+      + '.sb-chips button{background:#ffffff!important;color:'+(_t.button||_t.color)+'!important;border-color:'+(_t.button||_t.color)+'!important} '
+      + '.sb-head button{background:transparent!important} '
+      + 'button{color:'+_on(_t.button||_t.color)+'!important} '
+      + '.tabs button,.toggle button,.styleBtn,.btn.ghost,.varbtn,.sb-chips button,.refreshbtn,.toolbtn,button[onclick="resetTheme()"],.prevnext a,.link,.stat b,.btn.white{color:'+_ink(_t.button||_t.color)+'!important} '
+      + '.tabs button.active,.toggle button.on,.styleBtn.on,.linkbtn,.svc a.btn,.actions a,.btn.green,.stepnum,.sb-head button,button[id^="tab_"]:not(.tab-off),button[id^="reptab_"]:not(.tab-off){color:'+_on(_t.button||_t.color)+'!important} '
+      + 'h1,h2,h3,summary,.campaign b,.row b,.cell b{color:'+_ink(_t.heading||_t.color)+'!important} '
+      + '.hero,.cta,.hero h1,.hero h2,.cta h1,.cta h2{color:'+_on(_t.color)+'!important} '
+      + '.chip{color:'+(_lum(_t.bg1||'#e8f5ee')>0.25?_ink(_t.button||_t.color):'#ffffff')+'!important} '
+      + '.sidebar a,.brand,.logout,.topbar a,.topbar h1,.topbar h2,.topbar h3{color:'+_on(_t.sidebar||_t.color)+'!important} '
+      + '.sidebar a.active{background:#ffffff!important;color:'+_ink(_t.sidebar||_t.color)+'!important} '
+      + '.logout{border-color:'+_on(_t.sidebar||_t.color)+'!important}';
+    var _st = document.createElement('style');
+    _st.textContent = _css;
+    document.head.appendChild(_st);
+    var _m = document.querySelector('meta[name="theme-color"]'); if (_m) _m.content = _t.color;
+  }
+}catch(e){}
+</script>
+<style>
+/* Mobile-friendly overrides */
+img,video{max-width:100%;height:auto}
+@media (max-width:760px){
+  .layout{flex-direction:column!important}
+  .sidebar{width:100%!important;flex-direction:row!important;flex-wrap:nowrap!important;overflow-x:auto!important;align-items:center!important;padding:10px!important;gap:6px;position:sticky;top:0;z-index:900;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .sidebar::-webkit-scrollbar{display:none}
+  .brand{width:auto!important;flex:0 0 auto;font-size:16px!important;margin:0 4px 0 0!important;white-space:nowrap}
+  .brandsub{display:none!important}
+  .sidebar a{flex:0 0 auto!important;white-space:nowrap;padding:9px 12px!important;font-size:14px!important;margin:0!important}
+  .sidebar .spacer{display:none!important}
+  .logout{flex:0 0 auto!important;width:auto!important;padding:9px 12px!important;font-size:14px!important;white-space:nowrap}
+  .main{padding:14px!important}
+  .panel{padding:16px!important}
+  h1{font-size:24px!important}
+  input,select,textarea{font-size:16px!important}
+  button{min-height:44px}
+  .addrow input,.addrow select{flex:1 1 100%!important}
+  .card{margin:16px 12px!important;padding:22px!important}
+  .stats{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))!important}
+}
+</style>
+<link rel="preconnect" href="https://knobvpnvbvdgogkmldby.supabase.co" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="dns-prefetch" href="https://knobvpnvbvdgogkmldby.supabase.co">
+<link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+<style>
+.cmdtextarea{width:100%;min-height:110px;padding:14px;border:1px solid #ccc;border-radius:10px;font-size:16px;font-family:Arial,sans-serif}
+.cmdrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.cmdrow input,.cmdrow select{padding:12px;border:1px solid #ccc;border-radius:8px;font-size:15px}
+.cmdbtn{padding:13px 22px;background:#0a7d4f;color:#fff;border:none;border-radius:10px;font-size:16px;font-weight:bold;cursor:pointer}
+.cmdbtn.ghost{background:#fff;color:#0a7d4f;border:2px solid #0a7d4f}
+.cmdbtn.danger{background:#fff;color:#c62828;border:2px solid #c62828}
+.bar-row{margin:10px 0}.bar-label{display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px}
+.bar-track{background:#e6efe9;border-radius:20px;height:16px;overflow:hidden}.bar-fill{background:#0a7d4f;height:100%;border-radius:20px}
+.cycle{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;text-align:center}
+.cycle .step{background:#f4faf6;border:1px solid #d7e9dd;border-radius:14px;padding:16px 12px;flex:1 1 130px}
+.cycle .arrow{font-size:22px;color:#0a7d4f;font-weight:bold}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:2000;align-items:center;justify-content:center;padding:16px}
+.modal-bg.open{display:flex}
+.modal{background:#fff;border-radius:16px;max-width:760px;width:100%;max-height:88vh;overflow:auto;padding:24px}
+.modal pre{white-space:pre-wrap;font-family:Arial,sans-serif;line-height:1.6;font-size:15px;background:#f7faf8;border:1px solid #e0ece4;border-radius:10px;padding:16px}
+/* v85: formatted AI plan — headings, bullets and budget table (replaces raw markdown text). */
+.ai-plan h3{color:#0a7d4f;margin:16px 0 6px;font-size:17px}
+.ai-plan h3:first-child{margin-top:0}
+.ai-plan h4{color:#0a7d4f;margin:14px 0 4px;font-size:15px}
+.ai-plan p{margin:6px 0;line-height:1.6;font-size:15px;color:#333}
+.ai-plan ul,.ai-plan ol{margin:6px 0 6px 20px;padding:0;line-height:1.6;font-size:15px;color:#333}
+.ai-plan li{margin:3px 0}
+.ai-plan table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}
+.ai-plan th,.ai-plan td{border:1px solid #d7e9dd;padding:8px 10px;text-align:left}
+.ai-plan th{background:#e8f6ef;color:#0a7d4f}
+.ai-plan code{background:#f1f1f1;border-radius:4px;padding:1px 5px;font-size:13px}
+
+.approval{border:1px solid #e0e0e0;border-radius:10px;padding:14px;margin:8px 0;background:#fafafa}
+/* v86: direct-answer card for connect / disconnect / status / wallet commands.
+   No Groq call, no fee, no approval popup — short local answer only. */
+.direct-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid #eef3ef;font-size:15px}
+.direct-row:last-child{border-bottom:none}
+.direct-row b{color:#0a7d4f}
+.direct-row .st-ok{color:#0a7d4f;font-weight:bold}
+.direct-row .st-no{color:#666;font-weight:bold}
+.direct-steps{font-size:15px;line-height:1.6;color:#333;background:#f7faf8;border:1px solid #e0ece4;border-radius:10px;padding:12px 14px;margin:10px 0}
+</style>
+<style id="logo-polish">
+img[src*="s2/favicons"]{object-fit:contain!important;flex:0 0 auto!important;vertical-align:middle}
+button:has(>img[src*="s2/favicons"]){display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;line-height:1.2!important}
+button:has(>img[src*="s2/favicons"]) img{width:20px!important;height:20px!important;border-radius:5px!important}
+.acct-chip{display:inline-flex!important;align-items:center!important;gap:7px!important;line-height:1.2!important}
+.acct-chip img{width:18px!important;height:18px!important;border-radius:4px!important}
+.logo-card{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:6px!important;height:100%}
+.logo-card>img[src*="s2/favicons"]{width:48px!important;height:48px!important;border-radius:12px!important;margin-bottom:4px!important}
+.logo-card p{flex:1}
+.card .icon{display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;min-height:56px!important;margin-bottom:10px!important}
+.card .icon img[src*="s2/favicons"]{border-radius:10px!important}
+h1 img[src*="s2/favicons"],h3 img[src*="s2/favicons"],b img[src*="s2/favicons"]{vertical-align:-4px!important}
+label img[src*="s2/favicons"]{vertical-align:-3px!important}
+</style>
+<script src="/conn.js?v=bms9"></script><script src="/media.js?v=bms9"></script><script src="/world-channels.js?v=bms9"></script><script src="/bms.js?v=bms9"></script></head>
+<body>
+<div class="layout">
+  <div class="sidebar">
+<div class="brand">🌿 Branleash</div>
+<div class="brandsub">BMS · Business Management<br>Business, On Your Command.</div>
+<a href="/dashboard.html" data-i18n="nav_dashboard">🏠 Dashboard</a>
+<a href="/command.html" class="active" aria-current="page" data-i18n="nav_command">🎯 Command Center</a>
+<a href="/modules.html" data-i18n="nav_modules">🧩 Modules</a>
+<a href="/contacts.html" data-i18n="nav_contacts">👥 Customers & Suppliers</a>
+<a href="/crm.html"><span aria-hidden="true">🤝</span> <span data-i18n="bms_crm_lite">CRM-lite</span></a>
+<a href="/services.html" data-i18n="nav_services">📦 Products & Services</a>
+<a href="/inventory.html" data-i18n="nav_channels">📦 Inventory</a>
+<a href="/pos.html" data-i18n="nav_pos">🛒 Point of Sale (POS)</a>
+<a href="/accounting.html" data-i18n="nav_accounting">🧮 Accounting</a>
+<a href="/campaigns.html" data-i18n="nav_campaigns">🧾 Sales & Invoices</a>
+<a href="/booking.html" data-i18n="nav_planner">📅 Appointments & Bookings</a>
+<a href="/hrms.html" data-i18n="nav_hrms">🧑‍💼 HRMS</a>
+<a href="/team.html" data-i18n="nav_team">👥 Staff & Team</a>
+<a href="/payroll.html"><span aria-hidden="true">💵</span> <span data-i18n="bms_payroll">Payroll</span></a>
+<a href="/support-desk.html"><span aria-hidden="true">🎧</span> <span data-i18n="bms_support_desk">Support Desk</span></a>
+<a href="/branches.html"><span aria-hidden="true">🏢</span> <span data-i18n="bms_branches">Multi-branch</span></a>
+<a href="/approvals.html" data-i18n="nav_approvals">✅ Approvals</a>
+<a href="/inbox.html" data-i18n="nav_inbox">💬 Inbox</a>
+<a href="/social_inbox.html" data-i18n="nav_social_inbox">💬 Social Inbox</a>
+<a href="/reports.html" data-i18n="nav_reports">📊 Reports</a>
+<a href="/composer.html" data-i18n="nav_composer">✍️ AI Composer</a>
+<a href="/integrations.html" data-i18n="nav_integrations">🔌 Integrations</a>
+<a href="/reviews.html" data-i18n="nav_reviews">⭐ Reviews</a>
+<a href="/subscription.html" data-i18n="nav_subscription">💳 Subscription</a>
+<a href="/agency.html" data-i18n="nav_agency">🏢 Agency</a>
+<a href="/guide.html" data-i18n="nav_guide">📖 User Guide</a>
+<a href="/faq.html" data-i18n="nav_faq">❓ FAQs</a>
+<button type="button" class="logout" onclick="logout()" data-i18n="logout">Logout</button></div>
+
+  <div class="main">
+    <div class="topbar">
+      <h1>🎯 Command Center</h1>
+      <select id="langSelect" onchange="setLang(this.value)">
+        <option value="en">English</option>
+        <option value="ur">اردو (Urdu)</option>
+        <option value="ar">العربية (Arabic)</option>
+        <option value="fa">فارسی (Persian)</option>
+        <option value="hi">हिन्दी (Hindi)</option>
+        <option value="bn">বাংলা (Bengali)</option>
+        <option value="es">Español</option>
+        <option value="fr">Français</option>
+        <option value="pt">Português</option>
+        <option value="tr">Türkçe</option>
+        <option value="id">Bahasa Indonesia</option>
+        <option value="zh">中文 (Mandarin)</option>
+        <option value="ru">Русский</option>
+        <option value="de">Deutsch</option>
+        <option value="ja">日本語</option>
+      </select>
+    </div>
+    <p class="meta">Business, On Your Command. <a href="/guide.html#guide-muse" style="font-weight:bold;">🤖 How to use Muse — step-by-step guide</a></p>
+    <p class="meta"><b>Command with your own AI:</b></p>
+    <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start;margin:12px 0;"><a href="/integrations.html" title="ChatGPT" style="text-align:center;text-decoration:none;color:#555;font-size:12px;font-weight:bold;"><img src="https://www.google.com/s2/favicons?domain=chatgpt.com&sz=128" alt="ChatGPT" width="40" height="40" style="border-radius:10px;display:block;margin:0 auto 4px;">ChatGPT</a><a href="/integrations.html" title="Gemini" style="text-align:center;text-decoration:none;color:#555;font-size:12px;font-weight:bold;"><img src="https://www.google.com/s2/favicons?domain=gemini.google.com&sz=128" alt="Gemini" width="40" height="40" style="border-radius:10px;display:block;margin:0 auto 4px;">Gemini</a><a href="/integrations.html" title="Claude" style="text-align:center;text-decoration:none;color:#555;font-size:12px;font-weight:bold;"><img src="https://www.google.com/s2/favicons?domain=claude.ai&sz=128" alt="Claude" width="40" height="40" style="border-radius:10px;display:block;margin:0 auto 4px;">Claude</a><a href="/integrations.html" title="DeepSeek" style="text-align:center;text-decoration:none;color:#555;font-size:12px;font-weight:bold;"><img src="https://www.google.com/s2/favicons?domain=deepseek.com&sz=128" alt="DeepSeek" width="40" height="40" style="border-radius:10px;display:block;margin:0 auto 4px;">DeepSeek</a><a href="/integrations.html" title="Grok" style="text-align:center;text-decoration:none;color:#555;font-size:12px;font-weight:bold;"><img src="https://www.google.com/s2/favicons?domain=grok.com&sz=128" alt="Grok" width="40" height="40" style="border-radius:10px;display:block;margin:0 auto 4px;">Grok</a><a href="/integrations.html" title="Perplexity" style="text-align:center;text-decoration:none;color:#555;font-size:12px;font-weight:bold;"><img src="https://www.google.com/s2/favicons?domain=perplexity.ai&sz=128" alt="Perplexity" width="40" height="40" style="border-radius:10px;display:block;margin:0 auto 4px;">Perplexity</a></div>
+    <p class="meta">Give one command. Ask a question and get only that answer — or say &lsquo;plan&rsquo; and your AI analysis, budget recommendation and campaign plan are prepared for your approval. Nothing is sent and no money is spent without your approval.</p>
+
+    <div class="panel">
+      <h3>🎯 Give Your Command</h3>
+      <textarea id="cmdText" class="cmdtextarea" placeholder="Example: Plan my January 2027 marketing. Grow my business, tell me the market trend and where to spend my budget."></textarea>
+      <div class="cmdrow">
+        <button type="button" class="cmdbtn ghost" id="voiceBtn" onclick="voiceCommand()">🎤 Voice Command</button>
+        <label>💵 Budget ($)</label>
+        <input id="cmdBudget" type="number" min="0" step="1" value="100" style="width:130px;">
+        <label>📅 Period</label>
+        <select id="cmdPeriod">
+          <option value="Daily">Daily</option>
+          <option value="Monthly" selected>Monthly</option>
+          <option value="Custom">Custom</option>
+        </select>
+        <button type="button" class="cmdbtn" id="runBtn" onclick="runCommand()">▶️ Run Command</button>
+      </div>
+      <p class="meta" style="margin-top:12px;">💰 <span>Estimated AI command fee:</span> <b id="cmdFee">$0.05</b> <span>from your wallet — deducted only after you approve the plan.</span> <span>Wallet balance:</span> <b id="cmdWallet">—</b></p>
+      <p class="meta">Using your own AI? Its analysis is at your own AI cost — this fee is only for our AI.</p>
+      <p class="meta">Try: connect my YouTube channel, what's connected, how much budget left? Ask anything — the AI answers only what you asked. Say &lsquo;plan&rsquo; for a full plan.</p>
+      <p id="cmdMsg" class="meta" style="margin-top:10px;"></p>
+    </div>
+
+    <!-- v86: direct-answer card — connect / disconnect / status / wallet commands
+         are answered here from local data. No AI plan, no fee, no approval popup. -->
+    <div class="panel" id="directPanel" style="display:none;">
+      <h3 id="directTitle"><span id="directTitleLabel"></span> <b id="directTitleChannel"></b></h3>
+      <div id="directBody"></div>
+      <div class="cmdrow">
+        <a class="cmdbtn" href="/integrations.html" id="directOpenBtn" style="text-decoration:none;">Open Integrations</a>
+        <a class="cmdbtn ghost" href="/cart.html" id="directRechargeBtn" style="display:none;text-decoration:none;">Recharge Wallet</a>
+      </div>
+      <p class="meta">No AI fee for this answer.</p>
+      <p class="meta">No approval needed — nothing will be sent or spent.</p>
+    </div>
+
+
+    <!-- v87: short-answer panel — non-plan questions are answered here only.
+         No plan modal, no pending plan, no budget table, no approval popup. -->
+    <div class="panel" id="answerPanel" style="display:none;">
+      <h3>🤖 Branleash AI Answer</h3>
+      <div id="answerText" class="ai-plan"></div>
+      <p class="meta">Answered only what you asked — no extra plan or budget table. Say &lsquo;plan&rsquo; when you want a full plan.</p>
+    </div>
+
+    <div class="panel">
+      <h3>🎙️ Voice Management</h3>
+      <p class="meta">Manage your whole software by voice or text command — team, contacts, campaigns, budget, language and pages.</p>
+      <p class="meta">Examples: "add team member ali@example.com as manager" • "team me ali@example.com dalo" • "remove team member ali@example.com" • "add contact Ahmed 03001234567" • "pause campaign" • "budget 200 monthly" • "language urdu" • "open contacts"</p>
+      <div class="cmdrow">
+        <button type="button" class="cmdbtn ghost" onclick="voiceManageMic()">🎤 Speak</button>
+        <input id="vmText" type="text" placeholder="Type or speak your management command" style="flex:1;min-width:220px;padding:11px;border:1px solid #ccc;border-radius:8px;">
+        <button type="button" class="cmdbtn" onclick="executeVoiceManage()">▶️ Execute</button>
+      </div>
+      <p id="vmMsg" class="meta" style="margin-top:10px;"></p>
+    </div>
+
+    <div class="panel">
+      <h3>💰 Budget Recommendation</h3>
+      <p class="meta" id="budgetNote">Recommended split of your prepaid budget. Run a command to get a plan made for your business.</p>
+      <div id="budgetBars"></div>
+    </div>
+
+    <div class="panel">
+      <h3>👥 Contacts Campaign Fit</h3>
+      <p class="meta">Your saved contacts, auto-filtered: how many are right for each campaign type.</p>
+      <div class="stats" style="margin-top:14px;">
+        <div class="stat"><b id="fitTotal">0</b><span>Total Contacts</span></div>
+        <div class="stat"><b id="fitOptin">0</b><span>Opt-in Contacts</span></div>
+        <div class="stat"><b id="fitPhone">0</b><span>With Phone</span></div>
+        <div class="stat"><b id="fitEmail">0</b><span>With Email</span></div>
+      </div>
+      <div id="fitList"></div>
+      <p class="meta" id="fitMsg"></p>
+    </div>
+
+    <div class="panel">
+      <h3>🔄 Your Product Cycle</h3>
+      <div class="cycle">
+        <div class="step"><b>🏢 BMS</b><div class="meta">Business Management System — you give the command here</div></div>
+        <div class="arrow">→</div>
+        <div class="step"><b>🎨 Content Creation</b><div class="meta">Posts, messages and creatives are prepared</div></div>
+        <div class="arrow">→</div>
+        <div class="step"><b>🌿 Branleash</b><div class="meta">Campaigns run on WhatsApp, Email, SMS and Social</div></div>
+        <div class="arrow">→</div>
+        <div class="step"><b>🤝 CMS</b><div class="meta">Customer Management System — replies, leads and follow-ups</div></div>
+      </div>
+      <p class="meta" style="margin-top:14px;">You can enter this cycle from any product — BMS, Content Creation, Branleash or CMS. One command operates all of them through AI.</p>
+      <p class="meta">All results show on your BMS main screen, and the final report comes to you on email and on BMS.</p>
+    </div>
+
+    <div class="panel">
+      <h3>✅ Approvals</h3>
+      <p class="meta">Plans waiting for your approval. Approval also comes to you on WhatsApp and email after channel integration.</p>
+      <div id="approvalList"></div>
+    </div>
+
+    <p id="msg"></p>
+    <div class="prevnext">
+      <a href="/dashboard.html">← Previous</a>
+      <a href="/contacts.html">Next →</a>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="planModal">
+  <div class="modal">
+    <h3 style="color:#0a7d4f;margin-top:0;">📋 Your AI Plan — Approval Needed</h3>
+    <div id="planText" class="ai-plan"></div>
+    <p class="meta">Execution starts after channel integration. Nothing is sent and no money is spent without your approval.</p>
+    <div class="cmdrow">
+      <button type="button" class="cmdbtn" onclick="approvePlan()">✅ Approve</button>
+      <button type="button" class="cmdbtn ghost" onclick="customiseVoice()">🎤 Customise by voice</button>
+      <button type="button" class="cmdbtn danger" onclick="rejectPlan()">✖ Reject</button>
+    </div>
+    <p id="planMsg" class="meta" style="margin-top:10px;"></p>
+  </div>
+</div>
+<script>
+const URL_ = "https://knobvpnvbvdgogkmldby.supabase.co";
+const KEY_ = "sb_publishable_X6wRW5Z4zvMg-bndKplOcA_s9CcRtIa"; // publishable key (same as Branleash/SCCMS) — RLS protects data
+const sb = (window.supabase && KEY_) ? window.supabase.createClient(URL_, KEY_) : null;
+/* v85: small safe markdown renderer for AI plan / AI draft output (Command Center + Composer).
+   Escape HTML first, then convert **bold**, ## / ### headings, - bullets, 1. numbered lists
+   and | tables | into clean HTML. No raw HTML from the AI ever reaches the page. */
+function lmEscapeHtml85(s){ return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
+function lmInlineMd85(s){
+  var t = lmEscapeHtml85(s);
+  t = t.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  t = t.replace(/(^|[^*\w])\*([^*\n]+)\*/g, "$1<em>$2</em>");
+  t = t.replace(/`([^`\n]+)`/g, "<code>$1</code>");
+  return t;
+}
+function lmMdTable85(rows){
+  function cells(line){
+    var parts = line.split("|").map(function(c){ return c.trim(); });
+    if (parts.length && parts[0] === "") parts.shift();
+    if (parts.length && parts[parts.length - 1] === "") parts.pop();
+    return parts;
+  }
+  var head = cells(rows[0]);
+  var body = [];
+  for (var i = 1; i < rows.length; i++){
+    if (rows[i].indexOf("-") >= 0 && /^[\s|:\-]+$/.test(rows[i])) continue;
+    body.push(cells(rows[i]));
+  }
+  var h = "<table><thead><tr>" + head.map(function(c){ return "<th>" + lmInlineMd85(c) + "</th>"; }).join("") + "</tr></thead><tbody>";
+  h += body.map(function(r){ return "<tr>" + r.map(function(c){ return "<td>" + lmInlineMd85(c) + "</td>"; }).join("") + "</tr>"; }).join("");
+  return h + "</tbody></table>";
+}
+function lmRenderAiMarkdown85(md){
+  var lines = String(md == null ? "" : md).replace(/\r\n/g, "\n").split("\n");
+  var out = [], items = [], listTag = "", table = [];
+  function flushList(){ if (listTag){ out.push("<" + listTag + ">" + items.map(function(it){ return "<li>" + lmInlineMd85(it) + "</li>"; }).join("") + "</" + listTag + ">"); items = []; listTag = ""; } }
+  function flushTable(){ if (table.length){ out.push(lmMdTable85(table)); table = []; } }
+  lines.forEach(function(raw){
+    var line = raw.trim();
+    if (line.charAt(0) === "|" && line.indexOf("|", 1) > 0){ flushList(); table.push(line); return; }
+    flushTable();
+    if (!line){ flushList(); return; }
+    var m;
+    if ((m = line.match(/^#{1,3}\s+(.*)$/))){ flushList(); out.push(line.indexOf("###") === 0 ? "<h4>" + lmInlineMd85(m[1]) + "</h4>" : "<h3>" + lmInlineMd85(m[1]) + "</h3>"); return; }
+    if ((m = line.match(/^\*\*([^*]+)\*\*$/))){ flushList(); out.push("<h4>" + lmInlineMd85(m[1]) + "</h4>"); return; }
+    if ((m = line.match(/^[-*\u2022]\s+(.*)$/))){ if (listTag !== "ul"){ flushList(); listTag = "ul"; } items.push(m[1]); return; }
+    if ((m = line.match(/^\d+[.)]\s+(.*)$/))){ if (listTag !== "ol"){ flushList(); listTag = "ol"; } items.push(m[1]); return; }
+    flushList();
+    out.push("<p>" + lmInlineMd85(line) + "</p>");
+  });
+  flushList(); flushTable();
+  return out.join("\n") || "<p></p>";
+}
+window.renderAiMarkdown = lmRenderAiMarkdown85;
+window.LM_renderMarkdown = lmRenderAiMarkdown85;
+
+let myBusiness = null;
+let currentPlan = null;
+function say(t){ document.getElementById("msg").innerText = t; }
+function cmdSay(t){ document.getElementById("cmdMsg").innerText = t; }
+async function logout(){
+  await sb.auth.signOut();
+  window.location.href = "/index.html";
+}
+function setLang(l){ var cur = localStorage.getItem("lang") || "en"; localStorage.setItem("lang", l); if (cur !== l) location.reload(); }
+
+const DEFAULT_SPLIT = [
+  ["WhatsApp Campaigns", 40],
+  ["Social Media Campaigns", 30],
+  ["Email Campaigns", 15],
+  ["SMS Campaigns", 10],
+  ["Content Creation", 5]
+];
+function renderBudget(split, budget){
+  const box = document.getElementById("budgetBars");
+  box.innerHTML = split.map(function(row){
+    const amt = budget ? " — $" + (budget * row[1] / 100).toFixed(2) : "";
+    return '<div class="bar-row"><div class="bar-label"><span>' + row[0] + '</span><b>' + row[1] + '%' + amt + '</b></div>' +
+      '<div class="bar-track"><div class="bar-fill" style="width:' + row[1] + '%"></div></div></div>';
+  }).join("");
+}
+function loadBudget(){
+  try {
+    const last = JSON.parse(localStorage.getItem("lm_last_plan") || "null");
+    if (last && last.split && last.split.length){
+      renderBudget(last.split, last.budget || 0);
+      document.getElementById("budgetNote").innerText = "Recommended split from your last approved analysis.";
+      return;
+    }
+  } catch(e){}
+  renderBudget(DEFAULT_SPLIT, parseFloat(document.getElementById("cmdBudget").value) || 0);
+}
+
+function getPlans(key){
+  try { return JSON.parse(localStorage.getItem(key) || "[]"); } catch(e){ return []; }
+}
+function setPlans(key, arr){ localStorage.setItem(key, JSON.stringify(arr)); }
+
+/* v81 AI memory: short, safe context — plan titles/commands and campaign name/channel/status only.
+   Never contact names, phones or emails. Caps keep every prompt under the ai-draft 2000-char slice. */
+function lmClean(s, max){
+  return String(s == null ? "" : s).replace(/[\r\n\t]+/g, " ").replace(/\s+/g, " ").trim().slice(0, max || 120);
+}
+function lmPrevWork(campaigns){
+  var parts = [];
+  try {
+    var ap = getPlans("lm_approved_plans").slice(-3);
+    var pp = getPlans("lm_pending_plans").slice(-3);
+    if (ap.length) parts.push("Approved plans: " + ap.map(function(p){ return '"' + lmClean(p.command, 60) + '"'; }).join("; "));
+    if (pp.length) parts.push("Plans awaiting approval: " + pp.map(function(p){ return '"' + lmClean(p.command, 60) + '"'; }).join("; "));
+  } catch(e) {}
+  var camps = campaigns || [];
+  if (camps.length) parts.push("Recent campaigns: " + camps.map(function(c){ return lmClean(c.name, 50) + " (" + lmClean(c.channel, 12) + ", " + lmClean(c.status, 12) + ")"; }).join("; "));
+  if (!parts.length) return "No previous plans or campaigns yet.";
+  return lmClean(parts.join(". "), 500);
+}
+async function lmRecentCampaigns(bizId){
+  try {
+    if (!bizId) return [];
+    var r = await sb.from("campaigns").select("name,channel,status").eq("business_id", bizId).order("created_at", { ascending: false }).limit(3);
+    return r.data || [];
+  } catch(e) { return []; }
+}
+
+function renderApprovals(){
+  const box = document.getElementById("approvalList");
+  const pending = getPlans("lm_pending_plans");
+  if (!pending.length){ box.innerHTML = '<div class="empty">No pending approvals. Run a command to create your first plan.</div>'; return; }
+  box.innerHTML = pending.map(function(p, i){
+    return '<div class="approval"><b>' + escapeHtml(p.command || "Plan") + '</b>' +
+      '<div class="meta">Budget: $' + (p.budget || 0) + ' • Period: ' + escapeHtml(p.period || "") + ' • ' + escapeHtml(p.created || "") + '</div>' +
+      '<div class="ai-plan">' + (typeof window.renderAiMarkdown === "function" ? window.renderAiMarkdown(p.plan || "") : escapeHtml(p.plan || "")) + '</div>' +
+      '<div class="cmdrow"><button type="button" class="cmdbtn" onclick="approvePending(' + i + ')">✅ Approve</button>' +
+      '<button type="button" class="cmdbtn danger" onclick="rejectPending(' + i + ')">✖ Reject</button></div></div>';
+  }).join("");
+}
+function escapeHtml(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
+function approvePending(i){
+  const pending = getPlans("lm_pending_plans");
+  const p = pending.splice(i, 1)[0];
+  if (!p) return;
+  p.status = "approved";
+  const approved = getPlans("lm_approved_plans"); approved.push(p); setPlans("lm_approved_plans", approved);
+  setPlans("lm_pending_plans", pending);
+  localStorage.setItem("lm_last_plan", JSON.stringify(p));
+  renderApprovals(); loadBudget();
+  say("✅ Plan approved and saved. Execution starts after channel integration.");
+}
+function rejectPending(i){
+  const pending = getPlans("lm_pending_plans");
+  pending.splice(i, 1);
+  setPlans("lm_pending_plans", pending);
+  renderApprovals();
+  say("Plan rejected.");
+}
+
+function startVoice(onText){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR){ cmdSay("Voice is not supported in this browser. Please type your command."); return false; }
+  const rec = new SR();
+  rec.lang = localStorage.getItem("lang") || "en";
+  rec.interimResults = false;
+  rec.onresult = function(e){ onText(e.results[0][0].transcript); };
+  rec.onerror = function(){ cmdSay("Voice error — check microphone permission."); };
+  rec.start();
+  return true;
+}
+function voiceCommand(){
+  const btn = document.getElementById("voiceBtn");
+  if (startVoice(function(text){
+    const ta = document.getElementById("cmdText");
+    ta.value = (ta.value + " " + text).trim();
+    btn.innerText = "🎤 Voice Command";
+    /* v86: a spoken command runs through the same intent path as a typed one —
+       connect / status / wallet get a direct answer, plans go to Groq. */
+    cmdSay("Voice added — running your command.");
+    runCommand();
+  })) { btn.innerText = "🔴 Listening... speak now"; }
+}
+function customiseVoice(){
+  document.getElementById("planMsg").innerText = "🎤 Listening... speak your change.";
+  startVoice(function(text){
+    closeModal();
+    const ta = document.getElementById("cmdText");
+    ta.value = (ta.value + " Change: " + text).trim();
+    cmdSay("🎤 Change added. Press Run Command to update the plan.");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+}
+
+function parseSplit(text){
+  const found = [];
+  const names = ["WhatsApp", "Social", "Email", "SMS", "Content"];
+  const labels = { WhatsApp:"WhatsApp Campaigns", Social:"Social Media Campaigns", Email:"Email Campaigns", SMS:"SMS Campaigns", Content:"Content Creation" };
+  String(text).split("\n").forEach(function(line){
+    const m = line.match(/(\d+(?:\.\d+)?)\s*%/);
+    if (!m) return;
+    for (const n of names){
+      if (line.toLowerCase().indexOf(n.toLowerCase()) >= 0 && !found.some(function(f){ return f[0] === labels[n]; })){
+        found.push([labels[n], Math.min(100, parseFloat(m[1]))]);
+        break;
+      }
+    }
+  });
+  return found.length >= 2 ? found : DEFAULT_SPLIT;
+}
+
+/* v86: client-side intent detection — fix for "connect my youtube channel"
+   returning a full business growth plan. Connect / disconnect / status / wallet
+   commands are answered from local data and NEVER call ai-draft (no Groq, no
+   fee, no approval popup). Only plan / growth / campaign commands reach Groq.
+   Channel names are proper nouns, so they need no translation; every other
+   visible string is a static dictionary key. */
+var LM_CHANNELS = {
+  whatsapp:  { label: "WhatsApp",  kind: "meta" },
+  messenger: { label: "Messenger", kind: "meta" },
+  instagram: { label: "Instagram", kind: "meta" },
+  facebook:  { label: "Facebook",  kind: "meta" },
+  tiktok:    { label: "TikTok",    kind: "oauth" },
+  youtube:   { label: "YouTube",   kind: "oauth" },
+  linkedin:  { label: "LinkedIn",  kind: "oauth" },
+  pinterest: { label: "Pinterest", kind: "oauth" },
+  email:     { label: "Email",     kind: "oauth" },
+  sms:       { label: "SMS",       kind: "sms" },
+  chatgpt:   { label: "ChatGPT",   kind: "ai", provider: "openai" },
+  claude:    { label: "Claude",      kind: "ai", provider: "anthropic" },
+  muse:      { label: "Claude",      kind: "ai", provider: "anthropic" },
+  copilot:   { label: "Copilot",   kind: "copilot" },
+  gemini:    { label: "Gemini",    kind: "ai", provider: "gemini" },
+  deepseek:  { label: "DeepSeek",  kind: "ai", provider: "deepseek" },
+  grok:      { label: "Grok",      kind: "ai", provider: "xai" },
+};
+var LM_CHANNEL_ORDER = ["whatsapp", "messenger", "instagram", "facebook", "tiktok", "youtube", "linkedin", "pinterest", "email", "sms", "chatgpt", "claude", "gemini", "deepseek", "grok", "copilot"];
+function lmHasWord(c, w){ return new RegExp("\\b" + w + "\\b").test(c); }
+function lmFindChannel(c){
+  var keys = Object.keys(LM_CHANNELS), i, k;
+  for (i = 0; i < keys.length; i++){ k = keys[i]; if (k.indexOf(" ") >= 0 && c.indexOf(k) >= 0) return k; }
+  for (i = 0; i < keys.length; i++){ k = keys[i]; if (k.indexOf(" ") >= 0) continue; if (lmHasWord(c, k)) return k; }
+  return "";
+}
+function lmDetectIntent(raw){
+  var c = " " + String(raw || "").toLowerCase() + " ";
+  var ch = lmFindChannel(c);
+  var isPlan = lmHasWord(c, "plan") || lmHasWord(c, "grow") || lmHasWord(c, "growth") || lmHasWord(c, "campaign") || lmHasWord(c, "market") || lmHasWord(c, "advertise");
+  /* Disconnect first: "disconnect" must beat "connect" in "connected". */
+  var disc = lmHasWord(c, "disconnect") || lmHasWord(c, "unlink") || lmHasWord(c, "detach");
+  if (disc && (ch || c.indexOf("connection") >= 0 || c.indexOf("channel") >= 0)) return { type: "disconnect", channel: ch };
+  if (ch && (lmHasWord(c, "connect") || lmHasWord(c, "link") || lmHasWord(c, "attach") || lmHasWord(c, "integrate") || c.indexOf("set up") >= 0 || c.indexOf("setup") >= 0)) return { type: "connect", channel: ch };
+  if (!ch && (lmHasWord(c, "connect") || lmHasWord(c, "link")) && (c.indexOf("channel") >= 0 || c.indexOf("connection") >= 0 || c.indexOf("account") >= 0)) return { type: "connect", channel: "" };
+  if (ch && lmHasWord(c, "add") && (c.indexOf("channel") >= 0 || c.indexOf("account") >= 0)) return { type: "connect", channel: ch };
+  /* Status: "is youtube connected?", "what's connected?", "check status". */
+  var status = c.indexOf("connected") >= 0 || c.indexOf("what's connected") >= 0 || c.indexOf("what is connected") >= 0 || c.indexOf("which channels") >= 0 || c.indexOf("my connections") >= 0 || lmHasWord(c, "status");
+  if (status) return { type: "status", channel: ch };
+  /* Wallet / budget left — but never when the command also asks for a plan. */
+  var wallet = !isPlan && (c.indexOf("wallet") >= 0 || c.indexOf("balance") >= 0 || c.indexOf("budget left") >= 0 || c.indexOf("money left") >= 0 || (c.indexOf("how much") >= 0 && (c.indexOf("money") >= 0 || c.indexOf("budget") >= 0 || c.indexOf("left") >= 0 || c.indexOf("have") >= 0)));
+  if (wallet) return { type: "wallet", channel: "" };
+  return null;
+}
+/* v86: live connection status, best-effort. There is no channel_connection_status
+   table in v85 — status comes from the same Edge Functions the Integrations page
+   uses (meta-connect + oauth-connect + ai-provider-key, action "status"). If any
+   call fails or the function is not deployed yet, that channel reads as
+   "Not connected yet" — never as connected. Cached 5 minutes. */
+var _lmConnCache = null;
+async function lmConnStatus(){
+  if (_lmConnCache) return _lmConnCache;
+  var by = {};
+  try {
+    var cached = JSON.parse(localStorage.getItem("lm_channel_status_v86") || "null");
+    if (cached && cached.ts && Date.now() - cached.ts < 5 * 60 * 1000 && cached.by){ _lmConnCache = cached.by; return cached.by; }
+  } catch(e){}
+  var bizId = (myBusiness && myBusiness.id) || localStorage.getItem("lm_business_id") || "";
+  async function callFn(fn){
+    var s = await sb.auth.getSession();
+    if (!s.data.session || !bizId) return null;
+    var res = await fetch(URL_ + "/functions/v1/" + fn, { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + s.data.session.access_token, "apikey": KEY_ }, body: JSON.stringify({ business_id: bizId, action: "status" }) });
+    if (!res.ok) return null;
+    return await res.json().catch(function(){ return null; });
+  }
+  try { var m = await callFn("meta-connect"); (m && m.connections || []).forEach(function(c){ if (c && c.channel) by[c.channel] = { connected: true, name: c.display_name || c.display_number || "" }; }); } catch(e){}
+  try { var o = await callFn("oauth-connect"); (o && o.connections || []).forEach(function(c){ if (c && c.channel) by[c.channel] = { connected: true, name: c.display_name || "" }; }); } catch(e){}
+  try { var a = await callFn("ai-provider-key"); (a && a.providers || []).forEach(function(r){ if (r && r.provider) by["ai:" + r.provider] = { connected: true, name: r.key_prefix || "" }; }); } catch(e){}
+  _lmConnCache = by;
+  try { localStorage.setItem("lm_channel_status_v86", JSON.stringify({ ts: Date.now(), by: by })); } catch(e){}
+  return by;
+}
+function lmIsConnected(by, key){
+  var ch = LM_CHANNELS[key]; if (!ch) return false;
+  if (ch.kind === "ai") return !!(by["ai:" + ch.provider] && by["ai:" + ch.provider].connected);
+  if (ch.kind === "sms") return false; /* SMS is Coming Soon / On Demand — no live connect yet. */
+  return !!(by[key] && by[key].connected);
+}
+function lmEl(tag, text, cls){ var e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function lmStatusRow(by, key){
+  var row = lmEl("div", null, "direct-row");
+  row.appendChild(lmEl("span", LM_CHANNELS[key].label));
+  var st = lmEl("span", lmIsConnected(by, key) ? "Connected" : "Not connected yet", lmIsConnected(by, key) ? "st-ok" : "st-no");
+  row.appendChild(st);
+  return row;
+}
+function lmStatusLine(by, key){
+  var row = lmEl("div", null, "direct-row");
+  var lab = lmEl("span", null); lab.appendChild(lmEl("span", "Status: ")); row.appendChild(lab);
+  row.appendChild(lmEl("span", lmIsConnected(by, key) ? "Connected" : "Not connected yet", lmIsConnected(by, key) ? "st-ok" : "st-no"));
+  return row;
+}
+async function lmHandleDirect(intent, budget, period){
+  var panel = document.getElementById("directPanel");
+  var body = document.getElementById("directBody");
+  var titleLabel = document.getElementById("directTitleLabel");
+  var titleChannel = document.getElementById("directTitleChannel");
+  var rechargeBtn = document.getElementById("directRechargeBtn");
+  body.innerHTML = ""; rechargeBtn.style.display = "none";
+  var by = await lmConnStatus();
+  var key = intent.channel || "";
+  var ch = key ? LM_CHANNELS[key] : null;
+  if (intent.type === "connect"){
+    titleLabel.textContent = "To connect:";
+    titleChannel.textContent = ch ? ch.label : "All channels";
+    if (!ch) body.appendChild(lmEl("p", "I did not find a channel in that command. Open Integrations to see all channels.", "meta"));
+    var steps = ch && ch.kind === "ai" ? "Steps: Integrations → Connect Your AI → Connect → paste your API key → Save key"
+      : ch && ch.kind === "sms" ? "SMS connects through your country's aggregator. Ask the owner to enable SMS for your country."
+      : ch && ch.kind === "copilot" ? "Microsoft Copilot connects through Azure OpenAI (endpoint + key) — coming soon. Use ChatGPT or Gemini for now."
+      : "Steps: Integrations → Connect → sign in → Allow";
+    body.appendChild(lmEl("p", steps, "direct-steps"));
+    if (ch) body.appendChild(lmStatusLine(by, key));
+  } else if (intent.type === "disconnect"){
+    titleLabel.textContent = "How to disconnect:";
+    titleChannel.textContent = ch ? ch.label : "All channels";
+    body.appendChild(lmEl("p", "Steps: Integrations → find the channel → Disconnect → Confirm", "direct-steps"));
+    if (ch) body.appendChild(lmStatusLine(by, key));
+  } else if (intent.type === "status"){
+    titleLabel.textContent = "Your connections";
+    titleChannel.textContent = "";
+    if (ch) body.appendChild(lmStatusRow(by, key));
+    else LM_CHANNEL_ORDER.forEach(function(k){ body.appendChild(lmStatusRow(by, k)); });
+  } else if (intent.type === "wallet"){
+    titleLabel.textContent = "Wallet balance";
+    titleChannel.textContent = "";
+    var biz = await vmBusiness();
+    var bal = biz ? (parseFloat(biz.wallet_balance) || 0) : 0;
+    var b = parseFloat(budget) || 0;
+    var r1 = lmEl("div", null, "direct-row"); r1.appendChild(lmEl("span", "Wallet balance")); r1.appendChild(lmEl("b", "$" + bal.toFixed(2))); body.appendChild(r1);
+    var r2 = lmEl("div", null, "direct-row"); r2.appendChild(lmEl("span", "Budget for this command")); r2.appendChild(lmEl("b", "$" + b.toFixed(2) + " " + (period || ""))); body.appendChild(r2);
+    body.appendChild(lmEl("p", bal >= b ? "That covers this command's budget." : "That is less than this command's budget — please recharge first.", "meta"));
+    if (bal < b) rechargeBtn.style.display = "";
+    var cw = document.getElementById("cmdWallet"); if (cw) cw.textContent = "$" + bal.toFixed(2);
+  }
+  panel.style.display = "block";
+  cmdSay("Direct answer — no AI plan was made for this command.");
+  panel.scrollIntoView({ behavior: "smooth", block: "start" });
+  return true;
+}
+
+/* v87: plan trigger + answer-only rule — user 11 Dec: "AI smart hona chahiye,
+   jo pocho wohi batao, us se related bataye, apne pass se sawal kuch jawab kuch na kare."
+   Only a command that asks for a plan / strategy goes down the v85 plan path
+   (max 6 sections, 3 bullets each, budget table). Every other question goes to
+   Groq with the strict answer-only rule and is shown in #answerPanel — never as
+   a plan, never as a pending approval, never with a budget table. Direct intents
+   (connect / disconnect / status / wallet, v86) still never reach Groq at all. */
+var LM_ANSWER_ONLY_RULE = "STRICT RULE - Answer ONLY the user's exact question. Do not add a full business plan, budget table, or unrelated sections unless the user explicitly asked for a plan or budget. If the user asks how to do X, give only the steps for X. If the user asks a fact, give only that fact with brief elaboration. No extra sections, no story.";
+function lmIsPlanCommand(raw){
+  var c = " " + String(raw || "").toLowerCase() + " ";
+  if (lmHasWord(c, "plan") || lmHasWord(c, "planning") || lmHasWord(c, "strategy") || lmHasWord(c, "strategies")) return true;
+  var phrases = ["marketing plan", "budget plan", "growth plan", "business plan", "full plan", "complete plan",
+    "make a plan", "create a plan", "give me a plan", "plan banao", "plan bana", "strategy banao", "plan bana do"];
+  for (var i = 0; i < phrases.length; i++){ if (c.indexOf(phrases[i]) >= 0) return true; }
+  return false;
+}
+
+function bmsLocal(table){
+  let out = [];
+  try { for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k && k.indexOf("_" + table) >= 0) { const arr = JSON.parse(localStorage.getItem(k) || "[]"); if (Array.isArray(arr)) out = out.concat(arr); } } } catch(e){}
+  return out;
+}
+function bmsDirectAnswer(cmd){
+  const c = (cmd || "").toLowerCase();
+  if (!/stock|sale|profit|invoice|attendance|udhaar|receiv|payable|cash/.test(c)) return false;
+  const prods = bmsLocal("bms_products"), invs = bmsLocal("bms_invoices"), purs = bmsLocal("bms_purchases"), exps = bmsLocal("bms_expenses");
+  const today = new Date().toISOString().slice(0, 10), mon = today.slice(0, 7);
+  const fmt = function(n){ return "$" + (Number(n) || 0).toFixed(2); };
+  let ans = "";
+  if (/low stock|stock/.test(c)) {
+    const low = prods.filter(function(p){ return !p.is_service && Number(p.stock_qty) <= Number(p.reorder_level); });
+    ans = "Low stock (" + low.length + "): " + (low.length ? low.map(function(p){ return p.name + " (" + p.stock_qty + ")"; }).join(", ") : "none. All stock is above reorder level.");
+  } else if (/profit/.test(c)) {
+    const inc = invs.filter(function(v){ return (v.sale_date || "").slice(0, 7) === mon; }).reduce(function(a, v){ return a + Number(v.total || 0); }, 0);
+    const cost = purs.filter(function(v){ return (v.purchase_date || "").slice(0, 7) === mon; }).reduce(function(a, v){ return a + Number(v.total || 0); }, 0) + exps.filter(function(v){ return (v.expense_date || "").slice(0, 7) === mon; }).reduce(function(a, v){ return a + Number(v.amount || 0); }, 0);
+    ans = "Profit this month: " + fmt(inc - cost) + " (income " + fmt(inc) + " minus purchases & expenses " + fmt(cost) + ").";
+  } else if (/sale|today/.test(c)) {
+    const tlist = invs.filter(function(v){ return (v.sale_date || "").slice(0, 10) === today; });
+    ans = "Today's sales: " + fmt(tlist.reduce(function(a, v){ return a + Number(v.total || 0); }, 0)) + " from " + tlist.length + " invoice(s).";
+  } else if (/receiv|udhaar|overdue/.test(c)) {
+    ans = "Money to receive from customers: " + fmt(invs.reduce(function(a, v){ return a + (Number(v.total || 0) - Number(v.paid_amount || 0)); }, 0)) + ".";
+  } else if (/payable|to pay/.test(c)) {
+    ans = "Money to pay to suppliers: " + fmt(purs.reduce(function(a, v){ return a + (Number(v.total || 0) - Number(v.paid_amount || 0)); }, 0)) + ".";
+  } else if (/invoice/.test(c)) {
+    ans = invs.length ? "Latest invoices: " + invs.slice(0, 3).map(function(v){ return (v.invoice_no || "") + " " + fmt(v.total); }).join(", ") + "." : "No invoices yet. Create one from Sales & Invoices.";
+  } else if (/attendance/.test(c)) {
+    const att = bmsLocal("bms_attendance").filter(function(a){ return a.att_date === today; });
+    ans = "Attendance today: " + att.filter(function(a){ return a.status === "present"; }).length + " present, " + att.filter(function(a){ return a.status === "absent"; }).length + " absent.";
+  } else { return false; }
+  const panel = document.getElementById("answerText");
+  if (panel) panel.innerHTML = "<b>BMS answer:</b> " + escapeHtml(ans);
+  const ap = document.getElementById("answerPanel"); if (ap) ap.style.display = "block";
+  if (typeof cmdSay === "function") cmdSay("Direct BMS answer — no AI plan was made for this command.");
+  return true;
+}
+async function runCommand(){
+  const command = document.getElementById("cmdText").value.trim();
+  if (bmsDirectAnswer(command)) return;
+  const budget = parseFloat(document.getElementById("cmdBudget").value) || 0;
+  const period = document.getElementById("cmdPeriod").value;
+  if (!command){ cmdSay("Please write or speak your command first."); return; }
+  const btn = document.getElementById("runBtn");
+  btn.disabled = true;
+  /* v86: direct intents never reach Groq — answered locally, no fee, no popup. */
+  var intent = lmDetectIntent(command);
+  if (intent){
+    try { await lmHandleDirect(intent, budget, period); }
+    catch(e){ cmdSay("Could not check that right now. Please open Integrations and try again."); }
+    btn.disabled = false;
+    return;
+  }
+  /* v87: plan commands keep the v85 concise plan format; everything else is a
+     short answer only — the plan prompt (and its budget table) must never run
+     for a non-plan question. */
+  var isPlan = lmIsPlanCommand(command);
+  document.getElementById("answerPanel").style.display = "none";
+  document.getElementById("directPanel").style.display = "none";
+  cmdSay(isPlan ? "🤖 Your AI is preparing your plan..." : "🤖 Answering only what you asked...");
+  const biz = myBusiness || {};
+  const prevWork = lmPrevWork(await lmRecentCampaigns(myBusiness && myBusiness.id));
+  const bizPart = "Business name: " + (lmClean(biz.name, 60) || "not given") + ". Business category/sector: " + (lmClean(biz.sector || biz.category || biz.business_type, 40) || "not given") +
+    ". City: " + (lmClean(biz.city, 40) || "not given") + ". Country: " + (lmClean(biz.country, 40) || "not given") + ". ";
+  var prompt;
+  if (isPlan) {
+    prompt = "You are the business AI inside BMS (Business, On Your Command). " +
+      bizPart +
+      "Customer command: " + lmClean(command, 300) + ". Prepaid budget: $" + budget + " for period: " + period + ". " +
+      "Previous work (do not repeat it; build on it): " + prevWork + " " +
+      "This IS a plan request, so give a practical plan with ONLY these sections: " +
+      "1) Business Growth Analysis. " +
+      "2) Market Trend — same business type, same region: what is working now. " +
+      "3) Budget Recommendation — a clear allocation table with percentage and dollar amount for each: WhatsApp Campaigns, Social Media Campaigns, Email Campaigns, SMS Campaigns, Content Creation. Percentages must total 100%. " +
+      "4) Campaign Plan — what will run, on which channel, to which contacts, and when. " +
+      "5) Expected Result and next steps. " +
+      "Be to-the-point with brief elaboration. Max 6 sections, each max 3 short bullets, each bullet 1-2 lines. No long paragraphs, no story, no sections beyond the 5 listed. Budget table must be a real markdown table. Total under 900 words. " +
+      "The customer will approve before anything is sent or spent.";
+  } else {
+    prompt = "You are Branleash AI inside BMS (Business, On Your Command). " +
+      LM_ANSWER_ONLY_RULE + " " +
+      bizPart +
+      "User question: " + lmClean(command, 300) + ". " +
+      "Previous work (do not repeat it; build on it): " + prevWork + " " +
+      "Answer in under 150 words. If the question is a how-to, use short numbered steps only. No budget table, no plan sections, no approval needed.";
+  }
+  try {
+    const { data, error } = await sb.functions.invoke("ai-draft", { body: { prompt: prompt.slice(0, 2000), language: localStorage.getItem("lang") || "en" } });
+    if (error) throw error;
+    if (data && data.text){
+      if (!isPlan) {
+        /* v87: short answer only — no pending plan, no budget bars, no approval modal. */
+        document.getElementById("answerText").innerHTML = (typeof window.renderAiMarkdown === "function" ? window.renderAiMarkdown(data.text) : escapeHtml(data.text));
+        document.getElementById("answerPanel").style.display = "block";
+        document.getElementById("answerPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+        cmdSay("✅ Answered — only what you asked.");
+        btn.disabled = false;
+        return;
+      }
+      currentPlan = {
+        command: command, budget: budget, period: period,
+        plan: data.text, split: parseSplit(data.text),
+        created: new Date().toLocaleString(), status: "pending"
+      };
+      const pending = getPlans("lm_pending_plans"); pending.push(currentPlan); setPlans("lm_pending_plans", pending);
+      renderApprovals();
+      renderBudget(currentPlan.split, budget);
+      document.getElementById("budgetNote").innerText = "Recommended split from your latest analysis — waiting for your approval.";
+      document.getElementById("planText").innerHTML = (typeof window.renderAiMarkdown === "function" ? window.renderAiMarkdown(data.text) : escapeHtml(data.text));
+      document.getElementById("planMsg").innerText = "";
+      document.getElementById("planModal").classList.add("open");
+      cmdSay("✅ Plan ready — please review and approve.");
+    } else {
+      cmdSay("AI is not connected yet. Owner: deploy the ai-draft function and set the Groq key in Supabase secrets.");
+    }
+  } catch(e) {
+    cmdSay("AI is not connected yet. Owner: deploy the ai-draft function and set the Groq key in Supabase secrets.");
+  }
+  btn.disabled = false;
+}
+function closeModal(){ document.getElementById("planModal").classList.remove("open"); }
+function approvePlan(){
+  if (!currentPlan){ closeModal(); return; }
+  const pending = getPlans("lm_pending_plans");
+  const idx = pending.findIndex(function(p){ return p.created === currentPlan.created && p.command === currentPlan.command; });
+  if (idx >= 0) pending.splice(idx, 1);
+  setPlans("lm_pending_plans", pending);
+  currentPlan.status = "approved";
+  const approved = getPlans("lm_approved_plans"); approved.push(currentPlan); setPlans("lm_approved_plans", approved);
+  localStorage.setItem("lm_last_plan", JSON.stringify(currentPlan));
+  renderApprovals(); loadBudget();
+  document.getElementById("planMsg").innerText = "✅ Plan approved and saved. Execution starts after channel integration.";
+  say("✅ Plan approved and saved. Execution starts after channel integration.");
+  setTimeout(closeModal, 1200);
+}
+function rejectPlan(){
+  if (currentPlan){
+    const pending = getPlans("lm_pending_plans");
+    const idx = pending.findIndex(function(p){ return p.created === currentPlan.created && p.command === currentPlan.command; });
+    if (idx >= 0) pending.splice(idx, 1);
+    setPlans("lm_pending_plans", pending);
+    renderApprovals();
+  }
+  closeModal();
+  cmdSay("Plan rejected. Change your command and run again.");
+}
+
+async function loadContactsFit(){
+  const { data: { user } } = await sb.auth.getUser();
+  if (!user){ document.getElementById("fitMsg").innerText = "Please sign in first from the main page."; return; }
+  const { data: mem } = await sb.from("team_members").select("business_id, role").eq("auth_user_id", user.id).maybeSingle();
+  let biz = null;
+  if (mem) {
+    const { data: tb } = await sb.from("businesses").select("*").eq("id", mem.business_id).maybeSingle();
+    biz = tb ? [tb] : null;
+  } else {
+    const { data: ob } = await sb.from("businesses").select("*").eq("auth_user_id", user.id);
+    biz = ob;
+  }
+  if (!biz || biz.length === 0){ document.getElementById("fitMsg").innerText = "Business profile not found. Please complete your profile on the main page first."; return; }
+  myBusiness = biz.find(x => x.id === localStorage.getItem("lm_business_id")) || biz[0];
+  const { data: contacts } = await sb.from("contacts").select("phone, email, opt_in").eq("business_id", myBusiness.id).limit(100000);
+  const list = contacts || [];
+  const total = list.length;
+  const optin = list.filter(c => c.opt_in).length;
+  const withPhone = list.filter(c => c.phone && String(c.phone).replace(/\D/g, "").length >= 7).length;
+  const withEmail = list.filter(c => c.email && String(c.email).indexOf("@") > 0).length;
+  const waFit = list.filter(c => c.opt_in && c.phone && String(c.phone).replace(/\D/g, "").length >= 7).length;
+  const smsFit = withPhone;
+  const emailFit = list.filter(c => c.opt_in && c.email && String(c.email).indexOf("@") > 0).length;
+  document.getElementById("fitTotal").innerText = total;
+  document.getElementById("fitOptin").innerText = optin;
+  document.getElementById("fitPhone").innerText = withPhone;
+  document.getElementById("fitEmail").innerText = withEmail;
+  const rows = [
+    ["WhatsApp Campaigns", waFit],
+    ["SMS Campaigns", smsFit],
+    ["Email Campaigns", emailFit],
+    ["Social Media Campaigns", total]
+  ];
+  document.getElementById("fitList").innerHTML = rows.map(function(r){
+    const pct = total ? Math.round(r[1] * 100 / total) : 0;
+    return '<div class="bar-row"><div class="bar-label"><span>' + r[0] + '</span><b>' + r[1] + ' / ' + total + ' (' + pct + '%)</b></div>' +
+      '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%"></div></div></div>';
+  }).join("");
+  document.getElementById("fitMsg").innerText = total
+    ? "Out of your " + total + " contacts, " + waFit + " are ready for WhatsApp, " + emailFit + " for Email and " + smsFit + " for SMS."
+    : "No contacts yet. Add contacts with customer permission, or upload your data — it will auto-filter here.";
+}
+
+
+function vmSay(t){ document.getElementById("vmMsg").innerText = t; }
+function voiceManageMic(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR){ vmSay("Voice is not supported in this browser. Please type your command."); return; }
+  const rec = new SR();
+  rec.lang = (localStorage.getItem("lang") || "en") === "ur" ? "ur-PK" : "en-US";
+  vmSay("Listening... speak now.");
+  rec.onresult = function(e){ document.getElementById("vmText").value = e.results[0][0].transcript; executeVoiceManage(); };
+  rec.onerror = function(){ vmSay("Could not hear you. Please try again or type your command."); };
+  rec.start();
+}
+async function vmBusiness(){
+  if (myBusiness) return myBusiness;
+  await loadContactsFit();
+  return myBusiness;
+}
+async function executeVoiceManage(){
+  const raw = (document.getElementById("vmText").value || "").trim();
+  if (!raw){ vmSay("Please speak or type a command first."); return; }
+  /* v86: spoken management commands use the same intent path as typed ones —
+     connect / disconnect / status / wallet get a direct answer, no Groq plan. */
+  var _di = lmDetectIntent(raw);
+  if (_di){
+    try { await lmHandleDirect(_di, parseFloat(document.getElementById("cmdBudget").value) || 0, document.getElementById("cmdPeriod").value); }
+    catch(e){ vmSay("Could not check that right now. Please open Integrations and try again."); return; }
+    vmSay("Direct answer — no AI plan was made for this command.");
+    return;
+  }
+  const c = raw.toLowerCase();
+  const emailM = raw.match(/[\w.+-]+@[\w-]+\.[\w.]+/);
+  const email = emailM ? emailM[0].toLowerCase() : "";
+  try {
+    // Language
+    const langs = {english:"en",urdu:"ur",arabic:"ar",persian:"fa",farsi:"fa",hindi:"hi",bengali:"bn",spanish:"es",french:"fr",portuguese:"pt",turkish:"tr",indonesian:"id",mandarin:"zh",chinese:"zh",russian:"ru",german:"de",japanese:"ja"};
+    if (c.indexOf("language") >= 0 || c.indexOf("zaban") >= 0){
+      for (const k in langs){ if (c.indexOf(k) >= 0){ vmSay("Language changed."); setLang(langs[k]); return; } }
+      vmSay("Please say a language name, for example: language urdu."); return;
+    }
+    // Budget
+    if (c.indexOf("budget") >= 0){
+      const num = c.match(/(\d+(?:\.\d+)?)/);
+      if (!num){ vmSay("Please say a budget amount, for example: budget 200 monthly."); return; }
+      document.getElementById("cmdBudget").value = num[1];
+      if (c.indexOf("daily") >= 0 || c.indexOf("roz") >= 0) document.getElementById("cmdPeriod").value = "Daily";
+      else if (c.indexOf("custom") >= 0) document.getElementById("cmdPeriod").value = "Custom";
+      else document.getElementById("cmdPeriod").value = "Monthly";
+      vmSay("✅ Budget set: $" + num[1] + " " + document.getElementById("cmdPeriod").value + ".");
+      return;
+    }
+    // Navigation
+    const pages = {dashboard:"/dashboard.html",command:"/command.html",integrations:"/integrations.html",contacts:"/contacts.html",composer:"/composer.html",campaigns:"/campaigns.html",planner:"/planner.html",approvals:"/approvals.html",inbox:"/inbox.html",channels:"/channels.html",reports:"/reports.html",reviews:"/reviews.html",services:"/services.html",subscription:"/subscription.html",checkout:"/checkout.html",team:"/team.html",agency:"/agency.html",guide:"/guide.html",faq:"/faq.html"};
+    if (/^(open|go to|kholo|chalao)\b/.test(c)){
+      for (const k in pages){ if (c.indexOf(k) >= 0){ vmSay("Opening " + k + "..."); location.href = pages[k]; return; } }
+      vmSay("Which page should I open? For example: open contacts."); return;
+    }
+    const biz = await vmBusiness();
+    if (!biz){ vmSay("Business profile not found. Please complete your profile on the main page first."); return; }
+    const { data: { user } } = await sb.auth.getUser();
+    if (!user){ vmSay("Please sign in first from the main page."); return; }
+    // Team remove (check before add: nikalo/remove)
+    if ((c.indexOf("team") >= 0 || email) && (c.indexOf("remove") >= 0 || c.indexOf("nikalo") >= 0 || c.indexOf("hatao") >= 0)){
+      if (!email){ vmSay("Please say the team member email to remove."); return; }
+      const { data: m } = await sb.from("team_members").select("*").eq("business_id", biz.id).eq("email", email).maybeSingle();
+      if (!m){ vmSay("No team member found with email " + email + "."); return; }
+      if (!confirm("Remove this team member?")){ vmSay("Cancelled. Team member was not removed."); return; }
+      const { error } = await sb.from("team_members").delete().eq("id", m.id);
+      if (error){ vmSay("Could not remove: " + error.message); return; }
+      vmSay("✅ Team member removed: " + email + "."); return;
+    }
+    // Team add
+    if (c.indexOf("team") >= 0 && (c.indexOf("add") >= 0 || c.indexOf("dalo") >= 0 || c.indexOf("invite") >= 0 || c.indexOf("shamil") >= 0)){
+      if (!email){ vmSay("Please say the team member email, for example: add team member ali@example.com as manager."); return; }
+      const role = c.indexOf("manager") >= 0 ? "manager" : (c.indexOf("viewer") >= 0 ? "viewer" : "agent");
+      const _seatAddon = (Array.isArray(biz.addons) ? biz.addons : []).find(a => a.id === "seat");
+      const _paidSeats = _seatAddon && !(_seatAddon.expires_at && new Date(_seatAddon.expires_at) < new Date()) ? (_seatAddon.qty || 1) : 0;
+      const included = biz.billing_mode === "free" ? 999 : (biz.plan === "trial" ? 3 : 1 + _paidSeats);
+      const { count } = await sb.from("team_members").select("id", { count: "exact", head: true }).eq("business_id", biz.id);
+      if (1 + (count || 0) >= included){ vmSay("Seat limit reached (" + included + " seats). Buy Extra Team Seat from Services to add more employees."); return; }
+      const { error } = await sb.from("team_members").insert({ business_id: biz.id, email: email, role: role, invited_by: user.id });
+      if (error){ vmSay("Could not invite: " + error.message); return; }
+      vmSay("✅ Invite created for " + email + " as " + role + ". Send them the join link from the Team page."); return;
+    }
+    // Contact add
+    if (c.indexOf("contact") >= 0 && (c.indexOf("add") >= 0 || c.indexOf("dalo") >= 0 || c.indexOf("shamil") >= 0)){
+      const phoneM = raw.match(/(\+?\d[\d\s-]{6,}\d)/);
+      const phone = phoneM ? phoneM[1].replace(/[\s-]/g, "") : "";
+      let name = raw.replace(/add contact|contact dalo|contact shamil karo|contact/gi, "").replace(phoneM ? phoneM[1] : "", "").trim();
+      if (!name || !phone){ vmSay("Please say name and phone, for example: add contact Ahmed 03001234567."); return; }
+      const row = { business_id: biz.id, name: name, phone: phone, sms_number: "", email: email || "", city: "", tags: "", opt_in: false };
+      const { error } = await sb.from("contacts").insert([row]);
+      if (error){ vmSay("Error: " + error.message); return; }
+      vmSay("✅ Contact added: " + name + " " + phone + "."); loadContactsFit(); return;
+    }
+    // Campaign pause/resume latest
+    if (c.indexOf("campaign") >= 0 && (c.indexOf("pause") >= 0 || c.indexOf("roko") >= 0 || c.indexOf("resume") >= 0 || c.indexOf("chalao") >= 0 || c.indexOf("start") >= 0)){
+      const pause = c.indexOf("pause") >= 0 || c.indexOf("roko") >= 0;
+      const { data: camps } = await sb.from("campaigns").select("*").eq("business_id", biz.id).order("created_at", { ascending: false }).limit(1);
+      if (!camps || !camps.length){ vmSay("No campaign found."); return; }
+      const camp = camps[0];
+      const status = pause ? "paused" : (camp.scheduled_at ? "scheduled" : "queued");
+      const { error } = await sb.from("campaigns").update({ status: status }).eq("id", camp.id);
+      if (error){ vmSay("Error: " + error.message); return; }
+      vmSay(pause ? "⏸ Campaign paused. You can resume it anytime." : "▶ Campaign resumed!"); return;
+    }
+    vmSay("I did not understand that command. Try: add team member, add contact, pause campaign, budget 200 monthly, language urdu, or open contacts.");
+  } catch(e){ vmSay("Error: " + (e && e.message ? e.message : e)); }
+}
+
+document.getElementById("langSelect").value = localStorage.getItem("lang") || "en";
+loadBudget();
+renderApprovals();
+loadContactsFit();
+(async function loadAiFee(){
+  try {
+    const { data } = await sb.from("settings").select("key,value").in("key", ["ai_command_fee_usd"]);
+    const row = (data || []).find(r => r.key === "ai_command_fee_usd");
+    const fee = row ? (parseFloat(row.value) || 0) : 0.05;
+    document.getElementById("cmdFee").textContent = "$" + fee.toFixed(2);
+  } catch(e) {}
+  try {
+    await loadContactsFit();
+    if (myBusiness) document.getElementById("cmdWallet").textContent = "$" + (parseFloat(myBusiness.wallet_balance) || 0).toFixed(2);
+  } catch(e) {}
+})();
+</script>
+<script src="/support.js?v=bms9"></script>
+<script src="branleash-hub.js" defer></script></body>
+</html>
