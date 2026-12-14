@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><link rel="manifest" href="/manifest.json?v=bmsv9"><link rel="icon" href="/favicon.ico?v=bmsv9" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v9"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v9"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v9">
+<head><link rel="manifest" href="/manifest.json?v=bmsv10"><link rel="icon" href="/favicon.ico?v=bmsv10" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v10"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v10"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v10">
 <meta charset="UTF-8">
-<meta name="description" content="Branleash BMS — Business Management System by HiFive Matrix: HRMS, accounting, inventory, POS, booking, payroll, CRM, support and branches, in your own language.">
+<meta name="description" content="Branleash BMS — Business Management System by HiFive Matrix: HRMS, accounting, inventory, POS, booking, payroll, support and branches, in your own language.">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
   <meta name="theme-color" content="#0a7d4f">
@@ -136,7 +136,7 @@ button:has(>img[src*="s2/favicons"]) img{width:20px!important;height:20px!import
 h1 img[src*="s2/favicons"],h3 img[src*="s2/favicons"],b img[src*="s2/favicons"]{vertical-align:-4px!important}
 label img[src*="s2/favicons"]{vertical-align:-3px!important}
 </style>
-<script src="/conn.js?v=bms9"></script><script src="/media.js?v=bms9"></script><script src="/world-channels.js?v=bms9"></script><script src="/bms.js?v=bms9"></script></head>
+<script src="/conn.js?v=bms10"></script><script src="/media.js?v=bms10"></script><script src="/world-channels.js?v=bms10"></script><script src="/bms.js?v=bms10"></script></head>
 <body>
 <div class="topbar">
   <b>📣 Marketing Outreach</b>
@@ -256,7 +256,7 @@ function renderBmsPlans(){
   ];
   box.innerHTML = packs.map(function(pk){
     const price = pk[1] ? "$" + pk[1] + bmsT("bms_per_month") : bmsT("bms_price_owner");
-    const seats = pk[2] ? pk[2] + " " + bmsT("bms_seats") : "";
+    const seats = pk[2] ? esc(pk[2]) + " " + bmsT("bms_seats") : "";
     return '<div style="border:1px solid #d7e9dd;border-radius:12px;padding:16px;"><h3 style="margin:0 0 8px;">' + bmsT(pk[0]) + '</h3><div style="font-size:22px;font-weight:800;color:#0a7d4f;">' + price + '</div><div style="color:#666;font-size:13px;margin:4px 0 8px;">' + seats + '</div><p style="font-size:14px;color:#555;line-height:1.5;margin:0;">' + pk[3] + '</p></div>';
   }).join("");
 }
@@ -265,9 +265,9 @@ async function loadPrices() {
     const { data, error } = await sb.from('settings').select('key,value');
     if (error) throw error;
     (data || []).forEach(r => {
-      if (r.key === 'subscription_price_usd') prices.base = parseFloat(r.value) || 49;
-      if (r.key === 'advance_price_usd') prices.advance = parseFloat(r.value) || 99;
-      if (r.key === 'pro_price_usd') prices.pro = parseFloat(r.value) || 149;
+      if (r.key === 'subscription_price_usd') prices.base = parseFloat(r.value) || 72;
+      if (r.key === 'advance_price_usd') prices.advance = parseFloat(r.value) || 149;
+      if (r.key === 'pro_price_usd') prices.pro = parseFloat(r.value) || 199;
       if (r.key === 'yearly_discount_percent') discount = parseFloat(r.value) || 20;
       if (r.key === 'promo_active') promoOn = (r.value === 'on');
       if (r.key === 'promo_text') promoText = r.value || '';
@@ -280,15 +280,15 @@ async function loadPrices() {
       if (r.key === 'bms_pkg_advance_seats') window._bmsAdvSeats = r.value || "";
       if (r.key === 'bms_pkg_pro_seats') window._bmsProSeats = r.value || "";
       if (r.key === 'popular_pack' && r.value){ const btn = document.querySelector('button[onclick="selectPlan(\'' + r.value + '\')"]'); if (btn){ const card = btn.closest('.card'); card.style.position = 'relative'; const badge = document.createElement('span'); badge.textContent = '⭐ MOST POPULAR'; badge.style.cssText = 'position:absolute;top:-12px;right:14px;background:#f5a623;color:#fff;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:800;'; card.appendChild(badge); } }
-      if (r.key.indexOf('old_price_') === 0 && parseFloat(r.value) > 0){ const t = r.key.replace('old_price_',''); const span = document.getElementById('price' + t.charAt(0).toUpperCase() + t.slice(1)); if (span) span.insertAdjacentHTML('beforebegin', '<s style="color:#999;font-size:16px;">$' + r.value + '</s> '); }
+      if (r.key.indexOf('old_price_') === 0 && parseFloat(r.value) > 0){ const t = r.key.replace('old_price_',''); const span = document.getElementById('price' + t.charAt(0).toUpperCase() + t.slice(1)); if (span) span.insertAdjacentHTML('beforebegin', '<s style="color:#999;font-size:16px;">$' + esc(parseFloat(r.value)) + '</s> '); }
       if (r.key === 'offer_text') window._offerText = r.value;
       if (r.key === 'offer_end') window._offerEnd = r.value;
       if (r.key === 'popular_pack' && r.value){ const btn = document.querySelector('button[onclick="selectPlan(\'' + r.value + '\')"]'); if (btn){ const card = btn.closest('.card'); card.style.position = 'relative'; const badge = document.createElement('span'); badge.textContent = '⭐ MOST POPULAR'; badge.style.cssText = 'position:absolute;top:-12px;right:14px;background:#f5a623;color:#fff;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:800;'; card.appendChild(badge); } }
-      if (r.key.indexOf('old_price_') === 0 && parseFloat(r.value) > 0){ const t = r.key.replace('old_price_',''); const span = document.getElementById('price' + t.charAt(0).toUpperCase() + t.slice(1)); if (span) span.insertAdjacentHTML('beforebegin', '<s style="color:#999;font-size:16px;">$' + r.value + '</s> '); }
+      if (r.key.indexOf('old_price_') === 0 && parseFloat(r.value) > 0){ const t = r.key.replace('old_price_',''); const span = document.getElementById('price' + t.charAt(0).toUpperCase() + t.slice(1)); if (span) span.insertAdjacentHTML('beforebegin', '<s style="color:#999;font-size:16px;">$' + esc(parseFloat(r.value)) + '</s> '); }
       if (r.key === 'offer_text') window._offerText = r.value;
       if (r.key === 'offer_end') window._offerEnd = r.value;
       if (r.key === 'hidden_items'){ try { const hidden = JSON.parse(r.value) || []; ['base','advance','pro'].forEach(t => { if (hidden.includes(t)){ const btn = document.querySelector('button[onclick="selectPlan(\'' + t + '\')"]'); if (btn) btn.closest('.card').style.display = 'none'; } }); } catch(e) {} }
-      if (r.key === 'pack_features'){ try { const pf = JSON.parse(r.value); [['base','featsBase'],['advance','featsAdvance'],['pro','featsPro']].forEach(([k,id]) => { if (Array.isArray(pf[k]) && pf[k].length) document.getElementById(id).innerHTML = pf[k].map(f => '<li>' + f + '</li>').join(''); }); } catch(e) {} }
+      if (r.key === 'pack_features'){ try { const pf = JSON.parse(r.value); [['base','featsBase'],['advance','featsAdvance'],['pro','featsPro']].forEach(([k,id]) => { if (Array.isArray(pf[k]) && pf[k].length) document.getElementById(id).innerHTML = pf[k].map(f => '<li>' + esc(f) + '</li>').join(''); }); } catch(e) {} }
     });
     if (promoOn && promoText) {
       const pb = document.getElementById('promoBanner');
@@ -321,7 +321,7 @@ function buildCompare(){
   const all = [...new Set([...lists.base, ...lists.advance, ...lists.pro, ...excluded])].filter(f => !/^Everything in/.test(f));
   const tick = (k, f) => lists[k].includes(f) || (k !== "base" && lists.base.includes(f)) || (k === "pro" && lists.advance.includes(f)) ? "✅" : "—";
   box.innerHTML = '<table style="width:100%;border-collapse:collapse;font-size:14px;"><tr><th style="text-align:left;padding:10px;border-bottom:2px solid #e6efe9;">Feature</th><th style="padding:10px;border-bottom:2px solid #e6efe9;">Base</th><th style="padding:10px;border-bottom:2px solid #e6efe9;">Advance</th><th style="padding:10px;border-bottom:2px solid #e6efe9;">Pro</th></tr>' +
-    all.map(f => '<tr><td style="padding:9px 10px;border-bottom:1px solid #eef3f0;">' + f + '</td><td style="text-align:center;border-bottom:1px solid #eef3f0;">' + tick("base",f) + '</td><td style="text-align:center;border-bottom:1px solid #eef3f0;">' + tick("advance",f) + '</td><td style="text-align:center;border-bottom:1px solid #eef3f0;">' + tick("pro",f) + '</td></tr>').join("") + '</table>';
+    all.map(f => '<tr><td style="padding:9px 10px;border-bottom:1px solid #eef3f0;">' + esc(f) + '</td><td style="text-align:center;border-bottom:1px solid #eef3f0;">' + tick("base",f) + '</td><td style="text-align:center;border-bottom:1px solid #eef3f0;">' + tick("advance",f) + '</td><td style="text-align:center;border-bottom:1px solid #eef3f0;">' + tick("pro",f) + '</td></tr>').join("") + '</table>';
 }
 
 function renderPrices() {
@@ -371,9 +371,9 @@ async function loadReviews() {
     .select('rating,review_text').eq('approved', true)
     .order('created_at', { ascending: false }).limit(6);
   if (error || !data || !data.length) { box.innerHTML = '<p style="text-align:center;color:#888">No reviews yet — be the first to share yours after you start!</p>'; return; }
-  box.innerHTML = data.map(r =>
-    '<div class="rev"><div class="stars">' + '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating) +
-    '</div><div>' + (r.review_text || '') + '</div></div>').join('');
+  box.innerHTML = data.map(r => { const rating = Math.max(0, Math.min(5, Math.round(parseFloat(r.rating) || 0)));
+    return '<div class="rev"><div class="stars">' + '★'.repeat(rating) + '☆'.repeat(5 - rating) +
+    '</div><div>' + esc(r.review_text || '') + '</div></div>'; }).join('');
 }
 
 loadPrices();
@@ -440,7 +440,7 @@ loadReviews();
   }catch(e){}
 })();
 </script>
-<script src="/support.js?v=bms9"></script>
+<script src="/support.js?v=bms10"></script>
 <script>
 // PWA: register service worker + Install App button
 if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/sw.js").catch(function(){}); }
@@ -469,7 +469,7 @@ window.addEventListener("appinstalled", function(){ document.querySelectorAll("[
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k"){
       e.preventDefault();
       if (document.getElementById("lmSearch")) return;
-      const tabs = [["Dashboard","dashboard"],["Contacts","contacts"],["Campaigns","campaigns"],["AI Composer","composer"],["Inbox","inbox"],["Reports","reports"],["Channels","channels"],["Planner","planner"],["Approvals","approvals"],["Social Inbox","social_inbox"],["Integrations","integrations"],["Reviews","reviews"],["Services","services"],["Team","team"],["Agency","agency"],["Subscription","subscription"],["Checkout","checkout"],["User Guide","guide"],["FAQs","faq"],["Cart","cart"]];
+      const tabs = [["Dashboard","dashboard"],["Suppliers & Billing","contacts"],["Sales & Invoices","campaigns"],["Reports","reports"],["Approvals","approvals"],["Integrations","integrations"],["Reviews","reviews"],["Services","services"],["Team","team"],["Agency","agency"],["Subscription","subscription"],["Checkout","checkout"],["User Guide","guide"],["FAQs","faq"],["Cart","cart"]];
       const ov = document.createElement("div"); ov.id = "lmSearch";
       ov.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10000;display:flex;align-items:flex-start;justify-content:center;padding:60px 16px";
       ov.innerHTML = '<div style="background:#fff;border-radius:14px;max-width:480px;width:100%;padding:16px;color:#222"><input id="lmSearchIn" placeholder="🔍 Tab ya feature dhundein..." style="width:100%;padding:12px;border:1px solid #ccc;border-radius:10px;font-size:16px"><div id="lmSearchList" style="margin-top:10px;max-height:320px;overflow:auto"></div></div>';
@@ -535,7 +535,7 @@ window.addEventListener("appinstalled", function(){ document.querySelectorAll("[
   })();
 })();
 </script>
-<script src="lang.js?v=bms9"></script>
+<script src="lang.js?v=bms10"></script>
 <script>function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}</script>
 <script src="branleash-hub.js" defer></script></body>
 </html>

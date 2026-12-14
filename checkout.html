@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><link rel="manifest" href="/manifest.json?v=bmsv9"><link rel="icon" href="/favicon.ico?v=bmsv9" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v9"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v9"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v9">
+<head><link rel="manifest" href="/manifest.json?v=bmsv10"><link rel="icon" href="/favicon.ico?v=bmsv10" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v10"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v10"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v10">
 <meta charset="UTF-8">
-<meta name="description" content="Branleash BMS — Business Management System by HiFive Matrix: HRMS, accounting, inventory, POS, booking, payroll, CRM, support and branches, in your own language.">
+<meta name="description" content="Branleash BMS — Business Management System by HiFive Matrix: HRMS, accounting, inventory, POS, booking, payroll, support and branches, in your own language.">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
   <meta name="theme-color" content="#0a7d4f">
   
 <title>Checkout — BMS</title>
-<script src="/lang.js?v=bms9"></script>
+<script src="/lang.js?v=bms10"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
@@ -127,7 +127,7 @@ button:has(>img[src*="s2/favicons"]) img{width:20px!important;height:20px!import
 h1 img[src*="s2/favicons"],h3 img[src*="s2/favicons"],b img[src*="s2/favicons"]{vertical-align:-4px!important}
 label img[src*="s2/favicons"]{vertical-align:-3px!important}
 </style>
-<script src="/conn.js?v=bms9"></script><script src="/media.js?v=bms9"></script><script src="/world-channels.js?v=bms9"></script><script src="/bms.js?v=bms9"></script></head>
+<script src="/conn.js?v=bms10"></script><script src="/media.js?v=bms10"></script><script src="/world-channels.js?v=bms10"></script><script src="/bms.js?v=bms10"></script></head>
 <body>
 <div class="layout">
   <div class="sidebar">
@@ -136,8 +136,8 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
 <a href="/dashboard.html" data-i18n="nav_dashboard">🏠 Dashboard</a>
 <a href="/command.html" data-i18n="nav_command">🎯 Command Center</a>
 <a href="/modules.html" data-i18n="nav_modules">🧩 Modules</a>
-<a href="/contacts.html" data-i18n="nav_contacts">👥 Customers & Suppliers</a>
-<a href="/crm.html"><span aria-hidden="true">🤝</span> <span data-i18n="bms_crm_lite">CRM-lite</span></a>
+<a href="/contacts.html" data-i18n="nav_contacts">👥 Suppliers & Billing</a>
+
 <a href="/services.html" data-i18n="nav_services">📦 Products & Services</a>
 <a href="/inventory.html" data-i18n="nav_channels">📦 Inventory</a>
 <a href="/pos.html" data-i18n="nav_pos">🛒 Point of Sale (POS)</a>
@@ -150,10 +150,10 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
 <a href="/support-desk.html"><span aria-hidden="true">🎧</span> <span data-i18n="bms_support_desk">Support Desk</span></a>
 <a href="/branches.html"><span aria-hidden="true">🏢</span> <span data-i18n="bms_branches">Multi-branch</span></a>
 <a href="/approvals.html" data-i18n="nav_approvals">✅ Approvals</a>
-<a href="/inbox.html" data-i18n="nav_inbox">💬 Inbox</a>
-<a href="/social_inbox.html" data-i18n="nav_social_inbox">💬 Social Inbox</a>
+
+
 <a href="/reports.html" data-i18n="nav_reports">📊 Reports</a>
-<a href="/composer.html" data-i18n="nav_composer">✍️ AI Composer</a>
+
 <a href="/integrations.html" data-i18n="nav_integrations">🔌 Integrations</a>
 <a href="/reviews.html" data-i18n="nav_reviews">⭐ Reviews</a>
 <a href="/subscription.html" data-i18n="nav_subscription">💳 Subscription</a>
@@ -181,9 +181,9 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
       <div class="row"><span>14-day free trial</span><b>− $0.00 (trial)</b></div>
       <div class="row total"><span>Total due today</span><span>$0.00</span></div>
       <div class="note">
-        🎁 <b>14-day free trial</b> — limited features, broadcast locked, small test-message cap.<br>
+        🎁 <b>14-day free trial</b> — try BMS modules with limited features.<br>
         💳 No card is charged today. Real card payment starts after the payment processor is connected (test mode for now).<br>
-        💰 After trial, your wallet is charged for messages you send — prepaid, full calculation shown before every campaign.
+        💰 After trial, subscription is prepaid — full calculation is shown above and nothing is charged without your approval.
       </div>
       <br>
       <div style="margin-top:12px;display:flex;gap:8px;">
@@ -208,7 +208,7 @@ const KEY_ = "sb_publishable_X6wRW5Z4zvMg-bndKplOcA_s9CcRtIa"; // publishable ke
 const sb = (typeof supabase !== "undefined" && KEY_) ? supabase.createClient(URL_, KEY_) : null;
 
 const TIER_NAMES = { base: 'Base', advance: 'Advance', pro: 'Pro' };
-let prices = { base: 49, advance: 99, pro: 149 };
+let prices = { base: 72, advance: 149, pro: 199 };
 let discount = 20;
 let promoOn = false, promoPct = 0, promoCode = '', couponApplied = false;
 let tier = 'base';
@@ -220,18 +220,18 @@ async function loadAll() {
   if (!session) { document.getElementById('msg').textContent = 'Please Sign In first to checkout.'; return; }
   const { data: s } = await sb.from('settings').select('key,value');
   (s || []).forEach(r => {
-    if (r.key === 'subscription_price_usd') prices.base = parseFloat(r.value) || 49;
-    if (r.key === 'advance_price_usd') prices.advance = parseFloat(r.value) || 99;
-    if (r.key === 'pro_price_usd') prices.pro = parseFloat(r.value) || 149;
-    if (r.key === 'yearly_discount_percent') discount = parseFloat(r.value) || 20;
+    if (r.key === 'subscription_price_usd') prices.base = parseFloat(r.value) || 72;
+    if (r.key === 'advance_price_usd') prices.advance = parseFloat(r.value) || 149;
+    if (r.key === 'pro_price_usd') prices.pro = parseFloat(r.value) || 199;
+    if (r.key === 'yearly_discount_percent') discount = Math.max(0, Math.min(90, parseFloat(r.value) || 20));
     if (r.key === 'promo_active') promoOn = (r.value === 'on');
-    if (r.key === 'promo_discount_percent') promoPct = parseFloat(r.value) || 0;
+    if (r.key === 'promo_discount_percent') promoPct = Math.max(0, Math.min(90, parseFloat(r.value) || 0));
     if (r.key === 'promo_coupon') promoCode = (r.value || '').trim().toUpperCase();
   });
   const { data: b } = await sb.from('businesses').select('*').eq('auth_user_id', session.user.id).maybeSingle();
   biz = b;
   if (b) {
-    tier = (b.plan_tier || 'base').toLowerCase();
+    tier = ['base','advance','pro'].includes((b.plan_tier || 'base').toLowerCase()) ? (b.plan_tier || 'base').toLowerCase() : 'base';
     billing = (b.plan_choice || 'monthly').toLowerCase();
     document.getElementById('bizName').textContent = b.name || '—';
     document.getElementById('bizEmail').textContent = b.email || session.user.email;
@@ -241,7 +241,7 @@ async function loadAll() {
 }
 
 function baseAmount() {
-  const m = prices[tier] || 49;
+  const m = prices[tier] || prices.base;
   return billing === 'monthly' ? m : Math.round(m * 12 * (1 - discount / 100));
 }
 function amount() {
@@ -279,15 +279,28 @@ async function setBilling(b) {
   if (biz) await sb.from('businesses').update({ plan_choice: b }).eq('id', biz.id);
 }
 
+let _confirming = false;
 async function confirmOrder() {
   const msg = document.getElementById('msg');
+  if (_confirming) return;
   if (!biz) { msg.textContent = 'Please Sign In first.'; return; }
+  _confirming = true;
+  const _btn = document.querySelector('button[onclick="confirmOrder()"]');
+  if (_btn) _btn.disabled = true;
+  msg.textContent = 'Checking your BMS subscription…';
+  try {
+    const { data: _pre } = await sb.from('software_subscriptions').select('status,expires_at').eq('business_id', biz.id).eq('app', 'BMS').maybeSingle();
+    if (_pre && (_pre.status === 'trial' || _pre.status === 'active') && (!_pre.expires_at || new Date(_pre.expires_at) > new Date())) {
+      msg.textContent = 'BMS is already open for your business' + (_pre.expires_at ? ' until ' + new Date(_pre.expires_at).toLocaleDateString() : '') + '. No new order was placed and your trial was not restarted.';
+      loadOrders(); return;
+    }
+  } catch (_e) { /* table not connected yet: fall through to trial order (fail-soft) */ }
   msg.textContent = 'Placing your order…';
   const type = 'subscription_' + tier + '_' + billing;
   const { error } = await sb.from('billing').insert({
     business_id: biz.id, type: type, amount_usd: amount(), status: 'pending'
   });
-  if (error) { msg.textContent = 'Could not place order: ' + error.message; return; }
+  if (error) { msg.textContent = 'Could not place order: ' + error.message; _confirming = false; if (_btn) _btn.disabled = false; return; }
   const upd = { plan_tier: tier, plan_choice: billing, plan: 'trial' };
   if (!biz.trial_started_at) upd.trial_started_at = new Date().toISOString();
   await sb.from('businesses').update(upd).eq('id', biz.id);
@@ -313,9 +326,9 @@ async function loadOrders() {
   const { data, error } = await sb.from('billing').select('*').eq('business_id', biz.id).order('created_at', { ascending: false });
   if (error || !data || !data.length) { box.innerHTML = '<p style="color:#888">No orders yet.</p>'; return; }
   box.innerHTML = data.map(o =>
-    '<div class="order"><b>' + (o.type || '') + '</b> — $' + (o.amount_usd || 0) +
-    ' &nbsp;<span class="pill ' + (o.status === 'paid' ? 'paid' : '') + '">' + (o.status || 'pending') + '</span>' +
-    '<br><span style="color:#888">' + new Date(o.created_at).toLocaleString() + '</span></div>').join('');
+    '<div class="order"><b>' + esc(o.type || '') + '</b> — $' + esc(parseFloat(o.amount_usd) || 0) +
+    ' &nbsp;<span class="pill ' + (o.status === 'paid' ? 'paid' : '') + '">' + esc(o.status || 'pending') + '</span>' +
+    '<br><span style="color:#888">' + esc(new Date(o.created_at).toLocaleString()) + '</span></div>').join('');
 }
 
 loadAll();
@@ -381,7 +394,7 @@ loadAll();
   }catch(e){}
 })();
 </script>
-<script src="/support.js?v=bms9"></script>
+<script src="/support.js?v=bms10"></script>
 <script>
 // PWA: register service worker + Install App button
 if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/sw.js").catch(function(){}); }
@@ -413,7 +426,7 @@ window.addEventListener("appinstalled", function(){ document.querySelectorAll("[
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k"){
       e.preventDefault();
       if (document.getElementById("lmSearch")) return;
-      const tabs = [["Dashboard","dashboard"],["Contacts","contacts"],["Campaigns","campaigns"],["AI Composer","composer"],["Inbox","inbox"],["Reports","reports"],["Channels","channels"],["Planner","planner"],["Approvals","approvals"],["Social Inbox","social_inbox"],["Integrations","integrations"],["Reviews","reviews"],["Services","services"],["Team","team"],["Agency","agency"],["Subscription","subscription"],["Checkout","checkout"],["User Guide","guide"],["FAQs","faq"],["Cart","cart"]];
+      const tabs = [["Dashboard","dashboard"],["Suppliers & Billing","contacts"],["Sales & Invoices","campaigns"],["Reports","reports"],["Approvals","approvals"],["Integrations","integrations"],["Reviews","reviews"],["Services","services"],["Team","team"],["Agency","agency"],["Subscription","subscription"],["Checkout","checkout"],["User Guide","guide"],["FAQs","faq"],["Cart","cart"]];
       const ov = document.createElement("div"); ov.id = "lmSearch";
       ov.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10000;display:flex;align-items:flex-start;justify-content:center;padding:60px 16px";
       ov.innerHTML = '<div style="background:#fff;border-radius:14px;max-width:480px;width:100%;padding:16px;color:#222"><input id="lmSearchIn" placeholder="🔍 Tab ya feature dhundein..." style="width:100%;padding:12px;border:1px solid #ccc;border-radius:10px;font-size:16px"><div id="lmSearchList" style="margin-top:10px;max-height:320px;overflow:auto"></div></div>';

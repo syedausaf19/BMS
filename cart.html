@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><link rel="manifest" href="/manifest.json?v=bmsv9"><link rel="icon" href="/favicon.ico?v=bmsv9" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v9"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v9"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v9">
+<head><link rel="manifest" href="/manifest.json?v=bmsv10"><link rel="icon" href="/favicon.ico?v=bmsv10" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v10"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v10"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v10">
 <meta charset="utf-8">
-<meta name="description" content="Branleash BMS — Business Management System by HiFive Matrix: HRMS, accounting, inventory, POS, booking, payroll, CRM, support and branches, in your own language.">
+<meta name="description" content="Branleash BMS — Business Management System by HiFive Matrix: HRMS, accounting, inventory, POS, booking, payroll, support and branches, in your own language.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
   
   <meta name="theme-color" content="#0a7d4f">
   
 <title>Point of Sale — BMS</title>
-<script src="/lang.js?v=bms9"></script>
+<script src="/lang.js?v=bms10"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   * { box-sizing: border-box; }
@@ -147,7 +147,7 @@ button:has(>img[src*="s2/favicons"]) img{width:20px!important;height:20px!import
 h1 img[src*="s2/favicons"],h3 img[src*="s2/favicons"],b img[src*="s2/favicons"]{vertical-align:-4px!important}
 label img[src*="s2/favicons"]{vertical-align:-3px!important}
 </style>
-<script src="/conn.js?v=bms9"></script><script src="/media.js?v=bms9"></script><script src="/world-channels.js?v=bms9"></script><script src="/bms.js?v=bms9"></script></head>
+<script src="/conn.js?v=bms10"></script><script src="/media.js?v=bms10"></script><script src="/world-channels.js?v=bms10"></script><script src="/bms.js?v=bms10"></script></head>
 <body>
 <div class="layout">
   <div class="sidebar">
@@ -156,8 +156,8 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
 <a href="/dashboard.html" data-i18n="nav_dashboard">🏠 Dashboard</a>
 <a href="/command.html" data-i18n="nav_command">🎯 Command Center</a>
 <a href="/modules.html" data-i18n="nav_modules">🧩 Modules</a>
-<a href="/contacts.html" data-i18n="nav_contacts">👥 Customers & Suppliers</a>
-<a href="/crm.html"><span aria-hidden="true">🤝</span> <span data-i18n="bms_crm_lite">CRM-lite</span></a>
+<a href="/contacts.html" data-i18n="nav_contacts">👥 Suppliers & Billing</a>
+
 <a href="/services.html" data-i18n="nav_services">📦 Products & Services</a>
 <a href="/inventory.html" data-i18n="nav_channels">📦 Inventory</a>
 <a href="/pos.html" data-i18n="nav_pos">🛒 Point of Sale (POS)</a>
@@ -170,10 +170,10 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
 <a href="/support-desk.html"><span aria-hidden="true">🎧</span> <span data-i18n="bms_support_desk">Support Desk</span></a>
 <a href="/branches.html"><span aria-hidden="true">🏢</span> <span data-i18n="bms_branches">Multi-branch</span></a>
 <a href="/approvals.html" data-i18n="nav_approvals">✅ Approvals</a>
-<a href="/inbox.html" data-i18n="nav_inbox">💬 Inbox</a>
-<a href="/social_inbox.html" data-i18n="nav_social_inbox">💬 Social Inbox</a>
+
+
 <a href="/reports.html" data-i18n="nav_reports">📊 Reports</a>
-<a href="/composer.html" data-i18n="nav_composer">✍️ AI Composer</a>
+
 <a href="/integrations.html" data-i18n="nav_integrations">🔌 Integrations</a>
 <a href="/reviews.html" data-i18n="nav_reviews">⭐ Reviews</a>
 <a href="/subscription.html" data-i18n="nav_subscription">💳 Subscription</a>
@@ -478,7 +478,7 @@ loadPos();
   }catch(e){}
 })();
 </script>
-<script src="/support.js?v=bms9"></script>
+<script src="/support.js?v=bms10"></script>
 <script>
 // PWA: register service worker + Install App button
 if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/sw.js").catch(function(){}); }
@@ -522,7 +522,7 @@ function downloadInvoice(id, type, amount, status, created){
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k"){
       e.preventDefault();
       if (document.getElementById("lmSearch")) return;
-      const tabs = [["Dashboard","dashboard"],["Contacts","contacts"],["Campaigns","campaigns"],["AI Composer","composer"],["Inbox","inbox"],["Reports","reports"],["Channels","channels"],["Planner","planner"],["Approvals","approvals"],["Social Inbox","social_inbox"],["Integrations","integrations"],["Reviews","reviews"],["Services","services"],["Team","team"],["Agency","agency"],["Subscription","subscription"],["Checkout","checkout"],["User Guide","guide"],["FAQs","faq"],["Cart","cart"]];
+      const tabs = [["Dashboard","dashboard"],["Suppliers & Billing","contacts"],["Sales & Invoices","campaigns"],["Reports","reports"],["Approvals","approvals"],["Integrations","integrations"],["Reviews","reviews"],["Services","services"],["Team","team"],["Agency","agency"],["Subscription","subscription"],["Checkout","checkout"],["User Guide","guide"],["FAQs","faq"],["Cart","cart"]];
       const ov = document.createElement("div"); ov.id = "lmSearch";
       ov.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10000;display:flex;align-items:flex-start;justify-content:center;padding:60px 16px";
       ov.innerHTML = '<div style="background:#fff;border-radius:14px;max-width:480px;width:100%;padding:16px;color:#222"><input id="lmSearchIn" placeholder="🔍 Tab ya feature dhundein..." style="width:100%;padding:12px;border:1px solid #ccc;border-radius:10px;font-size:16px"><div id="lmSearchList" style="margin-top:10px;max-height:320px;overflow:auto"></div></div>';

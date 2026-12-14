@@ -1,4 +1,4 @@
-/* BMS v9 — Branleash (head brand) · BMS Business Management, HiFive Matrix.
+/* BMS v10 — Branleash (head brand) · BMS Business Management, HiFive Matrix.
    Every module works in the browser today: data lives in localStorage on this
    device and syncs to Supabase (bms_* tables, RLS own-business) when the
    customer is signed in. Sample rows are labelled, never synced, and can be
@@ -12,7 +12,7 @@
     { slug: "hrms", icon: "🧑‍💼", name: "HRMS", page: "/hrms.html", desc: "Employees, departments, attendance, leave" },
     { slug: "accounting", icon: "🧮", name: "Accounting & Billing", page: "/accounting.html", desc: "Invoices, ledger, journal, trial balance, tax summary" },
     { slug: "inventory", icon: "📦", name: "Inventory", page: "/inventory.html", desc: "Stock levels, low-stock alerts, adjustments" },
-    { slug: "pos", icon: "🛒", name: "Point of Sale (POS)", page: "/pos.html", desc: "Tap-to-bill counter sale, cash/card/credit" },
+    { slug: "pos", icon: "🛒", name: "Point of Sale (POS)", page: "/pos.html", desc: "Tap-to-bill counter sale, cash/credit (card terminal: Coming Soon)" },
     { slug: "booking", icon: "📅", name: "Appointment & Booking", page: "/booking.html", desc: "Book by date, time, staff and service" },
     { slug: "support", icon: "🎧", name: "Support Desk", page: "/support-desk.html", desc: "Tickets, priority, replies with approval" },
     { slug: "crm", icon: "🤝", name: "CRM-lite", page: "/crm.html", desc: "Leads, deals, pipeline, follow-ups" },
@@ -71,7 +71,13 @@
       var s = await client.auth.getSession();
       if (!s.data.session) return null;
       var sel = localStorage.getItem("lm_business_id");
-      if (sel) return sel;
+      if (sel) {
+        var own = await client.from("businesses").select("id").eq("id", sel).eq("auth_user_id", s.data.session.user.id).maybeSingle();
+        if (own.data) return sel;
+        var mem = await client.from("team_members").select("business_id").eq("business_id", sel).eq("auth_user_id", s.data.session.user.id).limit(1);
+        if (mem.data && mem.data[0]) return sel;
+        localStorage.removeItem("lm_business_id");
+      }
       var r = await client.from("businesses").select("id").eq("auth_user_id", s.data.session.user.id).limit(1);
       if (r.data && r.data[0]) { localStorage.setItem("lm_business_id", r.data[0].id); return r.data[0].id; }
     } catch (e) {}
@@ -130,7 +136,7 @@
       var local = all(col), byId = {};
       local.forEach(function (x) { byId[x.id] = x; });
       (r.data || []).forEach(function (srv) {
-        var id = srv.client_id || srv.id, merged = byId[id] || { id: id };
+        var id = String(srv.client_id || srv.id || "").replace(/[^A-Za-z0-9_-]/g, ""); if (!id) return; var merged = byId[id] || { id: id };
         cfg[1].forEach(function (f) { if (srv[f] !== null && srv[f] !== undefined) merged[f] = srv[f]; });
         delete merged.sample; byId[id] = merged;
       });
@@ -150,7 +156,7 @@
   function store(col) {
     return {
       all: function () { return all(col); },
-      add: function (row) { row.id = row.id || uid(); row.created_at = row.created_at || new Date().toISOString(); var rows = all(col); rows.unshift(row); saveAll(col, rows); pushRow(col, row); return row; },
+      add: function (row) { row.id = String(row.id || uid()).replace(/[^A-Za-z0-9_-]/g, "") || uid(); row.created_at = row.created_at || new Date().toISOString(); var rows = all(col); rows.unshift(row); saveAll(col, rows); pushRow(col, row); return row; },
       update: function (id, patch) { var rows = all(col), found = null; rows.forEach(function (r) { if (r.id === id) { Object.assign(r, patch); found = r; } }); saveAll(col, rows); if (found) pushRow(col, found); return found; },
       remove: function (id) { var rows = all(col), gone = rows.filter(function (r) { return r.id === id; })[0]; saveAll(col, rows.filter(function (r) { return r.id !== id; })); if (gone) deleteRow(col, gone); },
       pull: function (cb) { pull(col, cb); }
@@ -174,7 +180,7 @@
     });
   }
   function csv(filename, headers, rows) {
-    var q = function (v) { return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"'; };
+    var q = function (v) { var t = String(v == null ? "" : v); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
     var text = headers.map(q).join(",") + "\n" + rows.map(function (r) { return r.map(q).join(","); }).join("\n");
     var a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob(["\ufeff" + text], { type: "text/csv" }));
@@ -269,7 +275,7 @@
         if (!/(charge|pay now|checkout|confirm|send|submit|sign in|sign up|create account|save|book now|generate payroll|approve|place order|complete)/.test(label)) return;
         if (b.dataset.bmsLock) { e.preventDefault(); e.stopPropagation(); return; }
         b.dataset.bmsLock = "1"; b.disabled = true;
-        setTimeout(function () { delete b.dataset.bmsLock; b.disabled = false; }, 1500);
+        setTimeout(function () { delete b.dataset.bmsLock; b.disabled = false; }, 4000);
       }, true);
       document.addEventListener("submit", function (e) {
         var f = e.target;
@@ -285,7 +291,7 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", polish); else polish();
   window.resetTheme = function () { try { localStorage.removeItem("lm_theme"); } catch (e) {} location.reload(); };
   window.BMS = {
-    version: "bms9", url: URL_, key: KEY_, modules: MODULES, segments: SEGMENTS, tables: TABLES,
+    version: "bms10", url: URL_, key: KEY_, modules: MODULES, segments: SEGMENTS, tables: TABLES,
     sb: sb, esc: esc, lsGet: lsGet, lsSet: lsSet, uid: uid, today: today, money: money, t: t,
     businessId: businessId, settings: settings, crud: crud, store: store, all: all,
     seedIfEmpty: seedIfEmpty, clearSamples: clearSamples, hasSamples: hasSamples,

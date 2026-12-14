@@ -1,0 +1,68 @@
+BMS v10 — deep customer audit + fix report (14 Dec 2026)
+Base: finalize-bms-v9.zip (79 flat files, live bms-one-delta.vercel.app sw bms-v9 verified).
+Output: finalize-bms-v10.zip (79 flat files). Repo: BMS. No new SQL. No secrets added.
+
+FIXED IN v10
+1. Hub links WRONG in v9: CMS pointed to cms-locmedic.vercel.app and BMS to
+   bms-locmedic.vercel.app. Now CMS=cms-sigma-indol.vercel.app,
+   BMS=bms-one-delta.vercel.app, SCMS=marketing-outreach-lac.vercel.app,
+   SCCMS=sccms-one.vercel.app, GADMS=gadms.vercel.app. Stale saved wrong
+   addresses in localStorage are auto-cleared. Branleash AI
+   (branleash-ai.vercel.app) card + floating-panel link added as included
+   complementary service (never locked, no separate subscription).
+2. Hub: Roman-Urdu/English mixing removed (hub is plain English, no mixing);
+   owner "App links" correction panel removed from public page (admin not
+   public); handoff list XSS-escaped (from/to/status/title/detail/id);
+   Send/Approve/Mark-done double-submit locked; To-dropdown had 4x selected
+   (defaulted to CMS) — now SCMS; service worker registered.
+3. Stored XSS escaped: approved reviews (review_text + rating clamped 0-5,
+   previously crash/XSS), pack_features, compare table, old-price, seats,
+   checkout orders (type/status/amount), dashboard business name.
+4. Checkout: in-flight lock (button stays disabled after success);
+   BMS already trial/active => NO new billing order and trial NOT restarted
+   (v9 reset +14 days on every Confirm = trial farming + duplicate orders);
+   yearly/promo discount clamped 0-90%; invalid tier normalised;
+   price fallbacks unified to $72/$149/$199 (v9 checkout fell back to
+   $49/$99/$149 while subscription showed $72/$149/$199);
+   SCMS copy removed (broadcast/test-message/wallet-message -> BMS trial text).
+5. Money clamps: POS + Accounting discount 0..subtotal, tax rate 0..100,
+   paid 0..total, total never negative; POS cannot add beyond stock,
+   cash-given below total is rejected with message; invoice numbers unique
+   (was length+1, collided after delete); Mark Paid now shows
+   calculation + approval first; Payroll working days 1..31,
+   present<=working, bonus/deductions>=0, net>=0, month required;
+   Modules bundle discount 0..90, negative module price treated as unset.
+6. bms.js: CSV formula-injection neutralised (=,+,-,@); record ids
+   sanitised to [A-Za-z0-9_-] on add/pull (ids are used in onclick);
+   saved lm_business_id verified against owner/team membership before use;
+   double-submit guard 1.5s -> 4s; POS module text no longer claims card.
+7. Homepage honest copy: barcode scan, card terminal, FBR e-invoicing now
+   labelled Coming Soon (v9 sold them as live); WhatsApp sending and
+   integrations wording corrected to Connected/Coming Soon honesty.
+   "Very cheap" wording removed (never position as cheap).
+8. Version: sw cache bms-v10, manifest/icons ?v=v10, assets ?v=bms10.
+
+VERIFIED (v10 package)
+JS syntax 22 files 0 fail; inline scripts 41 pages 0 fail; duplicate IDs 0
+(dynamic template false-positive only); broken internal links 0
+(dynamic href false-positives only); undefined handlers 0
+(resetTheme/LM_listen defined in bms.js/support.js); admin references in
+public HTML 0; languages 15 x 659 keys, missing 0, extra 0, used keys
+missing in English 0; Coming Soon honest: FBR, bank feeds, biometric,
+barcode scan, card terminal; subscription lock + calculation/approval kept.
+
+KNOWN REMAINING (honest, not hidden)
+- index/login/subscription/hub/terms/reset pages are mostly English-only;
+  language selector sets inner-page language. Full 15-language homepage
+  needs new dictionary keys translated in all 14 dictionaries (next version,
+  do not machine-mix). Inner module pages: 15 languages, no mixing.
+- Inherited SCMS pages still in package (cart, channels, planner, preview,
+  post-crm, bio, partner) — reachable only by direct URL, not BMS sidebar.
+- Subscription lock is client-side + fail-open until server enforcement
+  with payment processor; settings table is readable by signed-in users
+  (prices/promo only — keep secrets out of settings).
+- Sync pull limit 500 rows/collection; server-deleted rows can reappear
+  locally until tombstone sync is built. Clearing a field to empty does
+  not sync the empty value yet.
+- SQL unchanged: bms-v9.sql + branleash-link-subscription-v1.sql already
+  in package; run once in Supabase if not done. No new SQL in v10.

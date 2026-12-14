@@ -315,7 +315,7 @@ const LM_LANG = {
     "ai_guide_paid_billing": "Paid (needs billing / credits)",
     "ai_guide_free": "Free tier available",
     "ai_guide_paid_5": "Paid ($5 credits needed)",
-    "ai_guide_cheap": "Very cheap (pay as you go)",
+    "ai_guide_cheap": "Pay as you go (only for what you use)",
     "ai_guide_paid_trial": "Paid (free trial credits)",
     "ai_guide_paid_payg": "Paid (pay as you go)",
     "ai_guide_soon": "Coming Soon / On Demand",
@@ -10109,7 +10109,7 @@ window.LM_KEY = (typeof window !== "undefined" && window.BMS_SUPABASE_KEY) ? win
     if (document.title && dict[document.title]) document.title = dict[document.title];
   }
   var sc = document.createElement("script");
-  sc.src = "dict-" + lang + ".js?v=bms9";
+  sc.src = "dict-" + lang + ".js?v=bms10";
   sc.onload = function(){ apply(); var n = 0; var iv = setInterval(function(){ apply(); if (++n > 20) clearInterval(iv); }, 500); var obs = new MutationObserver(function(){ clearTimeout(window.__lmDictT); window.__lmDictT = setTimeout(apply, 400); }); obs.observe(document.body, { childList: true, subtree: true }); };
   document.head.appendChild(sc);
 })();

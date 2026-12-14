@@ -5,14 +5,15 @@
    Browser security: sign in once per app the first time; no token is ever put in a URL. */
 (function(){
 "use strict";
-var APPS={"SCMS": {"name": "SCMS \u2014 Social & Marketing", "url": "https://marketing-outreach-lac.vercel.app"}, "SCCMS": {"name": "SCCMS \u2014 Content Creation", "url": "https://sccms-one.vercel.app"}, "GADMS": {"name": "GADMS \u2014 Game & App", "url": "https://gadms.vercel.app"}, "BMS": {"name": "BMS \u2014 Business Management", "url": "https://bms-locmedic.vercel.app"}, "CMS": {"name": "CMS \u2014 Customer Management", "url": "https://cms-locmedic.vercel.app"}};
+var APPS={"SCMS": {"name": "SCMS \u2014 Social & Marketing", "url": "https://marketing-outreach-lac.vercel.app"}, "SCCMS": {"name": "SCCMS \u2014 Content Creation", "url": "https://sccms-one.vercel.app"}, "GADMS": {"name": "GADMS \u2014 Game & App", "url": "https://gadms.vercel.app"}, "BMS": {"name": "BMS \u2014 Business Management", "url": "https://bms-one-delta.vercel.app"}, "CMS": {"name": "CMS \u2014 Customer Management", "url": "https://cms-sigma-indol.vercel.app"}};
 var SB_URL="https://knobvpnvbvdgogkmldby.supabase.co";
 var SB_KEY="sb_publishable_X6wRW5Z4zvMg-bndKplOcA_s9CcRtIa";
 var THIS_APP="BMS";
 function curApp(){return THIS_APP;}
-function appUrl(k){try{return localStorage.getItem("branleash_url_"+k)||APPS[k].url;}catch(e){return APPS[k].url;}}
+var STALE={"https://bms-locmedic.vercel.app":1,"https://cms-locmedic.vercel.app":1};
+function appUrl(k){try{var u=localStorage.getItem("branleash_url_"+k);if(u&&STALE[u.replace(/\/$/,"")]){localStorage.removeItem("branleash_url_"+k);u=null;}return u||APPS[k].url;}catch(e){return APPS[k].url;}}
 window.BranleashHub={apps:APPS,current:curApp,url:appUrl,
- setUrl:function(k,u){localStorage.setItem("branleash_url_"+k,u);},
+ setUrl:function(k,u){if(!/^https:\/\//i.test(u||""))throw new Error("Address must start with https://");localStorage.setItem("branleash_url_"+k,u.replace(/\/$/,""));},
  flows:[
   ["SCCMS","SCMS","Finished post / video / design -> publish on chosen channels & dates (approval first)"],
   ["SCCMS","GADMS","Graphics, characters, trailer & screenshots -> use inside game / app"],
@@ -131,9 +132,9 @@ function applyGating(state){
  if(note){
   if(!state.ok)note.textContent="Subscription check is not connected yet, so nothing is locked. Owner: run branleash-link-subscription-v1.sql once in Supabase.";
   else if(state.owner)note.textContent="Owner account — all five softwares are open for you.";
-  else if(!state.signedIn)note.textContent="Sign in with your Branleash account to see your softwares. Jis software ki subscription hai, wahi khulega; baaki lock + Subscribe button dikhenge.";
-  else if(state.legacy)note.textContent="Your existing SCMS subscription is recognised. Baaki softwares ke liye unki apni subscription chahiye — lock wale card par Subscribe dabayein.";
-  else note.textContent="Jis software ki subscription hai, wahi khulega. Baaki softwares lock hain — unke card par Subscribe dabakar usi software ki subscription lein.";
+  else if(!state.signedIn)note.textContent="Sign in with your Branleash account to see your softwares. The software you subscribed to opens; the others stay locked with a Subscribe button.";
+  else if(state.legacy)note.textContent="Your existing SCMS subscription is recognised. Other softwares need their own subscription — tap Subscribe on a locked card.";
+  else note.textContent="The software you subscribed to opens. Other softwares are locked — tap Subscribe on their card to subscribe to that software.";
  }
 }
 function showLockOverlay(){
@@ -145,7 +146,7 @@ function showLockOverlay(){
  o.innerHTML='<div style="background:#fff;color:#14201a;max-width:460px;width:100%;border-radius:18px;padding:26px;box-shadow:0 24px 60px rgba(0,0,0,.35);text-align:center">'
   +'<div style="font-size:42px">🔒</div>'
   +'<h2 style="margin:8px 0">'+cur+' subscription needed</h2>'
-  +'<p style="color:#5a6b62;line-height:1.55">This software is not in your subscription yet. Jis software ki subscription hai, wahi khulega — '+cur+' ke liye iski apni subscription lein. Your other subscribed softwares stay open from the Hub.</p>'
+  +'<p style="color:#5a6b62;line-height:1.55">This software is not in your subscription yet. The software you subscribed to opens — subscribe to '+cur+' to open it. Your other subscribed softwares stay open from the Hub.</p>'
   +'<a href="/subscription.html" style="display:block;background:#0a7d4f;color:#fff;padding:13px;border-radius:12px;text-decoration:none;font-weight:800;margin:14px 0 10px">Subscribe to '+cur+'</a>'
   +'<a href="/hub.html" style="display:block;border:1px solid #cbd8d0;color:#14201a;padding:12px;border-radius:12px;text-decoration:none;font-weight:700">Open Hub — my softwares</a>'
   +'</div>';
@@ -181,6 +182,7 @@ function mount(){
    var here=k===cur;
    html+='<a data-bh-app="'+k+'" href="'+(here?"/hub.html":appUrl(k)+"/hub.html")+'" '+(here?'':'target="_blank" rel="noopener"')+' style="display:flex;justify-content:space-between;gap:8px;padding:10px 12px;margin:6px 0;border:1px solid '+(here?'#0a7d4f':'#e2eae5')+';border-radius:12px;text-decoration:none;color:#14201a;background:'+(here?'#eaf6f0':'#fff')+'"><span><b>'+k+'</b><br><small style="color:#5a6b62">'+APPS[k].name.split("—")[1]+'</small></span><span data-bh-state>'+(here?'● Here':'Open ↗')+'</span></a>';
  });
+ html+='<a href="https://branleash-ai.vercel.app" target="_blank" rel="noopener" style="display:flex;justify-content:space-between;gap:8px;padding:10px 12px;margin:6px 0;border:1px solid #0a7d4f;border-radius:12px;text-decoration:none;color:#14201a;background:#eaf6f0"><span><b>Branleash AI</b><br><small style="color:#5a6b62">Included with every software</small></span><span>Open \u2197</span></a>';
  html+='<a href="/hub.html" style="display:block;text-align:center;margin-top:10px;background:#0a7d4f;color:#fff;padding:11px;border-radius:12px;text-decoration:none;font-weight:700">Data flow &amp; handoffs</a>';
  p.innerHTML=html;
  b.onclick=function(){p.style.display=p.style.display==="none"?"block":"none";};
