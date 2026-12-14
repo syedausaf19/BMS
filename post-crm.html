@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><link rel="manifest" href="/manifest.json?v=bmsv13"><link rel="icon" href="/favicon.ico?v=bmsv13" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v13"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v13"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v13">
+<head><link rel="manifest" href="/manifest.json?v=bmsv15"><link rel="icon" href="/favicon.ico?v=bmsv15" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v15"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v15"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v15">
 <meta charset="utf-8">
 <meta name="description" content="Branleash BMS — Business Management System by HiFive Matrix: HRMS, accounting, inventory, POS, booking, payroll, support and branches, in your own language.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#0a7d4f">
   
 <title>Customer Records — BMS</title>
-<script src="/lang.js?v=bms13"></script>
+<script src="/lang.js?v=bms15"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   * { box-sizing: border-box; }
@@ -148,7 +148,7 @@ button:has(>img[src*="s2/favicons"]) img{width:20px!important;height:20px!import
 h1 img[src*="s2/favicons"],h3 img[src*="s2/favicons"],b img[src*="s2/favicons"]{vertical-align:-4px!important}
 label img[src*="s2/favicons"]{vertical-align:-3px!important}
 </style>
-<script src="/conn.js?v=bms13"></script><script src="/media.js?v=bms13"></script><script src="/world-channels.js?v=bms13"></script><script src="/bms.js?v=bms13"></script></head>
+<script src="/conn.js?v=bms15"></script><script src="/media.js?v=bms15"></script><script src="/world-channels.js?v=bms15"></script><script src="/bms.js?v=bms15"></script></head>
 <body>
 <div class="layout">
   <div class="sidebar">
@@ -178,6 +178,7 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
 <a href="/reviews.html" data-i18n="nav_reviews">⭐ Reviews</a>
 <a href="/subscription.html" data-i18n="nav_subscription">💳 Subscription</a>
 <a href="/agency.html" data-i18n="nav_agency">🏢 Agency</a>
+<a href="/licence.html"><span aria-hidden="true">🎫</span> Licence &amp; White-Label</a>
 <a href="/guide.html" data-i18n="nav_guide">📖 User Guide</a>
 <a href="/faq.html" data-i18n="nav_faq">❓ FAQs</a>
 <button type="button" class="logout" onclick="logout()" data-i18n="logout">Logout</button></div>
@@ -462,7 +463,7 @@ loadMoneyOut();
   }catch(e){}
 })();
 </script>
-<script src="/support.js?v=bms13"></script>
+<script src="/support.js?v=bms15"></script>
 <script>
 // PWA: register service worker + Install App button
 if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/sw.js").catch(function(){}); }
@@ -560,5 +561,6 @@ window.addEventListener("appinstalled", function(){ document.querySelectorAll("[
   })();
 })();
 </script>
+<script src="/bms15.js?v=bms15"></script>
 <script src="branleash-hub.js" defer></script></body>
 </html>

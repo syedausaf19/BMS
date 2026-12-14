@@ -1,4 +1,4 @@
-/* BMS v13 — Branleash (head brand) · BMS Business Management, HiFive Matrix.
+/* BMS v15 — Branleash (head brand) · BMS Business Management, HiFive Matrix.
    Every module works in the browser today: data lives in localStorage on this
    device and syncs to Supabase (bms_* tables, RLS own-business) when the
    customer is signed in. Sample rows are labelled, never synced, and can be
@@ -18,7 +18,7 @@
     { slug: "sales", icon: "🧾", name: "Sales & Invoices", page: "/campaigns.html", desc: "Sales invoices, receivables, customer billing records" },
     { slug: "reports", icon: "📊", name: "Reports & Analytics", page: "/reports.html", desc: "Profit & loss, sales, stock and tax reports" },
     { slug: "payroll", icon: "💵", name: "Payroll", page: "/payroll.html", desc: "Monthly payroll from attendance and salary" },
-    { slug: "branches", icon: "🏢", name: "Multi-branch", page: "/branches.html", desc: "Branches, warehouses, per-branch view" }
+    { slug: "branches", icon: "🏢", name: "Multi-branch", page: "/branches.html", desc: "Branches, per-branch view (warehouse stock: Coming Soon)" }
   ];
   var SEGMENTS = {
     retail: ["accounting", "inventory", "pos", "sales", "reports", "payroll", "branches"],
@@ -348,7 +348,7 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", polish); else polish();
   window.resetTheme = function () { try { localStorage.removeItem("lm_theme"); } catch (e) {} location.reload(); };
   window.BMS = {
-    version: "bms13", url: URL_, key: KEY_, modules: MODULES, segments: SEGMENTS, tables: TABLES,
+    version: "bms15", url: URL_, key: KEY_, modules: MODULES, segments: SEGMENTS, tables: TABLES,
     sb: sb, esc: esc, lsGet: lsGet, lsSet: lsSet, uid: uid, today: today, money: money, t: t,
     businessId: businessId, settings: settings, crud: crud, store: store, all: all,
     seedIfEmpty: seedIfEmpty, clearSamples: clearSamples, hasSamples: hasSamples,

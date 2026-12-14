@@ -1,0 +1,65 @@
+BMS v15 — TEST REPORT (14 Dec 2026)
+Base: finalize-bms-v14.zip (79 flat files). Output: 82 flat files
+(+ licence.html, + bms15.js, + this report). sw.js cache: bms-v15.
+Cache-busters updated v14 -> v15 across HTML/JS/manifest. No new SQL.
+
+NEW: LICENCE & WHITE-LABEL CENTRE (licence.html)
+- Linked from sidebar (all sidebar pages), Agency, Subscription, Guide.
+- Licence types: Direct Single Software / Branleash Pack (all 5) /
+  Agency White-Label. Unique licence ID per business/agency stored locally
+  (BRL-BMS-XXXXXX / BRL-PACK-XXXXXX / BRL-AGY-XXXXXX), status
+  Trial/Active/Expired/Locked (expired by date; locked over client limit),
+  start/expiry dates, 14-day trial once per business, unlimited team stated.
+- Agency tiers Starter/Growth/Pro with client limits 10/25/100 labelled
+  owner-set placeholders. Prices shown only as "set by owner in Owner
+  Panel" — no hard-coded price amounts anywhere in new files.
+- Full calculation summary + approval checkbox before test-mode checkout;
+  confirm button disabled until approved; no card charged.
+- White-label: brand name, logo URL (https only) or initials, primary
+  colour picker, hide-Branleash toggle, live login/header preview; saved
+  locally and applied to sidebar/headings/buttons across BMS on this device.
+- Client switcher: empty state (no sample clients), add/switch/remove
+  locally, tier limit enforced. Custom domain + custom email: Coming Soon.
+- Reseller (commission, Branleash brand) vs White-Label (own brand,
+  licence fee) comparison table + partner.html link.
+- Branleash AI complementary, no separate AI subscription (stated).
+
+BMS P0/P1 GAPS BUILT (bms15.js panels on existing pages, same bms4_* keys)
+- Inventory: batch/lot + expiry + branch per product, expiry warning list
+  (expired + next 30 days), CSV product import (template, preview counts,
+  calculation + approval, SKU/name dedupe update-or-add).
+- POS: returns flow (invoice pick, refund clamp, calculation + approval,
+  proportional restock, return record + negative invoice so reports net),
+  day-close Z report (sales, returns, cash/card/bank/credit, expected vs
+  counted cash, difference, approve & close, closed-days list, print).
+- Payroll Pakistan: income tax %, EOBI employee + employer, advance/loan
+  per employee in calculation + payslip; apply writes into payroll
+  deductions before approval. Rates NOT guessed (defaults 0, enter current
+  FBR/EOBI values). Employer EOBI = company cost, never deducted.
+- Branches + Reports: branch-wise sales/stock/moves summary (incl.
+  Unassigned). Branch field added at POS, invoice and product.
+- Accounting: balance sheet (cash/bank, receivable, inventory; tax
+  payable, retained profit, balancing owner capital) + cash-flow summary
+  with 6-month table — derived honestly from records, not audited.
+- Reports: full backup export JSON (sign-in tokens excluded) + restore
+  with record counts, calculation + approval; sales-by-source report.
+- Social handoff only: source (Walk-in / Social-CMS / Phone-WhatsApp /
+  Online / Referral / Other) + CMS customer ref on POS and invoice, report
+  by source; clear note conversation=CMS, sending=SCMS. No inbox/CRM in BMS.
+- Agency page copy fixed to BMS-true (removed campaigns/planner/inbox/
+  wallet wording); Subscription header fixed to BMS. Homepage v14 honesty kept.
+
+HONEST LABELS / CONNECTION PHASE (not live, not faked)
+- Real payment, server licence enforcement, server client-workspace
+  isolation, custom domain, custom sending email, cloud backup, bank
+  reconciliation, server columns for new fields (batch/expiry/branch/
+  source/ref/returns/day-close stay on device record + backup today).
+- New copy is English; other languages may show English for new strings
+  until dictionaries are refreshed (honest fallback).
+
+VERIFY (code-level; browser click-test NOT claimed)
+- JS syntax: all .js pass node --check. Inline scripts in all 42 HTML: pass.
+- Duplicate static IDs: none. Broken internal links: none (one JS-template
+  false positive). Dead onclick handlers on changed/new pages: none.
+- cheap/sasta: 0. admin refs on customer pages: 0. Hard-coded $ prices in
+  new files: 0. v14 cache-buster leftovers: 0. Zip: flat, 82 files.

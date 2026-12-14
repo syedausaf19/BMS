@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><link rel="manifest" href="/manifest.json?v=bmsv13"><link rel="icon" href="/favicon.ico?v=bmsv13" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v13"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v13"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v13">
+<head><link rel="manifest" href="/manifest.json?v=bmsv15"><link rel="icon" href="/favicon.ico?v=bmsv15" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v15"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v15"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v15">
 <meta charset="utf-8">
 <meta name="description" content="Branleash BMS — Business Management System by HiFive Matrix: HRMS, accounting, inventory, POS, booking, payroll, support and branches, in your own language.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#0a7d4f">
   
 <title>User Guide — BMS</title>
-<script src="/lang.js?v=bms13"></script>
+<script src="/lang.js?v=bms15"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   * { box-sizing: border-box; }
@@ -138,7 +138,7 @@ button:has(>img[src*="s2/favicons"]) img{width:20px!important;height:20px!import
 h1 img[src*="s2/favicons"],h3 img[src*="s2/favicons"],b img[src*="s2/favicons"]{vertical-align:-4px!important}
 label img[src*="s2/favicons"]{vertical-align:-3px!important}
 </style>
-<script src="/conn.js?v=bms13"></script><script src="/media.js?v=bms13"></script><script src="/world-channels.js?v=bms13"></script><script src="/bms.js?v=bms13"></script></head>
+<script src="/conn.js?v=bms15"></script><script src="/media.js?v=bms15"></script><script src="/world-channels.js?v=bms15"></script><script src="/bms.js?v=bms15"></script></head>
 <body><div data-identity-banner style="background:#0b3d5c;color:#fff;padding:10px 16px;font:600 15px system-ui,sans-serif;text-align:center" data-i18n="bms_identity_banner">🏢 BMS = inside your business: 🧑‍💼 staff · 🧮 accounts · 📦 stock · 🛒 POS · 📅 bookings &nbsp;|&nbsp; 🤝 Customer follow-up &amp; pipeline = CMS</div>
 <div class="layout">
   <div class="sidebar">
@@ -168,6 +168,7 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
 <a href="/reviews.html" data-i18n="nav_reviews">⭐ Reviews</a>
 <a href="/subscription.html" data-i18n="nav_subscription">💳 Subscription</a>
 <a href="/agency.html" data-i18n="nav_agency">🏢 Agency</a>
+<a href="/licence.html"><span aria-hidden="true">🎫</span> Licence &amp; White-Label</a>
 <a href="/guide.html" class="active" aria-current="page" data-i18n="nav_guide">📖 User Guide</a>
 <a href="/faq.html" data-i18n="nav_faq">❓ FAQs</a>
 <button type="button" class="logout" onclick="logout()" data-i18n="logout">Logout</button></div>
@@ -188,7 +189,7 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
       <h3 data-i18n="whatEachTab">📱 What each tab does</h3>
       <details><summary data-i18n="page_dashboard">🏠 Dashboard</summary><p data-i18n="bms_guide_dashboard">Your business at a glance: today's sales, cash in hand, money to receive and pay, low stock, and this month's profit.</p></details>
       <details><summary data-i18n="bms_products">📦 Products &amp; Services</summary><p data-i18n="bms_guide_products">Add products and services with cost price, sale price, barcode and reorder level. Services have no stock.</p></details>
-      <details><summary data-i18n="bms_inventory">📦 Inventory</summary><p data-i18n="bms_guide_inventory">Live stock levels, low-stock alerts, dead stock, and stock in/out adjustments with a reason.</p></details>
+      <details><summary data-i18n="bms_inventory">📦 Inventory</summary><p data-i18n="bms_guide_inventory">Live stock levels, low-stock alerts, and stock in/out adjustments with a reason. Dead-stock reports: Coming Soon.</p></details>
       <details><summary data-i18n="bms_sales_invoices">🧾 Sales &amp; Invoices</summary><p data-i18n="bms_guide_sales">Create invoices with items, discount and tax. Stock, cash and the customer balance update together.</p></details>
       <details><summary data-i18n="bms_pos">🛒 Point of Sale (POS)</summary><p data-i18n="bms_guide_pos">Tap a product to add it to the bill, take cash or credit, and charge. Stock updates at once. Card terminal: Coming Soon.</p></details>
       <details><summary data-i18n="bms_appointments">📅 Appointments &amp; Bookings</summary><p data-i18n="bms_guide_appointments">Book appointments by date, time, staff and service, then mark completed, cancelled or no-show.</p></details>
@@ -437,6 +438,28 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
       <p id="msg"></p>
     </div>
 
+
+    <div class="panel"><h3>🎫 Licence &amp; White-Label (v15)</h3>
+      <p><b>Three ways to buy:</b> 🏢 Direct Single Software (BMS only) · 📦 Branleash Pack (all 5 softwares, one licence) ·
+      🎨 Agency White-Label (your own brand for your clients, licence fee, client tiers Starter/Growth/Pro as owner-set placeholders).
+      Prices are set by the owner in the Owner Panel — never hard-coded. 👥 Unlimited team in every licence.
+      🤖 Branleash AI is complementary with every software — no separate AI subscription.</p>
+      <p>Open <a href="/licence.html">🎫 Licence &amp; White-Label</a>: see your licence ID (BRL-BMS-…), status, start/expiry,
+      the full calculation and approval before checkout. Checkout is test mode today — no card is charged;
+      real payment and server enforcement connect after company registration, bank and payment processor.
+      Free trial is 14 days, once per business.</p>
+      <p><b>🤝 Reseller vs 🎨 White-Label:</b> a reseller sells under the Branleash brand and earns commission;
+      white-label means your clients see your brand and you set your client price. Custom domain and custom sending email: Coming Soon.</p>
+      <h3>🆕 Professional tools in v15</h3>
+      <p>🏷️ <b>Inventory:</b> batch/lot, expiry date and branch per product, expiry warnings (expired + next 30 days), CSV product import with calculation + approval.<br>
+      ↩️ <b>POS:</b> returns with refund calculation, approval and restock; 🌙 day-close Z report (sales, returns, cash/card/bank/credit, expected vs counted cash).<br>
+      🇵🇰 <b>Payroll:</b> income tax %, EOBI employee + employer, advance/loan recovery in the calculation and on the payslip — enter your current FBR/EOBI rates; the software does not guess tax law.<br>
+      🏢 <b>Branches &amp; Reports:</b> branch-wise sales/stock numbers and sales-by-source report. Social-media orders are recorded in BMS;
+      conversation/follow-up stays in CMS and sending stays in SCMS.<br>
+      ⚖️ <b>Accounting:</b> balance sheet and cash-flow summary derived honestly from your records.<br>
+      💾 <b>Reports:</b> full backup export (JSON) and restore with calculation + approval. Keep your backup file safe.</p>
+    </div>
+
     <div class="prevnext">
       <a href="/checkout.html" data-i18n="prev">← Previous</a>
       <a href="/faq.html" data-i18n="next">Next →</a>
@@ -527,7 +550,7 @@ function sendComplaint(){
   }catch(e){}
 })();
 </script>
-<script src="/support.js?v=bms13"></script>
+<script src="/support.js?v=bms15"></script>
 <script>
 // PWA: register service worker + Install App button
 if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/sw.js").catch(function(){}); }
@@ -682,5 +705,6 @@ window.sendComplaint = async function(){
   document.body.appendChild(btn);
 })();
 </script>
+<script src="/bms15.js?v=bms15"></script>
 <script src="branleash-hub.js" defer></script></body>
 </html>

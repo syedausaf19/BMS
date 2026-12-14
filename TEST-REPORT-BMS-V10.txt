@@ -1,3 +1,14 @@
+BMS v14 — honesty cleanup report (14 Dec 2026)
+Base: finalize-bms-v13.zip (79 flat files). Output: finalize-bms-v14.zip
+(79 flat files, same filenames). Repo: BMS. Wording only — no new
+features, no new SQL, data keys unchanged. Homepage over-claims made
+honest: purchase orders, returns, shift rosters, dead-stock reports,
+per-warehouse stock and booking reminders labelled Coming Soon;
+"Export to Excel" corrected to CSV export. Old dictionary positioning
+key removed. Cache bumped to bms-v14, cache-busters updated.
+Upload flat, say done, verify /sw.js shows bms-v14. Not live until uploaded.
+
+---
 BMS v13 — cleanup report (14 Dec 2026)
 Base: finalize-bms-v12.zip (79 flat files). Output: finalize-bms-v13.zip
 (79 flat files, same filenames). Repo: BMS. No new SQL. No secrets added.
@@ -48,7 +59,7 @@ content is the v13 report.
 Verify (this machine): 79 flat files; JS 22/22 syntax pass; inline scripts
 153 pass 0 fail; duplicate IDs 0 (hub dynamic-template false positive);
 broken internal links 0; dead handlers 0 on integrations/command/accounting;
-cheap/sasta/admin 0 in public code; sw.js cache bms-v13, assets ?v=bms13.
+forbidden positioning words/admin 0 in public code; sw.js cache bms-v13, assets ?v=bms13.
 Node smoke (stub DOM, not a browser test): legacy Rice/INV-1001 merged
 without duplicates; new POS invoice mirrored to legacy key. No browser
 click-test claimed — that happens with the user after upload.
