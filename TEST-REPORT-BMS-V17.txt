@@ -1,0 +1,16 @@
+BMS v17 — international-standard gap check + buildable fixes (14 Dec 2026)
+Verdict: NOT full international standard yet. Professional core + licence/white-label
+ready; connection phase remains (company->bank->payment, FBR, bank feed, biometric,
+barcode, card terminal, server lock, cloud sync, ISO/SOC). No fake claim.
+Added bms17.js: double-entry auto-journal + CSV, tax (GST/VAT) monthly summary,
+manual bank reconciliation (statement CSV match), multi-currency converter
+(owner-entered rate), audit trail; inventory valuation (avg cost) + dead stock
+90d + reorder suggestion + purchase order -> GRN receive with calculation+approval
+and average-cost update; HRMS shift roster; booking reminder queue (copy message,
+auto WhatsApp via SCMS Coming Soon); reports date-range P&L with previous-period
+compare. Sync pull pagination 500 -> up to 10,000 rows/collection.
+Homepage claims updated to match (PO/GRN, dead-stock, reminder queue included).
+Verify: JS 25/25 syntax pass, inline 103/103 pass, theme 42/42 pages,
+cheap/sasta 0, admin refs 0 in HTML, duplicate IDs 0 real (1 dynamic false
+positive hub), broken links 0 real (3 dynamic false positives).
+NO new SQL. Static/logic checks only — browser click test after upload with user.

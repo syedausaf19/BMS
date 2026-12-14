@@ -1,0 +1,13 @@
+BMS v18 — maximum buildable-now international standard
+Base: v17 (skip v17 upload, seedha v18)
+Added: bms18.js on 42/42 pages; accounting controls (COA, manual journal, period lock,
+fiscal year, tax country, FX gain/loss); warehouse stock + transfer approval + FIFO view +
+batch/expiry + barcode lookup/camera-if-supported + stock adjustment approval + auto PO;
+POS exchange/drawer/discount-limit approval; HR leave balance/recruitment/attendance+employee
+CSV import wizards; payroll salary bank CSV + country fields; booking calendar/no-show/resource;
+branch compare; KPI + custom report builder; quotations/recurring/credit notes; agency client
+switcher; Ctrl+K search, shortcuts, licence expiry banner, table show-more pagination,
+full backup/restore preview+approval; guide/FAQ/homepage claims updated to v18 truth.
+Connection-phase (Coming Soon, not faked): company/bank/payment, server lock, cloud sync,
+FBR, bank feed, barcode/card/biometric hardware, Meta sending, ISO/SOC, pilot.
+SQL: no new SQL.
