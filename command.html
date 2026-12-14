@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><link rel="manifest" href="/manifest.json?v=bmsv12"><link rel="icon" href="/favicon.ico?v=bmsv12" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v12"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v12"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v12">
+<head><link rel="manifest" href="/manifest.json?v=bmsv13"><link rel="icon" href="/favicon.ico?v=bmsv13" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v13"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v13"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v13">
 <meta charset="utf-8">
 <meta name="description" content="Branleash BMS — Business Management System by HiFive Matrix: HRMS, accounting, inventory, POS, booking, payroll, support and branches, in your own language.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#0a7d4f">
   
 <title>Command Center — BMS</title>
-<script src="/lang.js?v=bms12"></script>
+<script src="/lang.js?v=bms13"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   * { box-sizing: border-box; }
@@ -185,7 +185,7 @@ button:has(>img[src*="s2/favicons"]) img{width:20px!important;height:20px!import
 h1 img[src*="s2/favicons"],h3 img[src*="s2/favicons"],b img[src*="s2/favicons"]{vertical-align:-4px!important}
 label img[src*="s2/favicons"]{vertical-align:-3px!important}
 </style>
-<script src="/conn.js?v=bms12"></script><script src="/media.js?v=bms12"></script><script src="/world-channels.js?v=bms12"></script><script src="/bms.js?v=bms12"></script></head>
+<script src="/conn.js?v=bms13"></script><script src="/media.js?v=bms13"></script><script src="/world-channels.js?v=bms13"></script><script src="/bms.js?v=bms13"></script></head>
 <body>
 <div class="layout">
   <div class="sidebar">
@@ -196,7 +196,6 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
 <a href="/modules.html" data-i18n="nav_modules">🧩 Modules</a>
 <a href="/contacts.html" data-i18n="nav_contacts">👥 Suppliers & Billing</a>
 
-<a href="/services.html" data-i18n="nav_services">📦 Products & Services</a>
 <a href="/inventory.html" data-i18n="nav_channels">📦 Inventory</a>
 <a href="/pos.html" data-i18n="nav_pos">🛒 Point of Sale (POS)</a>
 <a href="/accounting.html" data-i18n="nav_accounting">🧮 Accounting</a>
@@ -244,11 +243,11 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
     <p class="meta">Business, On Your Command. <a href="/guide.html#guide-muse" style="font-weight:bold;">🤖 How to use Muse — step-by-step guide</a></p>
     <p class="meta"><b>Command with your own AI:</b></p>
     <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start;margin:12px 0;"><a href="/integrations.html" title="ChatGPT" style="text-align:center;text-decoration:none;color:#555;font-size:12px;font-weight:bold;"><img src="https://www.google.com/s2/favicons?domain=chatgpt.com&sz=128" alt="ChatGPT" width="40" height="40" style="border-radius:10px;display:block;margin:0 auto 4px;">ChatGPT</a><a href="/integrations.html" title="Gemini" style="text-align:center;text-decoration:none;color:#555;font-size:12px;font-weight:bold;"><img src="https://www.google.com/s2/favicons?domain=gemini.google.com&sz=128" alt="Gemini" width="40" height="40" style="border-radius:10px;display:block;margin:0 auto 4px;">Gemini</a><a href="/integrations.html" title="Claude" style="text-align:center;text-decoration:none;color:#555;font-size:12px;font-weight:bold;"><img src="https://www.google.com/s2/favicons?domain=claude.ai&sz=128" alt="Claude" width="40" height="40" style="border-radius:10px;display:block;margin:0 auto 4px;">Claude</a><a href="/integrations.html" title="DeepSeek" style="text-align:center;text-decoration:none;color:#555;font-size:12px;font-weight:bold;"><img src="https://www.google.com/s2/favicons?domain=deepseek.com&sz=128" alt="DeepSeek" width="40" height="40" style="border-radius:10px;display:block;margin:0 auto 4px;">DeepSeek</a><a href="/integrations.html" title="Grok" style="text-align:center;text-decoration:none;color:#555;font-size:12px;font-weight:bold;"><img src="https://www.google.com/s2/favicons?domain=grok.com&sz=128" alt="Grok" width="40" height="40" style="border-radius:10px;display:block;margin:0 auto 4px;">Grok</a><a href="/integrations.html" title="Perplexity" style="text-align:center;text-decoration:none;color:#555;font-size:12px;font-weight:bold;"><img src="https://www.google.com/s2/favicons?domain=perplexity.ai&sz=128" alt="Perplexity" width="40" height="40" style="border-radius:10px;display:block;margin:0 auto 4px;">Perplexity</a></div>
-    <p class="meta">Give one command. Ask a question and get only that answer — or say &lsquo;plan&rsquo; and your AI analysis, budget recommendation and campaign plan are prepared for your approval. Nothing is sent and no money is spent without your approval.</p>
+    <p class="meta">Give one command. Ask a question and get only that answer — or say &lsquo;plan&rsquo; and your AI analysis, budget recommendation and operations plan are prepared for your approval. Nothing is sent and no money is spent without your approval.</p>
 
     <div class="panel">
       <h3>🎯 Give Your Command</h3>
-      <textarea id="cmdText" class="cmdtextarea" placeholder="Example: Plan my January 2027 marketing. Grow my business, tell me the market trend and where to spend my budget."></textarea>
+      <textarea id="cmdText" class="cmdtextarea" placeholder="Example: Plan my January purchases and payroll. Show sales, low stock and money to receive."></textarea>
       <div class="cmdrow">
         <button type="button" class="cmdbtn ghost" id="voiceBtn" onclick="voiceCommand()">🎤 Voice Command</button>
         <label>💵 Budget ($)</label>
@@ -263,7 +262,7 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
       </div>
       <p class="meta" style="margin-top:12px;">💰 <span>Estimated AI command fee:</span> <b id="cmdFee">$0.05</b> <span>from your wallet — deducted only after you approve the plan.</span> <span>Wallet balance:</span> <b id="cmdWallet">—</b></p>
       <p class="meta">Using your own AI? Its analysis is at your own AI cost — this fee is only for our AI.</p>
-      <p class="meta">Try: connect my YouTube channel, what's connected, how much budget left? Ask anything — the AI answers only what you asked. Say &lsquo;plan&rsquo; for a full plan.</p>
+      <p class="meta">Try: low stock kya hai, today sales, money to receive, what's connected? Ask anything — the AI answers only what you asked. Say &lsquo;plan&rsquo; for a full plan.</p>
       <p id="cmdMsg" class="meta" style="margin-top:10px;"></p>
     </div>
 
@@ -274,7 +273,7 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
       <div id="directBody"></div>
       <div class="cmdrow">
         <a class="cmdbtn" href="/integrations.html" id="directOpenBtn" style="text-decoration:none;">Open Integrations</a>
-        <a class="cmdbtn ghost" href="/cart.html" id="directRechargeBtn" style="display:none;text-decoration:none;">Recharge Wallet</a>
+        <a class="cmdbtn ghost" href="/subscription.html" id="directRechargeBtn" style="display:none;text-decoration:none;">Recharge Wallet</a>
       </div>
       <p class="meta">No AI fee for this answer.</p>
       <p class="meta">No approval needed — nothing will be sent or spent.</p>
@@ -291,8 +290,8 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
 
     <div class="panel">
       <h3>🎙️ Voice Management</h3>
-      <p class="meta">Manage your whole software by voice or text command — team, contacts, campaigns, budget, language and pages.</p>
-      <p class="meta">Examples: "add team member ali@example.com as manager" • "team me ali@example.com dalo" • "remove team member ali@example.com" • "add contact Ahmed 03001234567" • "pause campaign" • "budget 200 monthly" • "language urdu" • "open contacts"</p>
+      <p class="meta">Manage BMS by voice or text command — team, stock, sales, budget, language and pages.</p>
+      <p class="meta">Examples: "add team member ali@example.com as manager" • "team me ali@example.com dalo" • "remove team member ali@example.com" • "low stock" • "today sales" • "budget 200 monthly" • "language urdu" • "open inventory"</p>
       <div class="cmdrow">
         <button type="button" class="cmdbtn ghost" onclick="voiceManageMic()">🎤 Speak</button>
         <input id="vmText" type="text" placeholder="Type or speak your management command" style="flex:1;min-width:220px;padding:11px;border:1px solid #ccc;border-radius:8px;">
@@ -302,19 +301,19 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
     </div>
 
     <div class="panel">
-      <h3>💰 Budget Recommendation</h3>
-      <p class="meta" id="budgetNote">Recommended split of your prepaid budget. Run a command to get a plan made for your business.</p>
+      <h3>🏢 Business Snapshot</h3>
+      <p class="meta" id="budgetNote">Your BMS at a glance — sales, stock and money to receive, from the same single records POS and Inventory use.</p>
       <div id="budgetBars"></div>
     </div>
 
     <div class="panel">
-      <h3>👥 Contacts (customer work lives in CMS)</h3>
+      <h3>🧾 Sales &amp; Stock (one record)</h3>
       <p class="meta">Customer pipeline and follow-up live in CMS. Campaigns live in SCMS. Here you command BMS: sales, stock, staff, accounts and reports.</p>
       <div class="stats" style="margin-top:14px;">
-        <div class="stat"><b id="fitTotal">0</b><span>Total Contacts</span></div>
-        <div class="stat"><b id="fitOptin">0</b><span>Opt-in Contacts</span></div>
-        <div class="stat"><b id="fitPhone">0</b><span>With Phone</span></div>
-        <div class="stat"><b id="fitEmail">0</b><span>With Email</span></div>
+        <div class="stat"><b id="fitTotal">0</b><span>Products</span></div>
+        <div class="stat"><b id="fitOptin">0</b><span>Low stock</span></div>
+        <div class="stat"><b id="fitPhone">0</b><span>Invoices</span></div>
+        <div class="stat"><b id="fitEmail">0</b><span>To receive</span></div>
       </div>
       <div id="fitList"></div>
       <p class="meta" id="fitMsg"></p>
@@ -337,14 +336,14 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
 
     <div class="panel">
       <h3>✅ Approvals</h3>
-      <p class="meta">Plans waiting for your approval. Approval also comes to you on WhatsApp and email after channel integration.</p>
+      <p class="meta">Plans waiting for your approval. Nothing is sent or spent without your approval.</p>
       <div id="approvalList"></div>
     </div>
 
     <p id="msg"></p>
     <div class="prevnext">
       <a href="/dashboard.html">← Previous</a>
-      <a href="/contacts.html">Next →</a>
+      <a href="/inventory.html">Next →</a>
     </div>
   </div>
 </div>
@@ -353,7 +352,7 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
   <div class="modal">
     <h3 style="color:#0a7d4f;margin-top:0;">📋 Your AI Plan — Approval Needed</h3>
     <div id="planText" class="ai-plan"></div>
-    <p class="meta">Execution starts after channel integration. Nothing is sent and no money is spent without your approval.</p>
+    <p class="meta">Nothing is sent and no money is spent without your approval.</p>
     <div class="cmdrow">
       <button type="button" class="cmdbtn" onclick="approvePlan()">✅ Approve</button>
       <button type="button" class="cmdbtn ghost" onclick="customiseVoice()">🎤 Customise by voice</button>
@@ -428,33 +427,24 @@ async function logout(){
 }
 function setLang(l){ var cur = localStorage.getItem("lang") || "en"; localStorage.setItem("lang", l); if (cur !== l) location.reload(); }
 
-const DEFAULT_SPLIT = [
-  ["WhatsApp Campaigns", 40],
-  ["Social Media Campaigns", 30],
-  ["Email Campaigns", 15],
-  ["SMS Campaigns", 10],
-  ["Content Creation", 5]
-];
-function renderBudget(split, budget){
-  const box = document.getElementById("budgetBars");
-  box.innerHTML = split.map(function(row){
-    const amt = budget ? " — $" + (budget * row[1] / 100).toFixed(2) : "";
-    return '<div class="bar-row"><div class="bar-label"><span>' + row[0] + '</span><b>' + row[1] + '%' + amt + '</b></div>' +
-      '<div class="bar-track"><div class="bar-fill" style="width:' + row[1] + '%"></div></div></div>';
-  }).join("");
+function renderSnapshot(){
+  const box = document.getElementById("budgetBars"); if (!box || !window.BMS) return;
+  const prods = BMS.all("products").filter(function(r){ return !r.sample; });
+  const invs = BMS.all("invoices").filter(function(r){ return !r.sample; });
+  const today = BMS.today(), mon = today.slice(0,7);
+  const todaySales = invs.filter(function(v){ return (v.sale_date||"").slice(0,10) === today; }).reduce(function(a,v){ return a + (parseFloat(v.total)||0); },0);
+  const monthSales = invs.filter(function(v){ return (v.sale_date||"").slice(0,7) === mon; }).reduce(function(a,v){ return a + (parseFloat(v.total)||0); },0);
+  const receivable = invs.reduce(function(a,v){ return a + Math.max(0,(parseFloat(v.total)||0)-(parseFloat(v.paid_amount)||0)); },0);
+  const low = prods.filter(function(r){ return !r.is_service && (parseFloat(r.stock_qty)||0) <= (parseFloat(r.reorder_level)||0); });
+  const rows = [["Today's sales", BMS.money(todaySales)],["This month sales", BMS.money(monthSales)],
+    ["Money to receive", BMS.money(receivable)],["Low stock items", String(low.length)]];
+  box.innerHTML = rows.map(function(row){
+    return '<div class="bar-row"><div class="bar-label"><span>' + row[0] + '</span><b>' + row[1] + '</b></div></div>';
+  }).join("") + (low.length ? '<p class="meta">⚠️ Low: ' + low.slice(0,5).map(function(r){ return escapeHtml(r.name) + " (" + (r.stock_qty||0) + ")"; }).join(", ") + '</p>' : "");
+  const set = function(id,v){ const e=document.getElementById(id); if(e) e.innerText=v; };
+  set("fitTotal", prods.length); set("fitOptin", low.length); set("fitPhone", invs.length); set("fitEmail", BMS.money(receivable));
 }
-function loadBudget(){
-  try {
-    const last = JSON.parse(localStorage.getItem("lm_last_plan") || "null");
-    if (last && last.split && last.split.length){
-      renderBudget(last.split, last.budget || 0);
-      document.getElementById("budgetNote").innerText = "Recommended split from your last approved analysis.";
-      return;
-    }
-  } catch(e){}
-  renderBudget(DEFAULT_SPLIT, parseFloat(document.getElementById("cmdBudget").value) || 0);
-}
-
+function loadBudget(){ renderSnapshot(); }
 function getPlans(key){
   try { return JSON.parse(localStorage.getItem(key) || "[]"); } catch(e){ return []; }
 }
@@ -473,19 +463,9 @@ function lmPrevWork(campaigns){
     if (ap.length) parts.push("Approved plans: " + ap.map(function(p){ return '"' + lmClean(p.command, 60) + '"'; }).join("; "));
     if (pp.length) parts.push("Plans awaiting approval: " + pp.map(function(p){ return '"' + lmClean(p.command, 60) + '"'; }).join("; "));
   } catch(e) {}
-  var camps = campaigns || [];
-  if (camps.length) parts.push("Recent campaigns: " + camps.map(function(c){ return lmClean(c.name, 50) + " (" + lmClean(c.channel, 12) + ", " + lmClean(c.status, 12) + ")"; }).join("; "));
-  if (!parts.length) return "No previous plans or campaigns yet.";
+  if (!parts.length) return "No previous BMS plans yet.";
   return lmClean(parts.join(". "), 500);
 }
-async function lmRecentCampaigns(bizId){
-  try {
-    if (!bizId) return [];
-    var r = await sb.from("campaigns").select("name,channel,status").eq("business_id", bizId).order("created_at", { ascending: false }).limit(3);
-    return r.data || [];
-  } catch(e) { return []; }
-}
-
 function renderApprovals(){
   const box = document.getElementById("approvalList");
   const pending = getPlans("lm_pending_plans");
@@ -508,7 +488,7 @@ function approvePending(i){
   setPlans("lm_pending_plans", pending);
   localStorage.setItem("lm_last_plan", JSON.stringify(p));
   renderApprovals(); loadBudget();
-  say("✅ Plan approved and saved. Execution starts after channel integration.");
+  say("✅ Plan approved and saved in BMS.");
 }
 function rejectPending(i){
   const pending = getPlans("lm_pending_plans");
@@ -554,8 +534,8 @@ function customiseVoice(){
 
 function parseSplit(text){
   const found = [];
-  const names = ["WhatsApp", "Social", "Email", "SMS", "Content"];
-  const labels = { WhatsApp:"WhatsApp Campaigns", Social:"Social Media Campaigns", Email:"Email Campaigns", SMS:"SMS Campaigns", Content:"Content Creation" };
+  const names = ["Stock", "Staff", "Payroll", "Expenses", "Marketing", "Reserve"];
+  const labels = { Stock:"Stock Purchases", Staff:"Staff & Payroll", Payroll:"Staff & Payroll", Expenses:"Expenses", Marketing:"Marketing via SCMS", Reserve:"Reserve" };
   String(text).split("\n").forEach(function(line){
     const m = line.match(/(\d+(?:\.\d+)?)\s*%/);
     if (!m) return;
@@ -566,7 +546,7 @@ function parseSplit(text){
       }
     }
   });
-  return found.length >= 2 ? found : DEFAULT_SPLIT;
+  return found;
 }
 
 /* v86: client-side intent detection — fix for "connect my youtube channel"
@@ -733,36 +713,36 @@ function lmIsPlanCommand(raw){
   return false;
 }
 
-function bmsLocal(table){
-  let out = [];
-  try { for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k && k.indexOf("_" + table) >= 0) { const arr = JSON.parse(localStorage.getItem(k) || "[]"); if (Array.isArray(arr)) out = out.concat(arr); } } } catch(e){}
-  return out;
-}
 function bmsDirectAnswer(cmd){
   const c = (cmd || "").toLowerCase();
   if (!/stock|sale|profit|invoice|attendance|udhaar|receiv|payable|cash/.test(c)) return false;
-  const prods = bmsLocal("bms_products"), invs = bmsLocal("bms_invoices"), purs = bmsLocal("bms_purchases"), exps = bmsLocal("bms_expenses");
-  const today = new Date().toISOString().slice(0, 10), mon = today.slice(0, 7);
-  const fmt = function(n){ return "$" + (Number(n) || 0).toFixed(2); };
+  if (!window.BMS) return false;
+  const prods = BMS.all("products").filter(function(r){ return !r.sample; });
+  const invs = BMS.all("invoices").filter(function(r){ return !r.sample; });
+  const exps = BMS.all("expenses").filter(function(r){ return !r.sample; });
+  const payroll = BMS.all("payroll").filter(function(r){ return !r.sample; });
+  const today = BMS.today(), mon = today.slice(0, 7);
+  const fmt = function(n){ return BMS.money(n); };
   let ans = "";
   if (/low stock|stock/.test(c)) {
     const low = prods.filter(function(p){ return !p.is_service && Number(p.stock_qty) <= Number(p.reorder_level); });
     ans = "Low stock (" + low.length + "): " + (low.length ? low.map(function(p){ return p.name + " (" + p.stock_qty + ")"; }).join(", ") : "none. All stock is above reorder level.");
   } else if (/profit/.test(c)) {
     const inc = invs.filter(function(v){ return (v.sale_date || "").slice(0, 7) === mon; }).reduce(function(a, v){ return a + Number(v.total || 0); }, 0);
-    const cost = purs.filter(function(v){ return (v.purchase_date || "").slice(0, 7) === mon; }).reduce(function(a, v){ return a + Number(v.total || 0); }, 0) + exps.filter(function(v){ return (v.expense_date || "").slice(0, 7) === mon; }).reduce(function(a, v){ return a + Number(v.amount || 0); }, 0);
-    ans = "Profit this month: " + fmt(inc - cost) + " (income " + fmt(inc) + " minus purchases & expenses " + fmt(cost) + ").";
+    const cost = exps.filter(function(v){ return (v.expense_date || "").slice(0, 7) === mon; }).reduce(function(a, v){ return a + Number(v.amount || 0); }, 0)
+      + payroll.reduce(function(a, v){ return a + Number(v.net_pay || 0); }, 0);
+    ans = "Profit this month: " + fmt(inc - cost) + " (income " + fmt(inc) + " minus expenses & payroll " + fmt(cost) + ").";
   } else if (/sale|today/.test(c)) {
     const tlist = invs.filter(function(v){ return (v.sale_date || "").slice(0, 10) === today; });
     ans = "Today's sales: " + fmt(tlist.reduce(function(a, v){ return a + Number(v.total || 0); }, 0)) + " from " + tlist.length + " invoice(s).";
   } else if (/receiv|udhaar|overdue/.test(c)) {
-    ans = "Money to receive from customers: " + fmt(invs.reduce(function(a, v){ return a + (Number(v.total || 0) - Number(v.paid_amount || 0)); }, 0)) + ".";
+    ans = "Money to receive from customers: " + fmt(invs.reduce(function(a, v){ return a + Math.max(0, Number(v.total || 0) - Number(v.paid_amount || 0)); }, 0)) + ".";
   } else if (/payable|to pay/.test(c)) {
-    ans = "Money to pay to suppliers: " + fmt(purs.reduce(function(a, v){ return a + (Number(v.total || 0) - Number(v.paid_amount || 0)); }, 0)) + ".";
+    ans = "Supplier payable is in Suppliers & Billing — open it for the exact balance per supplier.";
   } else if (/invoice/.test(c)) {
-    ans = invs.length ? "Latest invoices: " + invs.slice(0, 3).map(function(v){ return (v.invoice_no || "") + " " + fmt(v.total); }).join(", ") + "." : "No invoices yet. Create one from Sales & Invoices.";
+    ans = invs.length ? "Latest invoices: " + invs.slice(0, 3).map(function(v){ return (v.invoice_no || "") + " " + fmt(v.total); }).join(", ") + "." : "No invoices yet. Create one from Sales & Invoices or POS.";
   } else if (/attendance/.test(c)) {
-    const att = bmsLocal("bms_attendance").filter(function(a){ return a.att_date === today; });
+    const att = BMS.all("attendance").filter(function(a){ return a.att_date === today; });
     ans = "Attendance today: " + att.filter(function(a){ return a.status === "present"; }).length + " present, " + att.filter(function(a){ return a.status === "absent"; }).length + " absent.";
   } else { return false; }
   const panel = document.getElementById("answerText");
@@ -795,7 +775,7 @@ async function runCommand(){
   document.getElementById("directPanel").style.display = "none";
   cmdSay(isPlan ? "🤖 Your AI is preparing your plan..." : "🤖 Answering only what you asked...");
   const biz = myBusiness || {};
-  const prevWork = lmPrevWork(await lmRecentCampaigns(myBusiness && myBusiness.id));
+  const prevWork = lmPrevWork();
   const bizPart = "Business name: " + (lmClean(biz.name, 60) || "not given") + ". Business category/sector: " + (lmClean(biz.sector || biz.category || biz.business_type, 40) || "not given") +
     ". City: " + (lmClean(biz.city, 40) || "not given") + ". Country: " + (lmClean(biz.country, 40) || "not given") + ". ";
   var prompt;
@@ -805,10 +785,10 @@ async function runCommand(){
       "Customer command: " + lmClean(command, 300) + ". Prepaid budget: $" + budget + " for period: " + period + ". " +
       "Previous work (do not repeat it; build on it): " + prevWork + " " +
       "This IS a plan request, so give a practical plan with ONLY these sections: " +
-      "1) Business Growth Analysis. " +
-      "2) Market Trend — same business type, same region: what is working now. " +
-      "3) Budget Recommendation — a clear allocation table with percentage and dollar amount for each: WhatsApp Campaigns, Social Media Campaigns, Email Campaigns, SMS Campaigns, Content Creation. Percentages must total 100%. " +
-      "4) Campaign Plan — what will run, on which channel, to which contacts, and when. " +
+      "1) Business Operations Analysis — sales, stock, staff and accounts. " +
+      "2) Stock & Sales Focus — what to reorder, what is slow, receivables to collect. " +
+      "3) Budget Recommendation — a clear allocation table with percentage and amount for each: Stock Purchases, Staff & Payroll, Expenses, Marketing via SCMS, Reserve. Percentages must total 100%. " +
+      "4) Action Plan inside BMS — POS, Inventory, Accounting, HRMS/Payroll steps and when. Marketing execution itself lives in SCMS, customer follow-up in CMS — say so, do not plan campaigns here. " +
       "5) Expected Result and next steps. " +
       "Be to-the-point with brief elaboration. Max 6 sections, each max 3 short bullets, each bullet 1-2 lines. No long paragraphs, no story, no sections beyond the 5 listed. Budget table must be a real markdown table. Total under 900 words. " +
       "The customer will approve before anything is sent or spent.";
@@ -840,8 +820,8 @@ async function runCommand(){
       };
       const pending = getPlans("lm_pending_plans"); pending.push(currentPlan); setPlans("lm_pending_plans", pending);
       renderApprovals();
-      renderBudget(currentPlan.split, budget);
-      document.getElementById("budgetNote").innerText = "Recommended split from your latest analysis — waiting for your approval.";
+      renderSnapshot();
+      document.getElementById("budgetNote").innerText = "Plan ready below — waiting for your approval. Snapshot above is your current BMS.";
       document.getElementById("planText").innerHTML = (typeof window.renderAiMarkdown === "function" ? window.renderAiMarkdown(data.text) : escapeHtml(data.text));
       document.getElementById("planMsg").innerText = "";
       document.getElementById("planModal").classList.add("open");
@@ -865,8 +845,8 @@ function approvePlan(){
   const approved = getPlans("lm_approved_plans"); approved.push(currentPlan); setPlans("lm_approved_plans", approved);
   localStorage.setItem("lm_last_plan", JSON.stringify(currentPlan));
   renderApprovals(); loadBudget();
-  document.getElementById("planMsg").innerText = "✅ Plan approved and saved. Execution starts after channel integration.";
-  say("✅ Plan approved and saved. Execution starts after channel integration.");
+  document.getElementById("planMsg").innerText = "✅ Plan approved and saved in BMS.";
+  say("✅ Plan approved and saved in BMS.");
   setTimeout(closeModal, 1200);
 }
 function rejectPlan(){
@@ -882,46 +862,23 @@ function rejectPlan(){
 }
 
 async function loadContactsFit(){
-  const { data: { user } } = await sb.auth.getUser();
-  if (!user){ document.getElementById("fitMsg").innerText = "Please sign in first from the main page."; return; }
-  const { data: mem } = await sb.from("team_members").select("business_id, role").eq("auth_user_id", user.id).maybeSingle();
-  let biz = null;
-  if (mem) {
-    const { data: tb } = await sb.from("businesses").select("*").eq("id", mem.business_id).maybeSingle();
-    biz = tb ? [tb] : null;
-  } else {
-    const { data: ob } = await sb.from("businesses").select("*").eq("auth_user_id", user.id);
-    biz = ob;
-  }
-  if (!biz || biz.length === 0){ document.getElementById("fitMsg").innerText = "Business profile not found. Please complete your profile on the main page first."; return; }
-  myBusiness = biz.find(x => x.id === localStorage.getItem("lm_business_id")) || biz[0];
-  const { data: contacts } = await sb.from("contacts").select("phone, email, opt_in").eq("business_id", myBusiness.id).limit(100000);
-  const list = contacts || [];
-  const total = list.length;
-  const optin = list.filter(c => c.opt_in).length;
-  const withPhone = list.filter(c => c.phone && String(c.phone).replace(/\D/g, "").length >= 7).length;
-  const withEmail = list.filter(c => c.email && String(c.email).indexOf("@") > 0).length;
-  const waFit = list.filter(c => c.opt_in && c.phone && String(c.phone).replace(/\D/g, "").length >= 7).length;
-  const smsFit = withPhone;
-  const emailFit = list.filter(c => c.opt_in && c.email && String(c.email).indexOf("@") > 0).length;
-  document.getElementById("fitTotal").innerText = total;
-  document.getElementById("fitOptin").innerText = optin;
-  document.getElementById("fitPhone").innerText = withPhone;
-  document.getElementById("fitEmail").innerText = withEmail;
-  const rows = [
-    ["WhatsApp Campaigns", waFit],
-    ["SMS Campaigns", smsFit],
-    ["Email Campaigns", emailFit],
-    ["Social Media Campaigns", total]
-  ];
-  document.getElementById("fitList").innerHTML = rows.map(function(r){
-    const pct = total ? Math.round(r[1] * 100 / total) : 0;
-    return '<div class="bar-row"><div class="bar-label"><span>' + r[0] + '</span><b>' + r[1] + ' / ' + total + ' (' + pct + '%)</b></div>' +
-      '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%"></div></div></div>';
-  }).join("");
-  document.getElementById("fitMsg").innerText = total
-    ? "Out of your " + total + " contacts, " + waFit + " are ready for WhatsApp, " + emailFit + " for Email and " + smsFit + " for SMS."
-    : "No contacts yet. Add contacts with customer permission, or upload your data — it will auto-filter here.";
+  renderSnapshot();
+  try {
+    const { data: { user } } = await sb.auth.getUser();
+    if (!user){ const e=document.getElementById("fitMsg"); if(e) e.innerText = "Sign in to sync your business account. Device records above still work."; return; }
+    const { data: mem } = await sb.from("team_members").select("business_id, role").eq("auth_user_id", user.id).maybeSingle();
+    let biz = null;
+    if (mem) {
+      const { data: tb } = await sb.from("businesses").select("*").eq("id", mem.business_id).maybeSingle();
+      biz = tb ? [tb] : null;
+    } else {
+      const { data: ob } = await sb.from("businesses").select("*").eq("auth_user_id", user.id);
+      biz = ob;
+    }
+    if (!biz || biz.length === 0) return;
+    myBusiness = biz.find(x => x.id === localStorage.getItem("lm_business_id")) || biz[0];
+    renderSnapshot();
+  } catch(e) {}
 }
 
 
@@ -975,10 +932,10 @@ async function executeVoiceManage(){
       return;
     }
     // Navigation
-    const pages = {dashboard:"/dashboard.html",command:"/command.html",integrations:"/integrations.html",contacts:"/contacts.html",composer:"/composer.html",campaigns:"/campaigns.html",planner:"/planner.html",approvals:"/approvals.html",inbox:"/inbox.html",channels:"/channels.html",reports:"/reports.html",reviews:"/reviews.html",services:"/services.html",subscription:"/subscription.html",checkout:"/checkout.html",team:"/team.html",agency:"/agency.html",guide:"/guide.html",faq:"/faq.html"};
+    const pages = {dashboard:"/dashboard.html",command:"/command.html",integrations:"/integrations.html",suppliers:"/contacts.html",sales:"/campaigns.html",invoices:"/campaigns.html",inventory:"/inventory.html",stock:"/inventory.html",pos:"/pos.html",accounting:"/accounting.html",hrms:"/hrms.html",payroll:"/payroll.html",booking:"/booking.html",branches:"/branches.html",support:"/support-desk.html",approvals:"/approvals.html",reports:"/reports.html",reviews:"/reviews.html",subscription:"/subscription.html",checkout:"/checkout.html",team:"/team.html",agency:"/agency.html",guide:"/guide.html",faq:"/faq.html"};
     if (/^(open|go to|kholo|chalao)\b/.test(c)){
       for (const k in pages){ if (c.indexOf(k) >= 0){ vmSay("Opening " + k + "..."); location.href = pages[k]; return; } }
-      vmSay("Which page should I open? For example: open contacts."); return;
+      vmSay("Which page should I open? For example: open inventory."); return;
     }
     const biz = await vmBusiness();
     if (!biz){ vmSay("Business profile not found. Please complete your profile on the main page first."); return; }
@@ -998,38 +955,22 @@ async function executeVoiceManage(){
     if (c.indexOf("team") >= 0 && (c.indexOf("add") >= 0 || c.indexOf("dalo") >= 0 || c.indexOf("invite") >= 0 || c.indexOf("shamil") >= 0)){
       if (!email){ vmSay("Please say the team member email, for example: add team member ali@example.com as manager."); return; }
       const role = c.indexOf("manager") >= 0 ? "manager" : (c.indexOf("viewer") >= 0 ? "viewer" : "agent");
-      const _seatAddon = (Array.isArray(biz.addons) ? biz.addons : []).find(a => a.id === "seat");
-      const _paidSeats = _seatAddon && !(_seatAddon.expires_at && new Date(_seatAddon.expires_at) < new Date()) ? (_seatAddon.qty || 1) : 0;
-      const included = biz.billing_mode === "free" ? 999 : (biz.plan === "trial" ? 3 : 1 + _paidSeats);
-      const { count } = await sb.from("team_members").select("id", { count: "exact", head: true }).eq("business_id", biz.id);
-      if (1 + (count || 0) >= included){ vmSay("Seat limit reached (" + included + " seats). Buy Extra Team Seat from Services to add more employees."); return; }
+      /* Unlimited team users in every package — no seat limit. */
       const { error } = await sb.from("team_members").insert({ business_id: biz.id, email: email, role: role, invited_by: user.id });
       if (error){ vmSay("Could not invite: " + error.message); return; }
       vmSay("✅ Invite created for " + email + " as " + role + ". Send them the join link from the Team page."); return;
     }
-    // Contact add
+    // Customer contact add lives in CMS, not BMS
     if (c.indexOf("contact") >= 0 && (c.indexOf("add") >= 0 || c.indexOf("dalo") >= 0 || c.indexOf("shamil") >= 0)){
-      const phoneM = raw.match(/(\+?\d[\d\s-]{6,}\d)/);
-      const phone = phoneM ? phoneM[1].replace(/[\s-]/g, "") : "";
-      let name = raw.replace(/add contact|contact dalo|contact shamil karo|contact/gi, "").replace(phoneM ? phoneM[1] : "", "").trim();
-      if (!name || !phone){ vmSay("Please say name and phone, for example: add contact Ahmed 03001234567."); return; }
-      const row = { business_id: biz.id, name: name, phone: phone, sms_number: "", email: email || "", city: "", tags: "", opt_in: false };
-      const { error } = await sb.from("contacts").insert([row]);
-      if (error){ vmSay("Error: " + error.message); return; }
-      vmSay("✅ Contact added: " + name + " " + phone + "."); loadContactsFit(); return;
+      vmSay("Customer contacts live in CMS — open CMS from the Branleash Hub to add and follow up customers. BMS keeps suppliers and billing records.");
+      return;
     }
-    // Campaign pause/resume latest
-    if (c.indexOf("campaign") >= 0 && (c.indexOf("pause") >= 0 || c.indexOf("roko") >= 0 || c.indexOf("resume") >= 0 || c.indexOf("chalao") >= 0 || c.indexOf("start") >= 0)){
-      const pause = c.indexOf("pause") >= 0 || c.indexOf("roko") >= 0;
-      const { data: camps } = await sb.from("campaigns").select("*").eq("business_id", biz.id).order("created_at", { ascending: false }).limit(1);
-      if (!camps || !camps.length){ vmSay("No campaign found."); return; }
-      const camp = camps[0];
-      const status = pause ? "paused" : (camp.scheduled_at ? "scheduled" : "queued");
-      const { error } = await sb.from("campaigns").update({ status: status }).eq("id", camp.id);
-      if (error){ vmSay("Error: " + error.message); return; }
-      vmSay(pause ? "⏸ Campaign paused. You can resume it anytime." : "▶ Campaign resumed!"); return;
+    // Campaigns live in SCMS, not BMS
+    if (c.indexOf("campaign") >= 0){
+      vmSay("Campaigns live in SCMS — open SCMS from the Branleash Hub to pause or resume a campaign. BMS runs sales, stock, staff and accounts.");
+      return;
     }
-    vmSay("I did not understand that command. Try: add team member, add contact, pause campaign, budget 200 monthly, language urdu, or open contacts.");
+    vmSay("I did not understand that command. Try: add team member, low stock, today sales, budget 200 monthly, language urdu, or open inventory.");
   } catch(e){ vmSay("Error: " + (e && e.message ? e.message : e)); }
 }
 
@@ -1050,6 +991,6 @@ loadContactsFit();
   } catch(e) {}
 })();
 </script>
-<script src="/support.js?v=bms12"></script>
+<script src="/support.js?v=bms13"></script>
 <script src="branleash-hub.js" defer></script><script>if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(function(){});}</script></body>
 </html>

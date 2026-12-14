@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><link rel="manifest" href="/manifest.json?v=bmsv12"><link rel="icon" href="/favicon.ico?v=bmsv12" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v12"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v12"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v12">
+<html lang="en"><head><link rel="manifest" href="/manifest.json?v=bmsv13"><link rel="icon" href="/favicon.ico?v=bmsv13" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v13"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v13"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v13">
 <meta charset="utf-8"><meta name="description" content="Branleash BMS — Business Management System by HiFive Matrix: HRMS, accounting, inventory, POS, booking, payroll, support and branches, in your own language.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0a7d4f">
@@ -22,7 +22,7 @@
 input,select,textarea{font-family:Arial,sans-serif}
 @media(max-width:760px){.sidebar{position:fixed;bottom:0;left:0;right:0;width:auto;flex-direction:row;overflow-x:auto;padding:8px;z-index:50}
 .sidebar .brand,.sidebar .brandsub,.logout{display:none}.sidebar a{white-space:nowrap;padding:9px 11px}
-.main{padding:16px 14px 90px}}</style><script src="/conn.js?v=bms12"></script><script src="/media.js?v=bms12"></script><script src="/world-channels.js?v=bms12"></script><script src="/bms.js?v=bms12"></script></head>
+.main{padding:16px 14px 90px}}</style><script src="/conn.js?v=bms13"></script><script src="/media.js?v=bms13"></script><script src="/world-channels.js?v=bms13"></script><script src="/bms.js?v=bms13"></script></head>
 <body><div class="layout"><div class="sidebar">
 <div class="brand">🌿 Branleash</div>
 <div class="brandsub">BMS · Business Management<br>Business, On Your Command.</div>
@@ -31,7 +31,6 @@ input,select,textarea{font-family:Arial,sans-serif}
 <a href="/modules.html" data-i18n="nav_modules">🧩 Modules</a>
 <a href="/contacts.html" data-i18n="nav_contacts">👥 Suppliers & Billing</a>
 
-<a href="/services.html" data-i18n="nav_services">📦 Products & Services</a>
 <a href="/inventory.html" data-i18n="nav_channels">📦 Inventory</a>
 <a href="/pos.html" data-i18n="nav_pos">🛒 Point of Sale (POS)</a>
 <a href="/accounting.html" class="active" aria-current="page" data-i18n="nav_accounting">🧮 Accounting</a>
@@ -62,23 +61,14 @@ input,select,textarea{font-family:Arial,sans-serif}
 <button type="button" class="tab" id="tabLed" onclick="showTab('led')"><span data-i18n="bms_ledger">Ledger</span> / <span data-i18n="bms_journal">Journal</span></button>
 <button type="button" class="tab" id="tabExp" onclick="showTab('exp')"><span data-i18n="bms_expenses">Expenses</span></button>
 <button type="button" class="tab" id="tabSum" onclick="showTab('sum')"><span data-i18n="bms_profit_loss">Profit & loss</span></button></div>
-<div class="panel" id="paneInv"><h3 data-i18n="bms_new_invoice">New invoice</h3>
-<div class="addrow"><input id="iCust" data-i18n-ph="bms_customer" placeholder="Customer"><input id="iPhone" data-i18n-ph="bms_phone" placeholder="Phone">
-<input id="iDate" type="date"><input id="iDue" type="date"></div>
-<div class="addrow"><input id="iSub" type="number" data-i18n-ph="bms_subtotal" placeholder="Subtotal" oninput="invCalc()">
-<input id="iDisc" type="number" data-i18n-ph="bms_discount" placeholder="Discount" oninput="invCalc()">
-<input id="iTaxRate" type="number" data-i18n-ph="bms_tax_rate" placeholder="Tax %" oninput="invCalc()">
-<input id="iPaid" type="number" data-i18n-ph="bms_paid" placeholder="Paid" oninput="invCalc()">
-<select id="iMethod"><option value="cash">Cash</option><option value="card">Card</option><option value="bank">Bank</option><option value="credit">Credit</option></select>
-<button type="button" class="mainbtn" id="iAdd">🧾 <span data-i18n="bms_add">Add</span></button></div>
-<div id="iCalc" style="font-weight:bold"></div><p class="meta" id="iMsg"></p>
-<div class="addrow"><button type="button" class="tab" onclick="exportInv()">⬇️ <span data-i18n="bms_export_csv">Export CSV</span></button>
-<span class="soon"><span data-i18n="bms_fbr">FBR e-invoicing (Pakistan)</span> · <span data-i18n="bms_coming_soon">Coming Soon</span></span> <span class="soon">🏦 <span data-i18n="bms_bank_feeds">Bank feeds</span> · <span data-i18n="bms_coming_soon">Coming Soon</span></span></div>
+<div class="panel" id="paneInv"><h3 data-i18n="bms_sales_invoices">Sales &amp; invoices</h3>
+<p class="meta">Invoices have one home in BMS: <b>Sales &amp; Invoices</b> creates and lists every invoice (POS sales included). Accounting only summarises them here — no second invoice list, no duplicate records.</p>
+<div id="invSummary" style="line-height:2"></div>
+<p><a class="mainbtn" style="display:inline-block;text-decoration:none;padding:11px 20px" href="/campaigns.html">🧾 <span data-i18n="bms_sales_invoices">Sales &amp; Invoices</span></a>
+<a class="tab" style="display:inline-block;text-decoration:none;padding:11px 20px" href="/pos.html">🛒 <span data-i18n="nav_pos">Point of Sale (POS)</span></a></p>
+<div class="addrow"><span class="soon"><span data-i18n="bms_fbr">FBR e-invoicing (Pakistan)</span> · <span data-i18n="bms_coming_soon">Coming Soon</span></span> <span class="soon">🏦 <span data-i18n="bms_bank_feeds">Bank feeds</span> · <span data-i18n="bms_coming_soon">Coming Soon</span></span></div>
 <p class="meta" data-i18n="bms_fbr_hint">Not live yet — FBR submission connects after company registration and FBR approval. Your invoices work normally today.</p>
-<div style="overflow-x:auto"><table class="tbl"><thead><tr><th data-i18n="bms_invoice_no">Invoice no.</th>
-<th data-i18n="bms_customer">Customer</th><th data-i18n="bms_invoice_date">Date</th><th data-i18n="bms_total">Total</th>
-<th data-i18n="bms_paid">Paid</th><th data-i18n="bms_balance">Balance</th><th data-i18n="bms_status">Status</th><th></th></tr></thead>
-<tbody id="invBody"></tbody></table></div><div id="invPrint"></div></div>
+</div>
 <div class="panel" id="paneLed" style="display:none"><h3 data-i18n="bms_journal">Journal entries</h3>
 <div class="addrow"><input id="jDate" type="date"><input id="jDebit" placeholder="Debit account">
 <input id="jCredit" placeholder="Credit account"><input id="jAmt" type="number" data-i18n-ph="bms_total" placeholder="Amount">
@@ -132,48 +122,11 @@ function kpis(){var t=totals();
  +'<div class="stat"><b>'+M(t.receivable)+'</b><span data-i18n="bms_to_receive">Money to receive</span></div>'
  +'<div class="stat"><b>'+M(t.expenses)+'</b><span data-i18n="bms_expenses">Expenses</span></div>'
  +'<div class="stat"><b>'+M(t.profit)+'</b><span data-i18n="bms_profit">Profit</span></div>';BMS.applyLang();}
-function invCalc(){var sub=Math.max(0,num("iSub")),disc=Math.max(0,Math.min(sub,num("iDisc"))),tax=Math.round((sub-disc)*Math.max(0,Math.min(100,num("iTaxRate")))/100);
- var total=Math.max(0,sub-disc+tax),paid=Math.max(0,Math.min(total,num("iPaid")));
- document.getElementById("iCalc").innerHTML=T("bms_subtotal","Subtotal")+": "+M(sub)+" − "+T("bms_discount","Discount")+": "+M(disc)
- +" + "+T("bms_tax","Tax")+": "+M(tax)+" = <b>"+T("bms_total","Total")+": "+M(total)+"</b> · "+T("bms_balance","Balance")+": "+M(total-paid);
- return {sub:sub,disc:disc,tax:tax,total:total,paid:paid};}
-function renderInv(){document.getElementById("invBody").innerHTML=inv.all().map(function(r){
- var bal=(parseFloat(r.total)||0)-(parseFloat(r.paid_amount)||0);
- return "<tr><td>"+esc(r.invoice_no)+"</td><td>"+esc(r.customer_name)+(r.sample?' <span class="soon">sample</span>':"")
- +"</td><td>"+esc(r.sale_date)+"</td><td>"+M(r.total)+"</td><td>"+M(r.paid_amount)+"</td><td>"+M(bal)
- +"</td><td><b>"+esc(r.status)+"</b></td><td>"
- +(bal>0?'<button type="button" class="tab" onclick="markPaid(\''+r.id+'\')">💵 <span data-i18n="bms_paid">Paid</span></button> ':"")
- +'<button type="button" class="tab" onclick="printInv(\''+r.id+'\')">🖨️</button> '
- +'<button type="button" class="tab" onclick="delInv(\''+r.id+'\')">🗑️</button></td></tr>';}).join("")
- ||'<tr><td colspan="8"><span data-i18n="bms_no_records">No records yet.</span></td></tr>';kpis();BMS.applyLang();}
-async function markPaid(id){var r=inv.all().filter(function(x){return x.id===id;})[0];if(!r)return;
- var bal=Math.max(0,(parseFloat(r.total)||0)-(parseFloat(r.paid_amount)||0));
- var ok=await BMS.confirmCalc(T("bms_paid","Paid")+" · "+r.invoice_no,
-  esc(r.customer_name)+"<br>"+T("bms_total","Total")+": <b>"+M(r.total)+"</b><br>"+T("bms_balance","Balance")+": <b>"+M(bal)+"</b>",T("bms_confirm","Confirm"));
- if(!ok)return;
- inv.update(id,{paid_amount:r.total,status:"paid"});renderInv();}
-function delInv(id){if(confirm(T("bms_confirm_delete","Delete this record?"))){inv.remove(id);renderInv();}}
-function printInv(id){var r=inv.all().filter(function(x){return x.id===id;})[0];if(!r)return;
- var items=[];try{items=JSON.parse(r.items_json||"[]");}catch(e){}
- document.getElementById("invPrint").innerHTML='<div class="panel"><h3>🧾 '+esc(r.invoice_no)+" — "+esc(r.customer_name)+"</h3>"
- +items.map(function(i){return "<p>"+esc(i.name)+" × "+i.qty+" = "+M(i.qty*i.price)+"</p>";}).join("")
- +"<p>"+T("bms_subtotal","Subtotal")+": "+M(r.subtotal)+"<br>"+T("bms_discount","Discount")+": "+M(r.discount)
- +"<br>"+T("bms_tax","Tax")+": "+M(r.tax)+"<br><b>"+T("bms_total","Total")+": "+M(r.total)+"</b>"
- +"<br>"+T("bms_paid","Paid")+": "+M(r.paid_amount)+"</p>"
- +'<button type="button" class="tab noprint" onclick="window.print()">🖨️ '+T("bms_print","Print")+"</button></div>";}
-document.getElementById("iAdd").onclick=async function(){var c=invCalc();
- if(!val("iCust").trim()||c.total<=0){BMS.msg(document.getElementById("iMsg"),"⚠️ "+T("bms_customer","Customer")+" / "+T("bms_total","Total"),false);return;}
- var no="INV-"+Date.now().toString(36).toUpperCase().slice(-6)+Math.floor(Math.random()*90+10);
- var ok=await BMS.confirmCalc(T("bms_new_invoice","New invoice")+" "+no,
-  esc(val("iCust"))+"<br>"+T("bms_total","Total")+": <b>"+M(c.total)+"</b><br>"+T("bms_paid","Paid")+": "+M(c.paid)
-  +"<br>"+T("bms_balance","Balance")+": "+M(c.total-c.paid),T("bms_confirm","Confirm"));
- if(!ok)return;
- inv.add({invoice_no:no,customer_name:val("iCust"),customer_phone:val("iPhone"),sale_date:val("iDate")||BMS.today(),
-  due_date:val("iDue"),subtotal:c.sub,discount:c.disc,tax:c.tax,total:c.total,paid_amount:c.paid,
-  payment_method:val("iMethod"),status:c.paid>=c.total?"paid":(c.paid>0?"partly_paid":"unpaid"),channel:"invoice"});
- BMS.msg(document.getElementById("iMsg"),"✅ "+T("bms_saved","Saved."));renderInv();};
-function exportInv(){BMS.csv("invoices.csv",["Invoice","Customer","Date","Subtotal","Discount","Tax","Total","Paid","Balance","Status"],
- inv.all().map(function(r){return[r.invoice_no,r.customer_name,r.sale_date,r.subtotal,r.discount,r.tax,r.total,r.paid_amount,(r.total-r.paid_amount),r.status];}));}
+function renderInv(){var t=totals();var n=inv.all().filter(function(r){return !r.sample;}).length;
+ document.getElementById("invSummary").innerHTML=n+" × "+T("bms_sales_invoices","Invoices")
+ +"<br>"+T("bms_income","Income")+": <b>"+M(t.income)+"</b> · "+T("bms_paid","Paid")+": <b>"+M(t.received)+"</b>"
+ +"<br>"+T("bms_to_receive","Money to receive")+": <b>"+M(t.receivable)+"</b> · "+T("bms_tax","Tax")+": <b>"+M(t.tax)+"</b>";
+ kpis();BMS.applyLang();}
 function renderJournal(){document.getElementById("jBody").innerHTML=jr.all().map(function(r){
  return "<tr><td>"+esc(r.entry_date)+"</td><td>"+esc(r.debit_account)+"</td><td>"+esc(r.credit_account)+"</td><td>"+M(r.amount)
  +"</td><td>"+esc(r.narration)+'</td><td><button type="button" class="tab" onclick="delJr(\''+r.id+'\')">🗑️</button></td></tr>';}).join("");
@@ -205,10 +158,10 @@ function renderSum(){var t=totals();
 BMS.crud(document.getElementById("accCrud"),{collection:"accounts",
  seed:[{code:"1000",name:"Cash",account_type:"asset"},{code:"4000",name:"Sales",account_type:"income"},{code:"5000",name:"Expenses",account_type:"expense"}],
  fields:[{k:"code",label:"Code"},{k:"name",label:"Name"},{k:"account_type",label:"Type",type:"select",options:["asset","liability","income","expense","equity"]}]});
-document.getElementById("iDate").value=BMS.today();document.getElementById("jDate").value=BMS.today();document.getElementById("xDate").value=BMS.today();
-sampleBar();invCalc();renderInv();renderExp();inv.pull(renderInv);exp.pull(renderExp);jr.pull(renderJournal);
+document.getElementById("jDate").value=BMS.today();document.getElementById("xDate").value=BMS.today();
+sampleBar();renderInv();renderExp();inv.pull(renderInv);exp.pull(renderExp);jr.pull(renderJournal);
 
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(function(){});}</script>
-<script src="/lang.js?v=bms12"></script><script src="/support.js?v=bms12"></script>
+<script src="/lang.js?v=bms13"></script><script src="/support.js?v=bms13"></script>
 <script src="branleash-hub.js" defer></script></body></html>

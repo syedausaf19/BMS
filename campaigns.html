@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><link rel="manifest" href="/manifest.json?v=bmsv12"><link rel="icon" href="/favicon.ico?v=bmsv12" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v12"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v12"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v12">
+<head><link rel="manifest" href="/manifest.json?v=bmsv13"><link rel="icon" href="/favicon.ico?v=bmsv13" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v13"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v13"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v13">
 <meta charset="utf-8">
 <meta name="description" content="Branleash BMS — Business Management System by HiFive Matrix: HRMS, accounting, inventory, POS, booking, payroll, support and branches, in your own language.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#0a7d4f">
   
 <title>Sales & Invoices — BMS</title>
-<script src="/lang.js?v=bms12"></script>
+<script src="/lang.js?v=bms13"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   * { box-sizing: border-box; }
@@ -158,7 +158,7 @@ button:has(>img[src*="s2/favicons"]) img{width:20px!important;height:20px!import
 h1 img[src*="s2/favicons"],h3 img[src*="s2/favicons"],b img[src*="s2/favicons"]{vertical-align:-4px!important}
 label img[src*="s2/favicons"]{vertical-align:-3px!important}
 </style>
-<script src="/conn.js?v=bms12"></script><script src="/media.js?v=bms12"></script><script src="/world-channels.js?v=bms12"></script><script src="/bms.js?v=bms12"></script></head>
+<script src="/conn.js?v=bms13"></script><script src="/media.js?v=bms13"></script><script src="/world-channels.js?v=bms13"></script><script src="/bms.js?v=bms13"></script></head>
 <body>
 <div class="layout">
   <div class="sidebar">
@@ -169,7 +169,6 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
 <a href="/modules.html" data-i18n="nav_modules">🧩 Modules</a>
 <a href="/contacts.html" data-i18n="nav_contacts">👥 Suppliers & Billing</a>
 
-<a href="/services.html" data-i18n="nav_services">📦 Products & Services</a>
 <a href="/inventory.html" data-i18n="nav_channels">📦 Inventory</a>
 <a href="/pos.html" data-i18n="nav_pos">🛒 Point of Sale (POS)</a>
 <a href="/accounting.html" data-i18n="nav_accounting">🧮 Accounting</a>
@@ -245,7 +244,7 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
       <div id="invList"></div>
     </div>
     <div class="prevnext">
-      <a href="/cart.html" data-i18n="bms_pos">🛒 Point of Sale (POS)</a>
+      <a href="/pos.html" data-i18n="bms_pos">🛒 Point of Sale (POS)</a>
       <a href="/contacts.html" data-i18n="bms_ledger">👥 Suppliers &amp; billing ledger</a>
     </div>
   </div>
@@ -537,7 +536,7 @@ loadInvoices();
   }catch(e){}
 })();
 </script>
-<script src="/support.js?v=bms12"></script>
+<script src="/support.js?v=bms13"></script>
 <script>
 // PWA: register service worker + Install App button
 if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/sw.js").catch(function(){}); }

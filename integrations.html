@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><link rel="manifest" href="/manifest.json?v=bmsv12"><link rel="icon" href="/favicon.ico?v=bmsv12" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v12"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v12"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v12">
+<head><link rel="manifest" href="/manifest.json?v=bmsv13"><link rel="icon" href="/favicon.ico?v=bmsv13" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v13"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v13"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v13">
 <meta charset="utf-8">
 <meta name="description" content="Branleash BMS — Business Management System by HiFive Matrix: HRMS, accounting, inventory, POS, booking, payroll, support and branches, in your own language.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#0a7d4f">
   
 <title>Integrations — BMS</title>
-<script src="/lang.js?v=bms12"></script>
+<script src="/lang.js?v=bms13"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   * { box-sizing: border-box; }
@@ -147,7 +147,7 @@ button:has(>img[src*="s2/favicons"]) img{width:20px!important;height:20px!import
 h1 img[src*="s2/favicons"],h3 img[src*="s2/favicons"],b img[src*="s2/favicons"]{vertical-align:-4px!important}
 label img[src*="s2/favicons"]{vertical-align:-3px!important}
 </style>
-<script src="/conn.js?v=bms12"></script><script src="/media.js?v=bms12"></script><script src="/world-channels.js?v=bms12"></script><script src="/bms.js?v=bms12"></script></head>
+<script src="/conn.js?v=bms13"></script><script src="/media.js?v=bms13"></script><script src="/world-channels.js?v=bms13"></script><script src="/bms.js?v=bms13"></script></head>
 <body>
 <div class="layout">
   <div class="sidebar">
@@ -158,7 +158,6 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
 <a href="/modules.html" data-i18n="nav_modules">🧩 Modules</a>
 <a href="/contacts.html" data-i18n="nav_contacts">👥 Suppliers & Billing</a>
 
-<a href="/services.html" data-i18n="nav_services">📦 Products & Services</a>
 <a href="/inventory.html" data-i18n="nav_channels">📦 Inventory</a>
 <a href="/pos.html" data-i18n="nav_pos">🛒 Point of Sale (POS)</a>
 <a href="/accounting.html" data-i18n="nav_accounting">🧮 Accounting</a>
@@ -190,7 +189,7 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
     <div class="panel">
       <h3>🔌 Your Connections</h3>
       <p class="meta" id="planLine">Loading your plan...</p>
-      <p class="meta">Connect your messaging channels and your own AI here. Everything runs inside your business account only — your data never mixes with other businesses.</p>
+      <p class="meta">Connect your own AI and business tools here. Messaging channels live in SCMS, customer follow-up in CMS. Everything runs inside your business account only — your data never mixes with other businesses.</p>
     </div>
 
     <div class="panel" id="blFolderPanel" style="border:2px solid #0a7d4f;">
@@ -224,111 +223,22 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
     </div>
 
     <div class="panel">
-      <h3>💬 Messaging Channels</h3>
-    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;">
-      <div class="logo-card" style="border:1px solid #e0e0e0;border-radius:12px;padding:18px;background:#fafafa;">
-        <img src="https://www.google.com/s2/favicons?domain=whatsapp.com&sz=128" alt="WhatsApp" width="48" height="48" style="border-radius:12px;">
-        <b style="font-size:17px;">WhatsApp</b> <span id="waBadge" style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:bold;background:#f5f5f5;color:#666;border:1px solid #999;">Not connected</span>
-        <p class="meta" style="margin:8px 0 12px;">Send campaigns and reply to customers from your own verified WhatsApp business number.</p>
-        <p class="meta" id="waStatus" style="margin:0 0 10px;"></p><button type="button" id="waBtn" onclick="connectWhatsApp()" style="width:auto;padding:11px 22px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Connect WhatsApp</button> <button type="button" id="waDisc" onclick="disconnectChannel('whatsapp')" style="display:none;width:auto;padding:11px 18px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Disconnect</button>
+      <h3>🏢 BMS Business Connections</h3>
+      <p class="meta">These connect after company registration and approvals — honestly labelled, never fake-live. Your BMS work (POS, stock, accounts, payroll) runs normally today.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;">
+        <div class="logo-card" style="border:1px solid #e0e0e0;border-radius:12px;padding:18px;background:#fafafa;"><b style="font-size:17px;">🧾 FBR e-invoicing (Pakistan)</b> <span style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:bold;background:#fff3cd;color:#8a6d00;border:1px solid #f5a623;">Coming Soon</span><p class="meta" style="margin:8px 0 0;">Connects after company registration and FBR approval.</p></div>
+        <div class="logo-card" style="border:1px solid #e0e0e0;border-radius:12px;padding:18px;background:#fafafa;"><b style="font-size:17px;">🏦 Bank feeds</b> <span style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:bold;background:#fff3cd;color:#8a6d00;border:1px solid #f5a623;">Coming Soon</span><p class="meta" style="margin:8px 0 0;">Bank statement import and reconciliation after bank connection.</p></div>
+        <div class="logo-card" style="border:1px solid #e0e0e0;border-radius:12px;padding:18px;background:#fafafa;"><b style="font-size:17px;">📷 Barcode scanner</b> <span style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:bold;background:#fff3cd;color:#8a6d00;border:1px solid #f5a623;">Coming Soon</span><p class="meta" style="margin:8px 0 0;">Scan-to-bill at POS and stock-in. Manual SKU entry works today in Inventory.</p></div>
+        <div class="logo-card" style="border:1px solid #e0e0e0;border-radius:12px;padding:18px;background:#fafafa;"><b style="font-size:17px;">💳 Card terminal</b> <span style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:bold;background:#fff3cd;color:#8a6d00;border:1px solid #f5a623;">Coming Soon</span><p class="meta" style="margin:8px 0 0;">Card payments at POS after payment-processor connection. Cash and credit work today.</p></div>
+        <div class="logo-card" style="border:1px solid #e0e0e0;border-radius:12px;padding:18px;background:#fafafa;"><b style="font-size:17px;">🖐️ Biometric attendance</b> <span style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:bold;background:#fff3cd;color:#8a6d00;border:1px solid #f5a623;">Coming Soon</span><p class="meta" style="margin:8px 0 0;">Fingerprint/face devices for HRMS attendance. Manual attendance works today.</p></div>
+        <div class="logo-card" style="border:1px solid #e0e0e0;border-radius:12px;padding:18px;background:#fafafa;"><b style="font-size:17px;">☁️ Cloud backup</b> <span style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:bold;background:#fff3cd;color:#8a6d00;border:1px solid #f5a623;">Coming Soon</span><p class="meta" style="margin:8px 0 0;">Optional, customer-paid backup of your business folder. Without backup, a lost device can mean lost local files — backup is your choice, price and approval shown before any charge.</p></div>
       </div>
-      <div class="logo-card" style="border:1px solid #e0e0e0;border-radius:12px;padding:18px;background:#fafafa;">
-        <img src="https://www.google.com/s2/favicons?domain=messenger.com&sz=128" alt="Messenger" width="48" height="48" style="border-radius:12px;">
-        <div><b style="font-size:17px;">Messenger</b> <span id="msBadge" style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:bold;background:#f5f5f5;color:#666;border:1px solid #999;">Not connected</span></div>
-        <p class="meta" style="margin:8px 0 12px;">Reply to Facebook Page messages and comment-to-DM in the 24-hour window.</p>
-        <p class="meta" id="msStatus" style="margin:0 0 10px;"></p><button type="button" onclick="connectMetaPages()" style="width:auto;padding:11px 22px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Connect Messenger</button> <button type="button" id="msDisc" onclick="disconnectChannel('messenger')" style="display:none;width:auto;padding:11px 18px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Disconnect</button>
-      </div>
-      <div class="logo-card" style="border:1px solid #e0e0e0;border-radius:12px;padding:18px;background:#fafafa;">
-        <div style="font-size:30px;">✉️</div>
-        <b style="font-size:17px;">Email</b> <span id="emBadge" style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:bold;background:#f5f5f5;color:#666;border:1px solid #999;">Not connected</span>
-        <p class="meta" style="margin:8px 0 12px;">Send email campaigns from your business address with delivery tracking.</p>
-        <p class="meta" id="emStatus" style="margin:0 0 10px;"></p><button type="button" onclick="wizQuick('email')" style="width:auto;padding:11px 22px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Connect Email</button> <button type="button" id="emDisc" onclick="wizDisconnectChannel('email')" style="display:none;width:auto;padding:11px 18px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Disconnect</button>
-      </div>
-      <div class="logo-card" style="border:1px solid #e0e0e0;border-radius:12px;padding:18px;background:#fafafa;">
-        <div style="font-size:30px;">📱</div>
-        <b style="font-size:17px;">SMS</b> <span style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:bold;background:#fff3cd;color:#8a6d00;border:1px solid #f5a623;">Coming Soon / On Demand</span>
-        <p class="meta" style="margin:8px 0 12px;">Send SMS campaigns in your country with your own sender ID (mask).</p>
-        <button type="button" onclick="showInfo('sms')" style="width:auto;padding:11px 22px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Connect SMS</button>
-      </div>
-    </div>
-    </div>
-
-    <div class="panel">
-      <h3>📱 Social Media & Website</h3>
-      <p class="meta">Connect every social account and your own website here. Posts are planned in the Planner; comments and messages arrive in your Social Inbox.</p>
-    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;">
-      <div class="logo-card" style="border:1px solid #e0e0e0;border-radius:12px;padding:18px;background:#fafafa;">
-        <img src="https://www.google.com/s2/favicons?domain=facebook.com&sz=128" alt="Facebook" width="48" height="48" style="border-radius:12px;">
-        <b style="font-size:17px;">Facebook</b> <span id="fbBadge" style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;background:#eee;color:#666;">Not connected</span>
-        <p class="meta" style="margin:8px 0 12px;">Page posts, Messenger replies and comment-to-DM.</p>
-        <button type="button" onclick="connectMetaPages()" style="width:auto;padding:11px 22px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Connect Facebook</button> <button type="button" id="fbDisc" onclick="disconnectChannel('facebook')" style="display:none;width:auto;padding:11px 18px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Disconnect</button>
-      </div>
-      <div class="logo-card" style="border:1px solid #e0e0e0;border-radius:12px;padding:18px;background:#fafafa;">
-        <img src="https://www.google.com/s2/favicons?domain=instagram.com&sz=128" alt="Instagram" width="48" height="48" style="border-radius:12px;">
-        <b style="font-size:17px;">Instagram</b> <span id="igBadge" style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;background:#eee;color:#666;">Not connected</span>
-        <p class="meta" style="margin:8px 0 12px;">Posts, Reels, DM replies in the 24-hour window.</p>
-        <p class="meta" id="igStatus" style="margin:0 0 10px;"></p><button type="button" onclick="connectMetaPages()" style="width:auto;padding:11px 22px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Connect Instagram</button> <button type="button" id="igDisc" onclick="disconnectChannel('instagram')" style="display:none;width:auto;padding:11px 18px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Disconnect</button>
-      </div>
-      <div class="logo-card" style="border:1px solid #e0e0e0;border-radius:12px;padding:18px;background:#fafafa;">
-        <img src="https://www.google.com/s2/favicons?domain=tiktok.com&sz=128" alt="TikTok" width="48" height="48" style="border-radius:12px;">
-        <b style="font-size:17px;">TikTok</b> <span id="ttBadge" style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;background:#eee;color:#666;">Not connected</span>
-        <p class="meta" style="margin:8px 0 12px;">Video posting and results tracking.</p>
-        <p class="meta" id="ttStatus" style="margin:0 0 10px;"></p><button type="button" onclick="wizQuick('tiktok')" style="width:auto;padding:11px 22px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Connect TikTok</button> <button type="button" id="ttDisc" onclick="wizDisconnectChannel('tiktok')" style="display:none;width:auto;padding:11px 18px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Disconnect</button>
-      </div>
-      <div class="logo-card" style="border:1px solid #e0e0e0;border-radius:12px;padding:18px;background:#fafafa;">
-        <img src="https://www.google.com/s2/favicons?domain=linkedin.com&sz=128" alt="LinkedIn" width="48" height="48" style="border-radius:12px;">
-        <b style="font-size:17px;">LinkedIn</b> <span id="liBadge" style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:bold;background:#fff3cd;color:#8a6d00;border:1px solid #f5a623;">Coming Soon / On Demand</span>
-        <p class="meta" style="margin:8px 0 12px;">Company page posts and leads.</p>
-        <p class="meta" id="liStatus" style="margin:0 0 10px;"></p><button type="button" onclick="wizQuick('linkedin')" style="width:auto;padding:11px 22px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Connect LinkedIn</button> <button type="button" id="liDisc" onclick="wizDisconnectChannel('linkedin')" style="display:none;width:auto;padding:11px 18px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Disconnect</button>
-      </div>
-      <div class="logo-card" style="border:1px solid #e0e0e0;border-radius:12px;padding:18px;background:#fafafa;">
-        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=128" alt="X" width="48" height="48" style="border-radius:12px;">
-        <b style="font-size:17px;">X (Twitter)</b> <span id="xBadge" style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:bold;background:#fff3cd;color:#8a6d00;border:1px solid #f5a623;">Coming Soon / On Demand</span>
-        <p class="meta" style="margin:8px 0 12px;">Posts and mentions tracking.</p>
-        <button type="button" onclick="showInfo('social')" style="width:auto;padding:11px 22px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Connect X</button> <button type="button" id="xDisc" onclick="wizDisconnectChannel('x')" style="display:none;width:auto;padding:11px 18px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Disconnect</button>
-      </div>
-      <div class="logo-card" style="border:1px solid #e0e0e0;border-radius:12px;padding:18px;background:#fafafa;">
-        <img src="https://www.google.com/s2/favicons?domain=youtube.com&sz=128" alt="YouTube" width="48" height="48" style="border-radius:12px;">
-        <b style="font-size:17px;">YouTube</b> <span id="ytBadge" style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;background:#eee;color:#666;">Not connected</span>
-        <p class="meta" style="margin:8px 0 12px;">Video uploads and channel results.</p>
-        <p class="meta" id="ytStatus" style="margin:0 0 10px;"></p><button type="button" onclick="wizQuick('youtube')" style="width:auto;padding:11px 22px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Connect YouTube</button> <button type="button" id="ytDisc" onclick="wizDisconnectChannel('youtube')" style="display:none;width:auto;padding:11px 18px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Disconnect</button>
-      </div>
-      <div class="logo-card" style="border:1px solid #e0e0e0;border-radius:12px;padding:18px;background:#fafafa;">
-        <img src="https://www.google.com/s2/favicons?domain=pinterest.com&sz=128" alt="Pinterest" width="48" height="48" style="border-radius:12px;">
-        <b style="font-size:17px;">Pinterest</b> <span id="pinBadge" style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;background:#eee;color:#666;">Not connected</span>
-        <p class="meta" style="margin:8px 0 12px;">Pins that bring website traffic.</p>
-        <p class="meta" id="pinStatus" style="margin:0 0 10px;"></p><button type="button" onclick="wizQuick('pinterest')" style="width:auto;padding:11px 22px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Connect Pinterest</button> <button type="button" id="pinDisc" onclick="wizDisconnectChannel('pinterest')" style="display:none;width:auto;padding:11px 18px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Disconnect</button>
-      </div>
-      <div class="logo-card" style="border:1px solid #e0e0e0;border-radius:12px;padding:18px;background:#fafafa;">
-        <img src="https://www.google.com/s2/favicons?domain=threads.net&sz=128" alt="Threads" width="48" height="48" style="border-radius:12px;">
-        <b style="font-size:17px;">Threads</b> <span id="thBadge" style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;background:#eee;color:#666;">Not connected</span>
-        <p class="meta" style="margin:8px 0 12px;">Posts and replies.</p>
-        <button type="button" onclick="showInfo('social')" style="width:auto;padding:11px 22px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Connect Threads</button> <button type="button" id="thDisc" onclick="wizDisconnectChannel('threads')" style="display:none;width:auto;padding:11px 18px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Disconnect</button>
-      </div>
-      <div class="logo-card" style="border:1px solid #e0e0e0;border-radius:12px;padding:18px;background:#fafafa;">
-        <img src="https://www.google.com/s2/favicons?domain=telegram.org&sz=128" alt="Telegram" width="48" height="48" style="border-radius:12px;">
-        <b style="font-size:17px;">Telegram</b> <span id="tgBadge" style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;background:#eee;color:#666;">Not connected</span>
-        <p class="meta" style="margin:8px 0 12px;">Bot messages and channel broadcast to members.</p>
-        <button type="button" onclick="showInfo('social')" style="width:auto;padding:11px 22px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Connect Telegram</button> <button type="button" id="tgDisc" onclick="wizDisconnectChannel('telegram')" style="display:none;width:auto;padding:11px 18px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Disconnect</button>
-      </div>
-      <div class="logo-card" style="border:1px solid #e0e0e0;border-radius:12px;padding:18px;background:#fafafa;">
-        <img src="https://www.google.com/s2/favicons?domain=snapchat.com&sz=128" alt="Snapchat" width="48" height="48" style="border-radius:12px;">
-        <b style="font-size:17px;">Snapchat</b> <span id="scBadge" style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;background:#eee;color:#666;">Not connected</span>
-        <p class="meta" style="margin:8px 0 12px;">Tracking only.</p>
-        <button type="button" onclick="showInfo('social')" style="width:auto;padding:11px 22px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Connect Snapchat</button> <button type="button" id="scDisc" onclick="wizDisconnectChannel('snapchat')" style="display:none;width:auto;padding:11px 18px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Disconnect</button>
-      </div>
-      <div class="logo-card" style="border:1px solid #e0e0e0;border-radius:12px;padding:18px;background:#fafafa;">
-        <div style="font-size:30px;">🌐</div>
-        <b style="font-size:17px;">Your Website</b> <span style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;background:#eee;color:#666;">Not connected</span>
-        <p class="meta" style="margin:8px 0 12px;">Connect your own website — your AI can work on it through this software, and visitors can become contacts.</p>
-        <button type="button" onclick="showInfo('social')" style="width:auto;padding:11px 22px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Connect Your Website</button>
-      </div>
-    </div>
+      <p class="meta" style="margin-top:12px;">📣 WhatsApp, email, SMS and social channels connect in <b>SCMS</b> — not here. Optional GoHighLevel (GHL) marketing sync also lives in SCMS; BMS accounts, stock and payroll records are never sent to GHL.</p>
     </div>
 
     <div class="panel">
       <h3 data-i18n="connect_ai_title">🤖 Connect Your AI</h3>
-      <p class="meta">Connect ChatGPT, Gemini, Claude, Muse, DeepSeek, Grok, Perplexity, Mistral or Z.ai to manage this account by chat: draft campaigns, check reports, schedule posts. Your AI drafts — <b>you approve</b> before anything sends or spends wallet balance. Disconnect anytime.</p>
+      <p class="meta">Connect ChatGPT, Gemini, Claude, Muse, DeepSeek, Grok, Perplexity, Mistral or Z.ai to manage this account by chat: check sales and stock, draft reports, plan payroll and purchases. Your AI drafts — <b>you approve</b> before anything sends or spends wallet balance. Disconnect anytime.</p>
     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;">
       <div class="logo-card" style="border:2px solid #0a7d4f;border-radius:12px;padding:18px;background:#e8f6ef;">
         <div style="font-size:30px;">🌿</div>
@@ -340,14 +250,14 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
         <div style="width:48px;height:48px;border-radius:12px;background:#5b5bd6;color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:bold;">M</div>
         <div><b style="font-size:17px;">Muse</b> <span style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:bold;background:#e8f6ef;color:#0a7d4f;border:1px solid #0a7d4f;">Live</span></div>
         <p class="meta" style="margin:8px 0 12px;">Muse — included, powered by Branleash AI. No key needed. Command it from the Command Center — it drafts, plans and runs your work after your approval.</p>
-        <p class="meta" style="margin:8px 0 12px;">Example command: "Plan my January marketing and show the budget before spending."</p>
+        <p class="meta" style="margin:8px 0 12px;">Example command: "Show this month sales, low stock and money to receive."</p>
         <p class="meta" style="margin:0 0 10px;"></p><button type="button" onclick="location.href='command.html'" style="width:auto;padding:11px 22px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Use Muse</button> <button type="button" onclick="showAiGuide('muse')" style="width:auto;padding:11px 18px;border:2px solid #0a7d4f;border-radius:10px;background:#fff;color:#0a7d4f;font-weight:bold;cursor:pointer;">📖 Guide</button>
       </div>
       <div class="logo-card" style="border:1px solid #e0e0e0;border-radius:12px;padding:18px;background:#fafafa;">
         <img src="https://www.google.com/s2/favicons?domain=chatgpt.com&sz=128" alt="ChatGPT" width="48" height="48" style="border-radius:12px;">
         <div><b style="font-size:17px;">ChatGPT</b> <span style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:bold;background:#fff8e1;color:#f57f17;border:1px solid #f57f17;">PRO</span></div>
         <p class="meta" style="margin:8px 0 12px;">Manage this account by chatting with your ChatGPT.</p>
-        <p class="meta" style="margin:8px 0 12px;">Example command: "Plan my January marketing and show the budget before spending."</p>
+        <p class="meta" style="margin:8px 0 12px;">Example command: "Show this month sales, low stock and money to receive."</p>
         <p class="meta" style="margin:8px 0 12px;">Connect with your API key / MCP steps below — your AI drafts, you approve.</p>
         <p class="meta" id="aiStatus_openai" style="margin:0 0 10px;"></p><button type="button" onclick="openAiKey('openai')" style="width:auto;padding:11px 22px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Connect ChatGPT</button> <button type="button" id="aiDisc_openai" onclick="disconnectAiProvider('openai')" style="display:none;width:auto;padding:11px 18px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Disconnect</button> <button type="button" onclick="showAiGuide('openai')" style="width:auto;padding:11px 18px;border:2px solid #0a7d4f;border-radius:10px;background:#fff;color:#0a7d4f;font-weight:bold;cursor:pointer;">📖 Guide</button>
       </div>
@@ -355,7 +265,7 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
         <img src="https://www.google.com/s2/favicons?domain=gemini.google.com&sz=128" alt="Gemini" width="48" height="48" style="border-radius:12px;">
         <div><b style="font-size:17px;">Gemini</b> <span style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:bold;background:#fff8e1;color:#f57f17;border:1px solid #f57f17;">PRO</span></div>
         <p class="meta" style="margin:8px 0 12px;">Manage this account by chatting with your Gemini.</p>
-        <p class="meta" style="margin:8px 0 12px;">Example command: "Analyse my market trend and suggest campaigns."</p>
+        <p class="meta" style="margin:8px 0 12px;">Example command: "Which products are low in stock and what should I reorder?"</p>
         <p class="meta" style="margin:8px 0 12px;">Connect with your API key / MCP steps below — your AI drafts, you approve.</p>
         <p class="meta" id="aiStatus_gemini" style="margin:0 0 10px;"></p><button type="button" onclick="openAiKey('gemini')" style="width:auto;padding:11px 22px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Connect Gemini</button> <button type="button" id="aiDisc_gemini" onclick="disconnectAiProvider('gemini')" style="display:none;width:auto;padding:11px 18px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Disconnect</button> <button type="button" onclick="showAiGuide('gemini')" style="width:auto;padding:11px 18px;border:2px solid #0a7d4f;border-radius:10px;background:#fff;color:#0a7d4f;font-weight:bold;cursor:pointer;">📖 Guide</button>
       </div>
@@ -363,7 +273,7 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
         <img src="https://www.google.com/s2/favicons?domain=claude.ai&sz=128" alt="Claude" width="48" height="48" style="border-radius:12px;">
         <div><b style="font-size:17px;">Claude</b> <span style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:bold;background:#fff8e1;color:#f57f17;border:1px solid #f57f17;">PRO</span></div>
         <p class="meta" style="margin:8px 0 12px;">Manage this account by chatting with your Claude.</p>
-        <p class="meta" style="margin:8px 0 12px;">Example command: "Make my monthly business plan and wait for my approval."</p>
+        <p class="meta" style="margin:8px 0 12px;">Example command: "Make my monthly payroll summary and wait for my approval."</p>
         <p class="meta" style="margin:8px 0 12px;">Connect with your API key / MCP steps below — your AI drafts, you approve.</p>
         <p class="meta" id="aiStatus_anthropic" style="margin:0 0 10px;"></p><button type="button" onclick="openAiKey('anthropic')" style="width:auto;padding:11px 22px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Connect Claude</button> <button type="button" id="aiDisc_anthropic" onclick="disconnectAiProvider('anthropic')" style="display:none;width:auto;padding:11px 18px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Disconnect</button> <button type="button" onclick="showAiGuide('anthropic')" style="width:auto;padding:11px 18px;border:2px solid #0a7d4f;border-radius:10px;background:#fff;color:#0a7d4f;font-weight:bold;cursor:pointer;">📖 Guide</button>
       </div>
@@ -371,7 +281,7 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
         <img src="https://www.google.com/s2/favicons?domain=deepseek.com&sz=128" alt="DeepSeek" width="48" height="48" style="border-radius:12px;">
         <div><b style="font-size:17px;">DeepSeek</b> <span style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:bold;background:#fff8e1;color:#f57f17;border:1px solid #f57f17;">PRO</span></div>
         <p class="meta" style="margin:8px 0 12px;">Manage this account by chatting with your DeepSeek.</p>
-        <p class="meta" style="margin:8px 0 12px;">Example command: "Filter my contacts and tell me the campaign fit."</p>
+        <p class="meta" style="margin:8px 0 12px;">Example command: "Show overdue invoices and supplier money to pay."</p>
         <p class="meta" style="margin:8px 0 12px;">Connect with your API key / MCP steps below — your AI drafts, you approve.</p>
         <p class="meta" id="aiStatus_deepseek" style="margin:0 0 10px;"></p><button type="button" onclick="openAiKey('deepseek')" style="width:auto;padding:11px 22px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Connect DeepSeek</button> <button type="button" id="aiDisc_deepseek" onclick="disconnectAiProvider('deepseek')" style="display:none;width:auto;padding:11px 18px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Disconnect</button> <button type="button" onclick="showAiGuide('deepseek')" style="width:auto;padding:11px 18px;border:2px solid #0a7d4f;border-radius:10px;background:#fff;color:#0a7d4f;font-weight:bold;cursor:pointer;">📖 Guide</button>
       </div>
@@ -379,7 +289,7 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
         <img src="https://www.google.com/s2/favicons?domain=grok.com&sz=128" alt="Grok" width="48" height="48" style="border-radius:12px;">
         <div><b style="font-size:17px;">Grok</b> <span style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:bold;background:#fff8e1;color:#f57f17;border:1px solid #f57f17;">PRO</span></div>
         <p class="meta" style="margin:8px 0 12px;">Manage this account by chatting with your Grok.</p>
-        <p class="meta" style="margin:8px 0 12px;">Example command: "Show my report and suggest the next campaign."</p>
+        <p class="meta" style="margin:8px 0 12px;">Example command: "Show my profit report and suggest where expenses can reduce."</p>
         <p class="meta" style="margin:8px 0 12px;">Connect with your API key / MCP steps below — your AI drafts, you approve.</p>
         <p class="meta" id="aiStatus_xai" style="margin:0 0 10px;"></p><button type="button" onclick="openAiKey('xai')" style="width:auto;padding:11px 22px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Connect Grok</button> <button type="button" id="aiDisc_xai" onclick="disconnectAiProvider('xai')" style="display:none;width:auto;padding:11px 18px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Disconnect</button> <button type="button" onclick="showAiGuide('xai')" style="width:auto;padding:11px 18px;border:2px solid #0a7d4f;border-radius:10px;background:#fff;color:#0a7d4f;font-weight:bold;cursor:pointer;">📖 Guide</button>
       </div>
@@ -387,7 +297,7 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
         <img src="https://www.google.com/s2/favicons?domain=perplexity.ai&sz=128" alt="Perplexity" width="48" height="48" style="border-radius:12px;">
         <div><b style="font-size:17px;">Perplexity</b> <span style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:bold;background:#fff8e1;color:#f57f17;border:1px solid #f57f17;">PRO</span></div>
         <p class="meta" style="margin:8px 0 12px;">Manage this account by chatting with your Perplexity.</p>
-        <p class="meta" style="margin:8px 0 12px;">Example command: "Research my market and draft a campaign from the latest trends."</p>
+        <p class="meta" style="margin:8px 0 12px;">Example command: "Compare this month sales with last month and explain the change."</p>
         <p class="meta" style="margin:8px 0 12px;">Connect with your API key / MCP steps below — your AI drafts, you approve.</p>
         <p class="meta" id="aiStatus_perplexity" style="margin:0 0 10px;"></p><button type="button" onclick="openAiKey('perplexity')" style="width:auto;padding:11px 22px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Connect Perplexity</button> <button type="button" id="aiDisc_perplexity" onclick="disconnectAiProvider('perplexity')" style="display:none;width:auto;padding:11px 18px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Disconnect</button> <button type="button" onclick="showAiGuide('perplexity')" style="width:auto;padding:11px 18px;border:2px solid #0a7d4f;border-radius:10px;background:#fff;color:#0a7d4f;font-weight:bold;cursor:pointer;">📖 Guide</button>
       </div>
@@ -395,7 +305,7 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
         <img src="https://www.google.com/s2/favicons?domain=mistral.ai&sz=128" alt="Mistral" width="48" height="48" style="border-radius:12px;">
         <div><b style="font-size:17px;">Mistral</b> <span style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:bold;background:#fff8e1;color:#f57f17;border:1px solid #f57f17;">PRO</span></div>
         <p class="meta" style="margin:8px 0 12px;">Manage this account by chatting with your Mistral.</p>
-        <p class="meta" style="margin:8px 0 12px;">Example command: "Write a short campaign in my language and show it before sending."</p>
+        <p class="meta" style="margin:8px 0 12px;">Example command: "Write a supplier payment reminder in my language and show it before sending."</p>
         <p class="meta" style="margin:8px 0 12px;">Connect with your API key / MCP steps below — your AI drafts, you approve.</p>
         <p class="meta" id="aiStatus_mistral" style="margin:0 0 10px;"></p><button type="button" onclick="openAiKey('mistral')" style="width:auto;padding:11px 22px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Connect Mistral</button> <button type="button" id="aiDisc_mistral" onclick="disconnectAiProvider('mistral')" style="display:none;width:auto;padding:11px 18px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Disconnect</button> <button type="button" onclick="showAiGuide('mistral')" style="width:auto;padding:11px 18px;border:2px solid #0a7d4f;border-radius:10px;background:#fff;color:#0a7d4f;font-weight:bold;cursor:pointer;">📖 Guide</button>
       </div>
@@ -403,7 +313,7 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
         <img src="https://www.google.com/s2/favicons?domain=z.ai&sz=128" alt="Z.ai" width="48" height="48" style="border-radius:12px;">
         <div><b style="font-size:17px;">Z.ai</b> <span style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:bold;background:#fff8e1;color:#f57f17;border:1px solid #f57f17;">PRO</span></div>
         <p class="meta" style="margin:8px 0 12px;">Manage this account by chatting with your Z.ai (GLM).</p>
-        <p class="meta" style="margin:8px 0 12px;">Example command: "Plan my week of posts and show the budget before spending."</p>
+        <p class="meta" style="margin:8px 0 12px;">Example command: "Plan this week stock purchases and show the budget before spending."</p>
         <p class="meta" style="margin:8px 0 12px;">Connect with your API key / MCP steps below — your AI drafts, you approve.</p>
         <p class="meta" id="aiStatus_zai" style="margin:0 0 10px;"></p><button type="button" onclick="openAiKey('zai')" style="width:auto;padding:11px 22px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Connect Z.ai</button> <button type="button" id="aiDisc_zai" onclick="disconnectAiProvider('zai')" style="display:none;width:auto;padding:11px 18px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Disconnect</button> <button type="button" onclick="showAiGuide('zai')" style="width:auto;padding:11px 18px;border:2px solid #0a7d4f;border-radius:10px;background:#fff;color:#0a7d4f;font-weight:bold;cursor:pointer;">📖 Guide</button>
       </div>
@@ -420,12 +330,12 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
 
     <div class="panel">
       <h3>🔑 Manage With Your Own AI — API Key</h3>
-      <p class="meta">Give your own AI (ChatGPT, Claude, Gemini or any AI) a secure key to manage this software for you: team, contacts, campaigns, budget plans and reports — by command. <b>Spending and sending always need your approval.</b> Your key is saved securely on the server (only its hash). Revoke anytime.</p>
+      <p class="meta">Give your own AI (ChatGPT, Claude, Gemini or any AI) a secure key to manage this software for you: team, stock, sales, invoices, payroll and reports — by command. <b>Spending and sending always need your approval.</b> Your key is saved securely on the server (only its hash). Revoke anytime.</p>
       <p class="meta"><b>Permissions for this key:</b></p>
       <label style="display:block;margin:6px 0;"><input type="checkbox" id="permReports" checked> View reports</label>
-      <label style="display:block;margin:6px 0;"><input type="checkbox" id="permContacts" checked> Manage contacts</label>
+      <label style="display:block;margin:6px 0;"><input type="checkbox" id="permContacts" checked> View stock &amp; sales</label>
       <label style="display:block;margin:6px 0;"><input type="checkbox" id="permTeam" checked> Manage team</label>
-      <label style="display:block;margin:6px 0;"><input type="checkbox" id="permCampaigns" checked> Create campaigns</label>
+      <label style="display:block;margin:6px 0;"><input type="checkbox" id="permCampaigns" checked> Draft invoices &amp; plans</label>
       <label style="display:block;margin:6px 0;"><input type="checkbox" id="permApprove"> Approve plans</label>
       <p class="meta">⚠️ Spending money and sending messages always need your own approval — no key can do that alone.</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
@@ -459,9 +369,9 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
       <ul class="meta" style="line-height:1.9;padding-left:22px;">
         <li>"Add ali@example.com to my BMS team as manager"</li>
         <li>"Remove ali@example.com from my team"</li>
-        <li>"Make my January budget plan for $200 and show me before spending"</li>
-        <li>"Create a WhatsApp campaign for my opt-in contacts and wait for my approval"</li>
-        <li>"Show my BMS report: contacts, campaigns, wallet and results"</li>
+        <li>"Make my January purchase budget plan and show me before spending"</li>
+        <li>"Show low-stock products and draft a purchase list for my approval"</li>
+        <li>"Show my BMS report: sales, stock, receivables and profit"</li>
       </ul>
     </div>
 
@@ -470,10 +380,10 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
       <p class="meta">Command API — live endpoint for your AI. Every request needs your API key.</p>
       <ul class="meta" style="line-height:2;padding-left:22px;">
         <li><code>POST https://knobvpnvbvdgogkmldby.supabase.co/functions/v1/command-api</code></li>
-        <li><code>get_reports</code> — contacts, campaigns, wallet and results</li>
-        <li><code>get_contacts_summary</code> — totals, opt-in and campaign fit</li>
-        <li><code>get_campaigns</code> — recent campaigns and status</li>
-        <li><code>create_draft_campaign</code> — draft only, sending needs your approval</li>
+        <li><code>get_reports</code> — sales, stock, receivables and profit</li>
+        <li><code>get_contacts_summary</code> — supplier and billing totals</li>
+        <li><code>get_campaigns</code> — recent sales invoices and status (legacy name)</li>
+        <li><code>create_draft_campaign</code> — draft only, approval needed before anything is sent or spent</li>
         <li><code>request_approval</code> — plan or budget approval request</li>
       </ul>
       <p class="meta">🔐 Every request uses your API key and only your permissions. Spending and sending always stop for your approval first.</p>
@@ -529,12 +439,7 @@ async function logout(){
   window.location.href = "/index.html";
 }
 const INFO = {
-  whatsapp: ["🟢 Connect WhatsApp", "WhatsApp sending activates after Meta business verification of your own business number (usually 2–7 days). Once verified, your number connects here and campaigns send from your number, with replies in your Inbox.", ""],
-  messenger: ["💬 Connect Messenger", "Messenger activates at the Meta integration step: your Facebook Page connects through Meta (one approval), then Page messages and comment-to-DM replies arrive in your Social Inbox inside the 24-hour window. No bulk DM ever.", ""],
-  email: ["✉️ Connect Email", "Email sending activates after the email service setup. Once connected, campaigns send from your business address with delivery tracking.", ""],
-  sms: ["📱 Connect SMS", "SMS activates after the SMS aggregator setup for your country, including your sender ID (mask) registration. Rates are shown before every send — you only pay for messages sent.", ""],
-  social: ["📱 Connect Social Account", "Social connections activate in the connection phase: Facebook and Instagram connect together through Meta (one approval), Telegram connects with your bot token, and the other platforms follow by demand. No bulk DM ever — replies happen inside each platform's allowed window, and every comment or message lands in your Social Inbox.", '<a href="/planner.html" style="display:inline-block;padding:12px 24px;border-radius:10px;background:#0a7d4f;color:#fff;font-weight:bold;text-decoration:none;">Open Planner</a>'],
-  ai: ["🤖 Connect Your AI", "Connect Your AI is a Pro feature. It activates after the AI connection setup: you will approve the connection on your AI provider's own page (no password shared with us), and your AI will draft while you approve every send and spend.", '<a href="/subscription.html" style="display:inline-block;padding:12px 24px;border-radius:10px;background:#0a7d4f;color:#fff;font-weight:bold;text-decoration:none;">View Pro Plan</a>']
+  ai: ["🤖 Connect Your AI", "Connect Your AI is a Pro feature. Your AI drafts BMS work — sales, stock, payroll and reports — and you approve every send and spend. No password is shared with us.", '<a href="/subscription.html" style="display:inline-block;padding:12px 24px;border-radius:10px;background:#0a7d4f;color:#fff;font-weight:bold;text-decoration:none;">View Pro Plan</a>']
 };
 function showInfo(k){
   const d = INFO[k]; if (!d) return;
@@ -555,7 +460,7 @@ function closeInfo(){ document.getElementById("infoModal").style.display = "none
     }
     const el = document.getElementById("planLine");
     if (biz && biz.length){
-      const b = biz.find(x => x.id === localStorage.getItem("lm_business_id")) || biz[0]; window._bizId = b.id; loadChannelStatus();
+      const b = biz.find(x => x.id === localStorage.getItem("lm_business_id")) || biz[0]; window._bizId = b.id;
       const tier = (b.plan_tier || "base").toUpperCase();
       el.innerText = b.plan === "trial"
         ? "🎁 You are on the 14-day free trial (" + tier + " plan selected). All features are open during the trial."
@@ -627,7 +532,7 @@ function closeInfo(){ document.getElementById("infoModal").style.display = "none
   }catch(e){}
 })();
 </script>
-<script src="/support.js?v=bms12"></script>
+<script src="/support.js?v=bms13"></script>
 <script>
 // PWA: register service worker + Install App button
 if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/sw.js").catch(function(){}); }
@@ -800,274 +705,9 @@ lmKeyStatus();
 </script>
 
 <script>
-// ===== Meta Embedded Signup (WhatsApp) + Messenger/Instagram Page linking =====
-// Owner pastes PUBLIC IDs only in Owner Panel settings: meta_app_id + meta_config_id.
-// The App Secret never reaches the browser; code exchange happens in the
-// meta-connect Edge Function, which stores the token encrypted server-side.
-let _metaCfg = null, _fbReady = null, _waSession = {};
-async function metaConfig(){
-  if (_metaCfg) return _metaCfg;
-  const { data } = await sb.from("settings").select("key,value").in("key", ["meta_app_id","meta_config_id"]);
-  const m = {}; (data||[]).forEach(r => m[r.key] = (r.value||"").trim());
-  _metaCfg = { appId: m.meta_app_id || "", configId: m.meta_config_id || "" };
-  return _metaCfg;
-}
-function loadFbSdk(appId){
-  if (_fbReady) return _fbReady;
-  _fbReady = new Promise((resolve, reject) => {
-    window.fbAsyncInit = function(){
-      FB.init({ appId: appId, autoLogAppEvents: true, xfbml: false, version: "v22.0" });
-      resolve();
-    };
-    const sc = document.createElement("script");
-    sc.src = "https://connect.facebook.net/en_US/sdk.js";
-    sc.async = true; sc.defer = true; sc.crossOrigin = "anonymous";
-    sc.onerror = () => reject(new Error("Facebook SDK could not load. Check your connection and try again."));
-    document.head.appendChild(sc);
-  });
-  return _fbReady;
-}
-window.addEventListener("message", function(event){
-  if (event.origin !== "https://www.facebook.com" && event.origin !== "https://web.facebook.com") return;
-  try {
-    const d = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
-    if (d && d.type === "WA_EMBEDDED_SIGNUP" && d.data){
-      _waSession = { waba_id: d.data.waba_id || "", phone_number_id: d.data.phone_number_id || "" };
-    }
-  } catch(e){}
-});
-async function metaConnectCall(payload){
-  const { data: { session } } = await sb.auth.getSession();
-  if (!session) throw new Error("Please log in again.");
-  if (!window._bizId) throw new Error("Complete your business setup (KYC) first.");
-  const res = await fetch(URL_ + "/functions/v1/meta-connect", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "Authorization": "Bearer " + session.access_token, "apikey": KEY_ },
-    body: JSON.stringify(Object.assign({ business_id: window._bizId }, payload))
-  });
-  const out = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(out.error || ("Connection failed (" + res.status + ")"));
-  return out;
-}
-function setBadge(id, connected, label){
-  const el = document.getElementById(id); if (!el) return;
-  el.innerText = label || (connected ? "Connected" : "Not connected");
-  el.style.background = connected ? "#e8f6ef" : "#f5f5f5";
-  el.style.color = connected ? "#0a7d4f" : "#666";
-  el.style.border = "1px solid " + (connected ? "#0a7d4f" : "#999");
-}
-async function loadChannelStatus(_retry){
-  try {
-    // Wait for the business id (set by the async IIFE on this page) — up to 5s.
-    for (var _i = 0; _i < 20 && !window._bizId; _i++) await new Promise(function(r){ setTimeout(r, 250); });
-    const out = await metaConnectCall({ action: "status" });
-    const by = {}; (out.connections||[]).forEach(c => by[c.channel] = c);
-    const wa = by.whatsapp;
-    setBadge("waBadge", !!wa && wa.status === "connected", wa ? (wa.status === "needs_pin" ? "PIN needed" : "Connected") : null);
-    document.getElementById("waStatus").innerText = wa
-      ? ((wa.display_name ? wa.display_name + " " : "") + (wa.display_number || "")).trim() : "";
-    document.getElementById("waDisc").style.display = wa ? "" : "none";
-    const ms = by.messenger;
-    setBadge("msBadge", !!ms); setBadge("fbBadge", !!ms);
-    document.getElementById("msStatus").innerText = ms ? (ms.display_name || "") : "";
-    document.getElementById("msDisc").style.display = ms ? "" : "none";
-    var fbD = document.getElementById("fbDisc"); if (fbD) fbD.style.display = ms ? "" : "none";
-    const ig = by.instagram;
-    setBadge("igBadge", !!ig);
-    document.getElementById("igStatus").innerText = ig ? (ig.display_name || "") : "";
-    document.getElementById("igDisc").style.display = ig ? "" : "none";
-  } catch(e){
-    if (!_retry) { setTimeout(function(){ loadChannelStatus(true); }, 3000); return; }
-    say("❌ Could not load connection status: " + (e.message || e));
-  }
-  wizRefresh();
-}
-async function connectWhatsApp(){
-  try {
-    const cfg = await metaConfig();
-    if (!cfg.appId || !cfg.configId){
-      say("WhatsApp connection is being set up by the owner (Meta configuration pending). Please try again soon.");
-      return;
-    }
-    say("Opening Meta Embedded Signup...");
-    await loadFbSdk(cfg.appId);
-    _waSession = {};
-    FB.login(function(response){
-      (async function(){
-        try {
-          const code = response && response.authResponse && response.authResponse.code;
-          if (!code){ say("WhatsApp signup was cancelled or not completed."); return; }
-          // Session info (waba/phone ids) arrives via postMessage; wait briefly for it.
-          for (let i = 0; i < 20 && !_waSession.waba_id; i++) await new Promise(r => setTimeout(r, 250));
-          if (!_waSession.waba_id || !_waSession.phone_number_id){
-            say("Meta did not return your WhatsApp account details. Please try Connect WhatsApp again.");
-            return;
-          }
-          say("Connecting your WhatsApp number...");
-          let out = await metaConnectCall({ action: "connect_whatsapp", code: code,
-            waba_id: _waSession.waba_id, phone_number_id: _waSession.phone_number_id });
-          if (out.needs_pin){
-            const pin = prompt("Set a 6-digit PIN for your WhatsApp number (you will need it if you reconnect):");
-            if (pin) out = await metaConnectCall({ action: "register_phone", pin: pin });
-          }
-          say("✅ WhatsApp connected" + (out.display_number ? ": " + out.display_number : "") +
-            ". Real customer sending opens after Meta business verification and App Review.");
-          loadChannelStatus();
-        } catch(e){ say("❌ " + e.message); }
-      })();
-    }, {
-      config_id: cfg.configId,
-      response_type: "code",
-      override_default_response_type: true,
-      extras: { setup: {}, sessionInfoVersion: "3" }
-    });
-  } catch(e){ say("❌ " + e.message); }
-}
-async function connectMetaPages(){
-  try {
-    const cfg = await metaConfig();
-    if (!cfg.appId){
-      say("Messenger/Instagram connection is being set up by the owner (Meta configuration pending). Please try again soon.");
-      return;
-    }
-    say("Opening Facebook login...");
-    await loadFbSdk(cfg.appId);
-    FB.login(function(response){
-      (async function(){
-        try {
-          const code = response && response.authResponse && response.authResponse.code;
-          if (!code){ say("Facebook login was cancelled or not completed."); return; }
-          say("Connecting your Facebook Page...");
-          const out = await metaConnectCall({ action: "connect_meta_pages", code: code });
-          say("✅ Connected: " + (out.page_name || "Facebook Page") +
-            (out.instagram ? " + Instagram " + out.instagram : " (no Instagram account linked to this Page)") +
-            ". Live customer messages open after Meta App Review.");
-          loadChannelStatus();
-        } catch(e){ say("❌ " + e.message); }
-      })();
-    }, {
-      config_id: cfg.configId || undefined,
-      response_type: "code",
-      override_default_response_type: true,
-      scope: "pages_show_list,pages_messaging,pages_manage_metadata,instagram_basic,instagram_manage_messages,business_management"
-    });
-  } catch(e){ say("❌ " + e.message); }
-}
-async function disconnectChannel(channel){
-  if (!confirm("Disconnect this channel? Campaigns will stop sending from it.")) return;
-  try {
-    // Facebook and Messenger share one Page connection row ("messenger") in meta-connect.
-    var real = channel === "facebook" ? "messenger" : channel;
-    await metaConnectCall({ action: "disconnect", channel: real });
-    say("Disconnected.");
-    loadChannelStatus();
-  } catch(e){ say("❌ " + e.message); }
-}
-</script>
-<script>
-// ===== v84 Channel connects + AI engine keys =====
-// v84: the top 1-click wizard panel is REMOVED (it duplicated the
-// channel cards below). Each channel card calls wizQuick(channel) directly.
-// Meta channels reuse the v80 flows (connectWhatsApp / connectMetaPages).
-// TikTok / YouTube / Email (Google) / LinkedIn / Pinterest use oauth-connect
-// (start) + oauth-callback (provider redirect). X and SMS stay "Coming Soon /
-// On Demand" — no fake connect. No developer site, no IDs, no secrets asked.
-var _wizChannel = "";
-var _wizPopup = null;
-var _aiProvider = "";
-var AI_PROVIDERS = {
-  openai: { name: "ChatGPT", url: "https://platform.openai.com/api-keys" },
-  gemini: { name: "Gemini", url: "https://aistudio.google.com/apikey" },
-  anthropic: { name: "Claude", url: "https://console.anthropic.com/settings/keys" },
-  deepseek: { name: "DeepSeek", url: "https://platform.deepseek.com/api_keys" },
-  xai: { name: "Grok", url: "https://console.x.ai/" },
-  perplexity: { name: "Perplexity", url: "https://www.perplexity.ai/settings/api" },
-  mistral: { name: "Mistral", url: "https://console.mistral.ai/api-keys" },
-  zai: { name: "Z.ai", url: "https://open.bigmodel.cn/usercenter/apikeys" }
-};
-var WIZ_META = { whatsapp: 1, messenger: 1, instagram: 1, facebook: 1 };
-var WIZ_OAUTH = { tiktok: 1, youtube: 1, email: 1, linkedin: 1, pinterest: 1 };
-function wizT(key){ try { var L = (window.LM_LANG && LM_LANG[localStorage.getItem("lang") || "en"]) || {}; return L[key] || null; } catch(e){ return null; } }
-function wizQuick(ch){
-  /* v84: no wizard panel any more — the channel card connects directly. */
-  _wizChannel = ch;
-  wizConnect();
-}
-async function oauthCall(payload){
-  var s = await sb.auth.getSession();
-  if (!s.data.session) throw new Error("Please log in again.");
-  if (!window._bizId) throw new Error("Complete your business setup (KYC) first.");
-  var res = await fetch(URL_ + "/functions/v1/oauth-connect", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "Authorization": "Bearer " + s.data.session.access_token, "apikey": KEY_ },
-    body: JSON.stringify(Object.assign({ business_id: window._bizId }, payload))
-  });
-  var out = await res.json().catch(function(){ return {}; });
-  if (!res.ok) throw new Error(out.error || ("Connection failed (" + res.status + ")"));
-  return out;
-}
-async function wizConnect(){
-  if (!_wizChannel){ say(wizT("wiz_choose") || "Choose a channel first."); return; }
-  var ch = _wizChannel;
-  try {
-    if (ch === "sms"){ showInfo("sms"); return; }
-    if (ch === "whatsapp"){ await connectWhatsApp(); return; }
-    if (WIZ_META[ch]){ await connectMetaPages(); return; }
-    if (WIZ_OAUTH[ch]){
-      say(wizT("wiz_connecting") || "Connecting…");
-      var out = await oauthCall({ action: "start", channel: ch });
-      if (out.review_pending){
-        say(wizT("wiz_review") || "Review pending — this connect opens for everyone after the platform approves our app.");
-      }
-      _wizPopup = window.open(out.auth_url, "branleash_oauth", "width=560,height=680");
-      if (!_wizPopup){ say("Please allow popups for this site, then tap Connect again."); return; }
-      say(wizT("wiz_connecting") || "Connecting…");
-      return;
-    }
-  } catch(e){ say("❌ " + e.message); }
-}
-window.addEventListener("message", function(event){
-  if (event.origin !== location.origin && event.origin !== "https://marketing-outreach-lac.vercel.app" && event.origin !== "https://knobvpnvbvdgogkmldby.supabase.co") return;
-  var d = event.data || {};
-  if (d.type !== "BRANLEASH_OAUTH") return;
-  if (_wizPopup){ try { _wizPopup.close(); } catch(e){} _wizPopup = null; }
-  if (d.ok){
-    say("✅ " + (d.channel || "Channel") + " " + (wizT("wiz_done") || "Done — connected!"));
-    wizRefresh(); loadChannelStatus();
-  } else {
-    say("❌ " + (d.error || (wizT("ai_test_fail") || "Connection failed. Check the key and try again.")));
-  }
-});
-async function wizRefresh(_retry){
-  try {
-    // Wait for the business id (set by the async IIFE on this page) — up to 5s.
-    for (var _i = 0; _i < 20 && !window._bizId; _i++) await new Promise(function(r){ setTimeout(r, 250); });
-    var out = await oauthCall({ action: "status" });
-    var by = {}; (out.connections || []).forEach(function(c){ by[c.channel] = c; });
-    var map = { tiktok: ["ttBadge","ttStatus","ttDisc"], youtube: ["ytBadge","ytStatus","ytDisc"], linkedin: ["liBadge","liStatus","liDisc"], pinterest: ["pinBadge","pinStatus","pinDisc"], email: ["emBadge","emStatus","emDisc"], x: ["xBadge",null,"xDisc"], threads: ["thBadge",null,"thDisc"], telegram: ["tgBadge",null,"tgDisc"], snapchat: ["scBadge",null,"scDisc"] };
-    Object.keys(map).forEach(function(ch){
-      var c = by[ch];
-      var d = document.getElementById(map[ch][2]);
-      if (d) d.style.display = c ? "" : "none";
-      if (!c) return;
-      var b = document.getElementById(map[ch][0]);
-      if (b){ b.innerText = "Connected"; b.style.background = "#e8f6ef"; b.style.color = "#0a7d4f"; b.style.border = "1px solid #0a7d4f"; }
-      var s = document.getElementById(map[ch][1]);
-      if (s) s.innerText = c.display_name || "";
-    });
-  } catch(e){
-    if (!_retry) { setTimeout(function(){ wizRefresh(true); }, 3000); return; }
-    say("❌ Could not load connection status: " + (e.message || e));
-  }
-}
-async function wizDisconnectChannel(ch){
-  if (!confirm("Disconnect this channel? Campaigns will stop sending from it.")) return;
-  try {
-    if (WIZ_META[ch]){ await disconnectChannel(ch); }
-    else { await oauthCall({ action: "disconnect", channel: ch }); say("Disconnected."); }
-    wizRefresh();
-  } catch(e){ say("❌ " + e.message); }
-}
+// ===== AI engine keys only (BMS v13) =====
+// Messaging/social channel connects were removed from BMS — they live in
+// SCMS. Here: Branleash AI (included) + customer's own AI keys only.
 // ---- Branleash AI (Groq, included) — default, no key ----
 function useBranleashAI(){
   try { localStorage.setItem("lm_ai_provider", "branleash"); } catch(e){}
@@ -1164,23 +804,8 @@ async function aiRefresh(){
     });
   } catch(e){ /* best-effort until function/SQL are deployed */ }
 }
-// OAuth return: oauth-callback 302-redirects here with ?oauth=ok|fail&channel=...&msg=...
-// Show the result, refresh statuses, then clean the params out of the address bar.
-function handleOAuthReturn(){
-  try {
-    var q = new URLSearchParams(window.location.search);
-    var o = q.get("oauth"); if (!o) return;
-    var ch = q.get("channel") || "Channel";
-    var pretty = ch.charAt(0).toUpperCase() + ch.slice(1);
-    if (o === "ok") { say("✅ " + pretty + " Done — connected!"); wizRefresh(); loadChannelStatus(); }
-    else { say("❌ " + (q.get("msg") || "Connection failed. Please try again.")); }
-    q.delete("oauth"); q.delete("channel"); q.delete("msg");
-    var rest = q.toString();
-    history.replaceState(null, "", window.location.pathname + (rest ? "?" + rest : ""));
-  } catch(e){ /* best-effort */ }
-}
-if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function(){ handleOAuthReturn(); wizRefresh(); aiRefresh(); });
-else { handleOAuthReturn(); wizRefresh(); aiRefresh(); }
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function(){ aiRefresh(); });
+else { aiRefresh(); }
 </script>
 <script src="branleash-hub.js" defer></script></body>
 </html>

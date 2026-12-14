@@ -1,78 +1,63 @@
-BMS v12 — deep micro-level customer audit + fix report (14 Dec 2026)
-Base: finalize-bms-v11.zip (79 flat files). Output: finalize-bms-v12.zip
+BMS v13 — cleanup report (14 Dec 2026)
+Base: finalize-bms-v12.zip (79 flat files). Output: finalize-bms-v13.zip
 (79 flat files, same filenames). Repo: BMS. No new SQL. No secrets added.
 NOTE: filename kept from v10 so GitHub same-name replace stays clean;
-content is the v12 report. Full audit: bms-v12-micro-audit-2026-12-14.md
-(delivered with the zip, not inside it).
+content is the v13 report.
 
-URGENT REDIRECT (BMS opening SCMS): code redirectTo is correct
-(location.origin + /login.html). Likely root cause is Supabase Auth
-Redirect URLs missing https://bms-one-delta.vercel.app/** (and
-https://cms-sigma-indol.vercel.app/**), so Google sign-in falls back to
-Site URL (SCMS). User step: Supabase -> Authentication -> URL
-Configuration -> Redirect URLs -> Add URL (both). Do NOT change Site URL.
-Code hardening in v12: manifest id is now the unique absolute BMS URL;
-hub appUrl() deletes any saved override that points one software at
-another software's address (e.g. BMS -> SCMS) or a stale locmedic address.
+1) Integrations (BMS-only now)
+- Removed WhatsApp/Messenger/Email/SMS + Facebook/Instagram/TikTok/LinkedIn/
+  X/YouTube/Pinterest/Threads/Telegram/Snapchat/Website connect cards and
+  their Meta/OAuth JavaScript. Channels live in SCMS, follow-up in CMS.
+- Added BMS Business Connections, honestly Coming Soon: FBR e-invoicing,
+  bank feeds, barcode scanner, card terminal, biometric attendance,
+  optional customer-paid cloud backup. GHL note: optional marketing sync
+  lives in SCMS; BMS accounts/stock/payroll never sent to GHL.
+- Kept: business folder, Branleash AI (included, complementary), customer's
+  own AI keys, API key + MCP. AI examples/permissions now BMS work
+  (sales, stock, invoices, payroll, reports), not campaigns.
 
-TOP FIXES IN v12
-1. Identity: CRM-lite module removed from Modules/segments (replaced by
-   Sales & Invoices); subscription page now sells BMS plans (was SCMS
-   WhatsApp/campaign plans with 3/5/10 team seats) with unlimited team
-   users in every package; index/guide/status/command/integrations
-   marketing copy corrected to BMS-inside vs CMS/SCMS/SCCMS; identity
-   banner translated in all 15 languages; Suppliers & Billing rename now
-   applies in every language (was Customers & Suppliers outside English);
-   "very cheap" wording removed in all 14 non-English dictionaries;
-   admin references 0 (Owner Panel only).
-2. Money/data: Sales invoice + POS (cart) + purchase now validate and
-   confirm before saving (discount/tax/paid clamped, qty/price checked,
-   oversell blocked incl. + button, in-flight double-submit lock);
-   approval modal is single-instance (double-tap cannot double-charge);
-   invoice numbers unique; payroll excludes sample/inactive staff,
-   dedupes attendance, counts approved leave; sample data can no longer
-   be seeded into a real business account (was polluting real tables)
-   and sample rows are excluded from accounting/reports totals; profit
-   formula unified (income - expenses - approved payroll) on dashboard,
-   accounting and reports; old pages now use the same currency (Rs
-   setting) and local date as new pages (was $ and UTC date); CSV
-   formula-injection guard + BOM on old-shell exports; silent
-   local-only save fallback now warns the customer; updates/deletes are
-   business-scoped; reminder queue dedupes and confirms; team payroll
-   button goes to real Payroll (HRMS employees) instead of generating a
-   second, different payroll from login members.
-3. Trial/subscription: expired trial can no longer restart by checking
-   out again; legacy SCMS trial recognition expires after 14 days;
-   BMS package prices are owner-set only (bms_pkg_*_price) — hard-coded
-   $72/$149/$199 SCMS fallbacks removed from BMS subscription/checkout,
-   unset price honestly shows "Price set by the owner".
-4. Security/UX: reviews XSS escaped + rating clamped; bio links only
-   http(s); hub error escaped; aria-labels auto-added to inputs and
-   icon buttons; mobile tables scroll instead of overflowing; redirect
-   pages + Command Center now register the service worker; version
-   bumped everywhere (sw bms-v12, assets bms12, icons v12).
+2) Command Center (BMS-only now)
+- Copy/examples/plan prompt now operations: sales, stock, payroll,
+  purchases, receivables. Budget split = Stock / Staff & Payroll /
+  Expenses / Marketing via SCMS / Reserve (no WhatsApp/social split).
+- Contacts campaign-fit panel replaced with Sales & Stock snapshot +
+  Business Snapshot (today/month sales, receivable, low stock) from the
+  single BMS records. Direct answers use BMS.all + business currency +
+  local date; profit = income - expenses - payroll (unified formula).
+- Voice: page map = BMS pages (inventory/pos/accounting/hrms/payroll...);
+  unlimited team (seat-limit check removed); "add contact" -> CMS message;
+  "campaign" -> SCMS message. No campaign pause/contact insert in BMS.
 
-VERIFIED (v12 package, this machine)
-Files 79 flat (41 HTML, 22 JS), same filenames as v11, no folders.
-JS syntax 22/22 pass; inline scripts 166 pass, 0 fail; duplicate IDs 0
-(one dynamic-template false positive in hub.html); broken internal
-links 0; dead handlers 0; forms 0 (all actions are button handlers);
-button type missing 0; languages 15 x 660 keys, missing 0, extra 0;
-cheap/sasta/admin in public code 0; hub domains correct (SCMS/SCCMS/
-GADMS/BMS/CMS/Branleash AI complementary, no lock on AI); manifest id
-https://bms-one-delta.vercel.app/ start_url /dashboard.html.
-Node logic smoke (stub DOM, NOT a browser test): cross-app URL override
-cleared to BMS/CMS defaults, confirmCalc second call blocked, money/esc
-correct. jsdom not available; no browser click-test claimed.
+3) Duplicate POS / product / invoice — one home each
+- POS: pos.html only. cart.html is now a redirect to POS; dashboard and
+  Sales links point to pos.html.
+- Products: inventory.html only (add/edit/stock/services). services.html
+  is now a redirect to Inventory; duplicate sidebar entry removed from
+  every page; add-product/next links point to Inventory; agency/dashboard
+  "buy slots/services" links point to Subscription.
+- Invoices: campaigns.html (Sales & Invoices) creates/lists every invoice
+  incl. POS; preview.html prints one invoice. Accounting no longer has a
+  second new-invoice form/list/export — it summarises the same invoices
+  (count, income, paid, receivable, tax) and links to Sales & Invoices/POS.
+- One record: bms.js merges legacy bms_<business>_bms_* local rows into
+  bms4_* (dedupe invoice_no, SKU+name, id) and mirrors products/invoices
+  back, so POS/Inventory/Sales/Accounting/Preview show the same records
+  offline and signed-in (same Supabase bms_* tables). Sample seeding is
+  skipped when legacy real rows exist.
 
-HONEST REMAINING / CONNECTION PHASE
-Company registration -> bank -> payment processor -> Meta/AI keys not
-done: checkout test-mode, FBR/bank feeds/biometric/barcode/card terminal
-Coming Soon, subscription lock client-side fail-open, wallet/server
-enforcement later. Dual local data layer (old-shell pages vs bms4_*
-pages share Supabase tables but not offline local rows) and team-login
-vs HRMS-employee split remain — labelled in UI, full unification is a
-bigger refactor. Guide still contains SCMS sending sections (now
-labelled SCMS). Some pages (hub, redirect pages, parts of index/login)
-remain English-first; changed English strings may fall back to English
-in other languages until dictionaries are refreshed.
+Verify (this machine): 79 flat files; JS 22/22 syntax pass; inline scripts
+153 pass 0 fail; duplicate IDs 0 (hub dynamic-template false positive);
+broken internal links 0; dead handlers 0 on integrations/command/accounting;
+cheap/sasta/admin 0 in public code; sw.js cache bms-v13, assets ?v=bms13.
+Node smoke (stub DOM, not a browser test): legacy Rice/INV-1001 merged
+without duplicates; new POS invoice mirrored to legacy key. No browser
+click-test claimed — that happens with the user after upload.
+
+Still connection-phase (Coming Soon, not fake-live): company registration
+-> bank -> payment processor -> Meta/AI keys; FBR, bank feeds, barcode,
+card terminal, biometric, cloud backup. Supabase Redirect URLs for BMS +
+CMS still needed for Google sign-in (see v12 report). Subscription lock
+client-side until payment phase.
+
+Upload: finalize-bms-v13.zip files flat into GitHub repo BMS -> Commit ->
+Vercel deploy -> verify sw.js shows bms-v13. No new SQL.

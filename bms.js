@@ -1,4 +1,4 @@
-/* BMS v12 — Branleash (head brand) · BMS Business Management, HiFive Matrix.
+/* BMS v13 — Branleash (head brand) · BMS Business Management, HiFive Matrix.
    Every module works in the browser today: data lives in localStorage on this
    device and syncs to Supabase (bms_* tables, RLS own-business) when the
    customer is signed in. Sample rows are labelled, never synced, and can be
@@ -90,14 +90,62 @@
   }
   var syncState = { live: false, checked: false };
   function key(col) { return "bms4_" + col; }
+  /* v13 one-record fix: older BMS pages kept products/invoices in
+     bms_<business>_bms_* keys while newer pages use bms4_*. Merge legacy
+     rows into the one bms4_ record (dedupe by id / invoice no / SKU+name)
+     and mirror products+invoices back, so POS, Inventory, Sales & Invoices
+     and Accounting always show the same single record — never duplicates. */
+  var LEGACY = { products: "bms_products", invoices: "bms_invoices", expenses: "bms_expenses",
+    bookings: "bms_appointments", stock_moves: "bms_stock_moves", attendance: "bms_attendance",
+    leave: "bms_leave", payroll: "bms_payroll" };
+  function rowKey(col, r) {
+    if (!r) return "";
+    if (col === "invoices" && r.invoice_no) return "inv:" + String(r.invoice_no).toLowerCase();
+    if (col === "products") return "prd:" + String(r.barcode || "").toLowerCase() + "|" + String(r.name || "").toLowerCase();
+    return "id:" + String(r.id || "");
+  }
+  function legacyRows(col) {
+    var tbl = LEGACY[col]; if (!tbl) return [];
+    var out = [];
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf("bms_") === 0 && k.slice(-(tbl.length + 1)) === "_" + tbl) {
+          var arr = lsGet(k, []); if (Array.isArray(arr)) out = out.concat(arr);
+        }
+      }
+    } catch (e) {}
+    return out;
+  }
   function all(col) {
     var rows = lsGet(key(col), null);
     if (rows === null) { rows = lsGet("bms3_" + col, null); if (rows !== null) lsSet(key(col), rows); }
-    return rows || [];
+    rows = rows || [];
+    var legacy = legacyRows(col);
+    if (legacy.length) {
+      var seen = {}, merged = [];
+      rows.forEach(function (r) { var k = rowKey(col, r); if (!seen[k]) { seen[k] = 1; merged.push(r); } });
+      var added = 0;
+      legacy.forEach(function (r) {
+        if (!r || typeof r !== "object") return;
+        var k = rowKey(col, r); if (seen[k]) return; seen[k] = 1;
+        if (!r.id) r.id = uid();
+        merged.push(r); added++;
+      });
+      if (added) { rows = merged; lsSet(key(col), rows); }
+    }
+    return rows;
   }
-  function saveAll(col, rows) { lsSet(key(col), rows); }
+  function saveAll(col, rows) {
+    lsSet(key(col), rows);
+    if (col === "products" || col === "invoices") {
+      var tbl = LEGACY[col];
+      lsSet("bms_demo_" + tbl, rows);
+      try { var biz = localStorage.getItem("lm_business_id"); if (biz) lsSet("bms_" + biz + "_" + tbl, rows); } catch (e) {}
+    }
+  }
   function seedIfEmpty(col, seed) {
-    if (lsGet(key(col), null) === null && lsGet("bms4_seeded_" + col, null) === null) {
+    if (lsGet(key(col), null) === null && !legacyRows(col).length && lsGet("bms4_seeded_" + col, null) === null) {
       lsSet("bms4_seeded_" + col, 1);
       saveAll(col, seed.map(function (r) { r.id = r.id || uid(); r.sample = true; return r; }));
     }
@@ -300,7 +348,7 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", polish); else polish();
   window.resetTheme = function () { try { localStorage.removeItem("lm_theme"); } catch (e) {} location.reload(); };
   window.BMS = {
-    version: "bms12", url: URL_, key: KEY_, modules: MODULES, segments: SEGMENTS, tables: TABLES,
+    version: "bms13", url: URL_, key: KEY_, modules: MODULES, segments: SEGMENTS, tables: TABLES,
     sb: sb, esc: esc, lsGet: lsGet, lsSet: lsSet, uid: uid, today: today, money: money, t: t,
     businessId: businessId, settings: settings, crud: crud, store: store, all: all,
     seedIfEmpty: seedIfEmpty, clearSamples: clearSamples, hasSamples: hasSamples,
