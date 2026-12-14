@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><link rel="manifest" href="/manifest.json?v=bmsv10"><link rel="icon" href="/favicon.ico?v=bmsv10" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v10"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v10"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v10">
+<head><link rel="manifest" href="/manifest.json?v=bmsv12"><link rel="icon" href="/favicon.ico?v=bmsv12" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v12"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v12"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v12">
 <meta charset="UTF-8">
 <meta name="description" content="Branleash BMS — Business Management System by HiFive Matrix: HRMS, accounting, inventory, POS, booking, payroll, support and branches, in your own language.">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#0a7d4f">
   
 <title>Checkout — BMS</title>
-<script src="/lang.js?v=bms10"></script>
+<script src="/lang.js?v=bms12"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
@@ -127,7 +127,7 @@ button:has(>img[src*="s2/favicons"]) img{width:20px!important;height:20px!import
 h1 img[src*="s2/favicons"],h3 img[src*="s2/favicons"],b img[src*="s2/favicons"]{vertical-align:-4px!important}
 label img[src*="s2/favicons"]{vertical-align:-3px!important}
 </style>
-<script src="/conn.js?v=bms10"></script><script src="/media.js?v=bms10"></script><script src="/world-channels.js?v=bms10"></script><script src="/bms.js?v=bms10"></script></head>
+<script src="/conn.js?v=bms12"></script><script src="/media.js?v=bms12"></script><script src="/world-channels.js?v=bms12"></script><script src="/bms.js?v=bms12"></script></head>
 <body>
 <div class="layout">
   <div class="sidebar">
@@ -208,7 +208,7 @@ const KEY_ = "sb_publishable_X6wRW5Z4zvMg-bndKplOcA_s9CcRtIa"; // publishable ke
 const sb = (typeof supabase !== "undefined" && KEY_) ? supabase.createClient(URL_, KEY_) : null;
 
 const TIER_NAMES = { base: 'Base', advance: 'Advance', pro: 'Pro' };
-let prices = { base: 72, advance: 149, pro: 199 };
+let prices = { base: null, advance: null, pro: null }; /* owner-set BMS package prices only */
 let discount = 20;
 let promoOn = false, promoPct = 0, promoCode = '', couponApplied = false;
 let tier = 'base';
@@ -220,9 +220,9 @@ async function loadAll() {
   if (!session) { document.getElementById('msg').textContent = 'Please Sign In first to checkout.'; return; }
   const { data: s } = await sb.from('settings').select('key,value');
   (s || []).forEach(r => {
-    if (r.key === 'subscription_price_usd') prices.base = parseFloat(r.value) || 72;
-    if (r.key === 'advance_price_usd') prices.advance = parseFloat(r.value) || 149;
-    if (r.key === 'pro_price_usd') prices.pro = parseFloat(r.value) || 199;
+    if (r.key === 'bms_pkg_base_price') prices.base = parseFloat(r.value) || null;
+    if (r.key === 'bms_pkg_advance_price') prices.advance = parseFloat(r.value) || null;
+    if (r.key === 'bms_pkg_pro_price') prices.pro = parseFloat(r.value) || null;
     if (r.key === 'yearly_discount_percent') discount = Math.max(0, Math.min(90, parseFloat(r.value) || 20));
     if (r.key === 'promo_active') promoOn = (r.value === 'on');
     if (r.key === 'promo_discount_percent') promoPct = Math.max(0, Math.min(90, parseFloat(r.value) || 0));
@@ -241,11 +241,13 @@ async function loadAll() {
 }
 
 function baseAmount() {
-  const m = prices[tier] || prices.base;
+  const m = prices[tier];
+  if (m === null || m === undefined) return null;
   return billing === 'monthly' ? m : Math.round(m * 12 * (1 - discount / 100));
 }
 function amount() {
   let a = baseAmount();
+  if (a === null) return null;
   if (couponApplied && promoPct > 0) a = Math.round(a * (1 - promoPct / 100));
   return a;
 }
@@ -267,10 +269,10 @@ function renderSummary() {
   document.getElementById('btnYearly').className = billing === 'yearly' ? 'on' : '';
   document.getElementById('planName').textContent = (TIER_NAMES[tier] || 'Base') + ' Plan';
   document.getElementById('billName').textContent = billing === 'monthly' ? 'Monthly' : 'Yearly (save ' + discount + '%)';
-  document.getElementById('planPrice').textContent = '$' + baseAmount() + (billing === 'monthly' ? '/mo' : '/yr');
+  document.getElementById('planPrice').textContent = baseAmount() === null ? 'Price set by the owner in the Owner Panel' : '$' + baseAmount() + (billing === 'monthly' ? '/mo' : '/yr');
   document.getElementById('promoRow').style.display = (couponApplied && promoPct > 0) ? 'flex' : 'none';
   document.getElementById('promoDiscountLabel').textContent = '−' + promoPct + '%';
-  document.getElementById('finalPrice').textContent = '$' + amount() + (billing === 'monthly' ? '/mo' : '/yr');
+  document.getElementById('finalPrice').textContent = amount() === null ? '— (trial today: $0)' : '$' + amount() + (billing === 'monthly' ? '/mo' : '/yr');
 }
 
 async function setBilling(b) {
@@ -292,16 +294,20 @@ async function confirmOrder() {
     const { data: _pre } = await sb.from('software_subscriptions').select('status,expires_at').eq('business_id', biz.id).eq('app', 'BMS').maybeSingle();
     if (_pre && (_pre.status === 'trial' || _pre.status === 'active') && (!_pre.expires_at || new Date(_pre.expires_at) > new Date())) {
       msg.textContent = 'BMS is already open for your business' + (_pre.expires_at ? ' until ' + new Date(_pre.expires_at).toLocaleDateString() : '') + '. No new order was placed and your trial was not restarted.';
-      loadOrders(); return;
+      _confirming = false; if (_btn) _btn.disabled = false; loadOrders(); return;
+    }
+    if (_pre) {
+      msg.textContent = 'Your 14-day BMS trial for this business is already used, so a new trial cannot start. Real card payment starts after the payment processor is connected (test mode for now) — please contact support to continue.';
+      _confirming = false; if (_btn) _btn.disabled = false; loadOrders(); return;
     }
   } catch (_e) { /* table not connected yet: fall through to trial order (fail-soft) */ }
   msg.textContent = 'Placing your order…';
   const type = 'subscription_' + tier + '_' + billing;
   const { error } = await sb.from('billing').insert({
-    business_id: biz.id, type: type, amount_usd: amount(), status: 'pending'
+    business_id: biz.id, type: type, amount_usd: amount() || 0, status: 'pending'
   });
   if (error) { msg.textContent = 'Could not place order: ' + error.message; _confirming = false; if (_btn) _btn.disabled = false; return; }
-  const upd = { plan_tier: tier, plan_choice: billing, plan: 'trial' };
+  const upd = { plan_tier: tier, plan_choice: billing }; if (!biz.trial_started_at) upd.plan = 'trial';
   if (!biz.trial_started_at) upd.trial_started_at = new Date().toISOString();
   await sb.from('businesses').update(upd).eq('id', biz.id);
   /* Per-software subscription: only BMS opens with this order, baaki chaar lock rehte hain.
@@ -394,7 +400,7 @@ loadAll();
   }catch(e){}
 })();
 </script>
-<script src="/support.js?v=bms10"></script>
+<script src="/support.js?v=bms12"></script>
 <script>
 // PWA: register service worker + Install App button
 if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/sw.js").catch(function(){}); }

@@ -1,4 +1,4 @@
-/* BMS v10 — Branleash (head brand) · BMS Business Management, HiFive Matrix.
+/* BMS v12 — Branleash (head brand) · BMS Business Management, HiFive Matrix.
    Every module works in the browser today: data lives in localStorage on this
    device and syncs to Supabase (bms_* tables, RLS own-business) when the
    customer is signed in. Sample rows are labelled, never synced, and can be
@@ -15,20 +15,20 @@
     { slug: "pos", icon: "🛒", name: "Point of Sale (POS)", page: "/pos.html", desc: "Tap-to-bill counter sale, cash/credit (card terminal: Coming Soon)" },
     { slug: "booking", icon: "📅", name: "Appointment & Booking", page: "/booking.html", desc: "Book by date, time, staff and service" },
     { slug: "support", icon: "🎧", name: "Support Desk", page: "/support-desk.html", desc: "Tickets, priority, replies with approval" },
-    { slug: "crm", icon: "🤝", name: "CRM-lite", page: "/crm.html", desc: "Leads, deals, pipeline, follow-ups" },
+    { slug: "sales", icon: "🧾", name: "Sales & Invoices", page: "/campaigns.html", desc: "Sales invoices, receivables, customer billing records" },
     { slug: "reports", icon: "📊", name: "Reports & Analytics", page: "/reports.html", desc: "Profit & loss, sales, stock and tax reports" },
     { slug: "payroll", icon: "💵", name: "Payroll", page: "/payroll.html", desc: "Monthly payroll from attendance and salary" },
     { slug: "branches", icon: "🏢", name: "Multi-branch", page: "/branches.html", desc: "Branches, warehouses, per-branch view" }
   ];
   var SEGMENTS = {
-    retail: ["accounting", "inventory", "pos", "crm", "reports", "payroll", "branches"],
+    retail: ["accounting", "inventory", "pos", "sales", "reports", "payroll", "branches"],
     pharmacy: ["accounting", "inventory", "pos", "reports", "payroll", "branches"],
     restaurant: ["accounting", "inventory", "pos", "booking", "reports", "payroll", "branches"],
-    salon: ["accounting", "pos", "booking", "crm", "reports", "payroll"],
-    clinic: ["accounting", "booking", "support", "crm", "reports", "payroll", "hrms"],
-    distribution: ["accounting", "inventory", "crm", "reports", "payroll", "branches", "hrms"],
+    salon: ["accounting", "pos", "booking", "sales", "reports", "payroll"],
+    clinic: ["accounting", "booking", "support", "sales", "reports", "payroll", "hrms"],
+    distribution: ["accounting", "inventory", "sales", "reports", "payroll", "branches", "hrms"],
     manufacturing: ["accounting", "inventory", "hrms", "payroll", "reports", "branches"],
-    agency: ["accounting", "booking", "support", "crm", "reports", "payroll", "hrms"]
+    agency: ["accounting", "booking", "support", "sales", "reports", "payroll", "hrms"]
   };
   var TABLES = {
     employees: ["bms_employees", ["full_name", "department", "job_title", "phone", "monthly_salary", "status"]],
@@ -163,8 +163,10 @@
     };
   }
   function confirmCalc(title, linesHtml, confirmLabel) {
+    if (document.getElementById("bmsCalcWrap")) return Promise.resolve(false); /* one approval at a time: double-tap cannot create two charges */
     return new Promise(function (resolve) {
-      var wrap = document.createElement("div");
+      var done = false; function finish(v) { if (done) return; done = true; wrap.remove(); resolve(v); }
+      var wrap = document.createElement("div"); wrap.id = "bmsCalcWrap"; wrap.setAttribute("role","dialog"); wrap.setAttribute("aria-modal","true");
       wrap.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px";
       wrap.innerHTML = '<div style="background:#fff;color:#1c2b24;border-radius:16px;max-width:480px;width:100%;padding:22px;max-height:90vh;overflow:auto">'
         + '<h3 style="margin:0 0 12px;color:#0a7d4f">' + esc(title) + '</h3>'
@@ -174,9 +176,9 @@
         + '<button type="button" id="bmsCalcYes" class="mainbtn" style="flex:1">✅ ' + esc(confirmLabel || t("bms_confirm", "Confirm")) + '</button>'
         + '<button type="button" id="bmsCalcNo" class="tab" style="flex:1"><span data-i18n="bms_cancel">Cancel</span></button></div></div>';
       document.body.appendChild(wrap); applyLang();
-      wrap.querySelector("#bmsCalcYes").onclick = function () { wrap.remove(); resolve(true); };
-      wrap.querySelector("#bmsCalcNo").onclick = function () { wrap.remove(); resolve(false); };
-      wrap.onclick = function (e) { if (e.target === wrap) { wrap.remove(); resolve(false); } };
+      wrap.querySelector("#bmsCalcYes").onclick = function () { this.disabled = true; finish(true); };
+      wrap.querySelector("#bmsCalcNo").onclick = function () { finish(false); };
+      wrap.onclick = function (e) { if (e.target === wrap) finish(false); };
     });
   }
   function csv(filename, headers, rows) {
@@ -252,6 +254,7 @@
       + ".conn{display:inline-block;background:#e8f6ef;color:#0a7d4f;border-radius:12px;padding:2px 10px;font-size:12px;font-weight:bold}"
       + ".pricebadge{display:inline-block;background:#0a7d4f;color:#fff;border-radius:12px;padding:2px 10px;font-size:12px;font-weight:bold}"
       + ".lowrow{background:#fff8e1}.badge{display:inline-block;border-radius:12px;padding:2px 10px;font-size:12px;font-weight:bold}.badge-free{background:#e8f6ef;color:#0a7d4f}.badge-premium{background:#0a7d4f;color:#fff}.badge-credits{background:#ede7f6;color:#5e35b1}.badge-soon{background:#fff3e0;color:#e65100}.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:16px 0}"
+      + "@media(max-width:760px){.tbl{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}.main{overflow-x:hidden}body{overflow-x:hidden}}"
       + "@media print{.sidebar,.topbar select,.noprint{display:none!important}.main{padding:0}}";
     var st = document.createElement("style"); st.id = "bms4-polish"; st.textContent = css;
     (document.head || document.documentElement).appendChild(st);
@@ -283,20 +286,26 @@
         if (f.dataset) { f.dataset.bmsLock = "1"; setTimeout(function () { delete f.dataset.bmsLock; }, 2000); }
       }, true);
     }
-    document.querySelectorAll("input[placeholder],textarea[placeholder],select").forEach(function (el) {
-      if (!el.getAttribute("aria-label") && el.getAttribute("placeholder")) el.setAttribute("aria-label", el.getAttribute("placeholder"));
+    document.querySelectorAll("input,textarea,select").forEach(function (el) {
+      if (el.getAttribute("aria-label") || el.type === "hidden") return;
+      var lab = el.id ? document.querySelector('label[for="' + el.id + '"]') : null;
+      var txt = (lab && lab.textContent.trim()) || el.getAttribute("placeholder") || (el.id ? el.id.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/_/g, " ") : "");
+      if (txt) el.setAttribute("aria-label", txt);
+    });
+    document.querySelectorAll("button").forEach(function (b) {
+      if (!b.getAttribute("aria-label") && !b.title && (b.textContent || "").trim().length <= 3) b.setAttribute("aria-label", (b.textContent || "").trim() || "Button");
     });
     if (document.querySelector(".bms-sync")) businessId(sb()).then(function (biz) { setSync(!!biz); });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", polish); else polish();
   window.resetTheme = function () { try { localStorage.removeItem("lm_theme"); } catch (e) {} location.reload(); };
   window.BMS = {
-    version: "bms10", url: URL_, key: KEY_, modules: MODULES, segments: SEGMENTS, tables: TABLES,
+    version: "bms12", url: URL_, key: KEY_, modules: MODULES, segments: SEGMENTS, tables: TABLES,
     sb: sb, esc: esc, lsGet: lsGet, lsSet: lsSet, uid: uid, today: today, money: money, t: t,
     businessId: businessId, settings: settings, crud: crud, store: store, all: all,
     seedIfEmpty: seedIfEmpty, clearSamples: clearSamples, hasSamples: hasSamples,
     confirmCalc: confirmCalc, csv: csv, chart: chart, msg: msg, applyLang: applyLang,
-    branleashUrl: "https://marketing-outreach-lac.vercel.app",
+    scmsUrl: "https://marketing-outreach-lac.vercel.app", bmsUrl: "https://bms-one-delta.vercel.app", cmsUrl: "https://cms-sigma-indol.vercel.app",
     honest: function (live) { return live ? "Connected" : "Coming Soon"; }
   };
 })();

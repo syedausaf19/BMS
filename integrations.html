@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><link rel="manifest" href="/manifest.json?v=bmsv10"><link rel="icon" href="/favicon.ico?v=bmsv10" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v10"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v10"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v10">
+<head><link rel="manifest" href="/manifest.json?v=bmsv12"><link rel="icon" href="/favicon.ico?v=bmsv12" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v12"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v12"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v12">
 <meta charset="utf-8">
 <meta name="description" content="Branleash BMS — Business Management System by HiFive Matrix: HRMS, accounting, inventory, POS, booking, payroll, support and branches, in your own language.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#0a7d4f">
   
 <title>Integrations — BMS</title>
-<script src="/lang.js?v=bms10"></script>
+<script src="/lang.js?v=bms12"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   * { box-sizing: border-box; }
@@ -147,7 +147,7 @@ button:has(>img[src*="s2/favicons"]) img{width:20px!important;height:20px!import
 h1 img[src*="s2/favicons"],h3 img[src*="s2/favicons"],b img[src*="s2/favicons"]{vertical-align:-4px!important}
 label img[src*="s2/favicons"]{vertical-align:-3px!important}
 </style>
-<script src="/conn.js?v=bms10"></script><script src="/media.js?v=bms10"></script><script src="/world-channels.js?v=bms10"></script><script src="/bms.js?v=bms10"></script></head>
+<script src="/conn.js?v=bms12"></script><script src="/media.js?v=bms12"></script><script src="/world-channels.js?v=bms12"></script><script src="/bms.js?v=bms12"></script></head>
 <body>
 <div class="layout">
   <div class="sidebar">
@@ -183,7 +183,8 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
 <button type="button" class="logout" onclick="logout()" data-i18n="logout">Logout</button></div>
 
     <div class="main">
-    <div class="topbar"><h1 data-i18n="page_integrations">Integrations</h1></div>
+    <div class="topbar"><h1 data-i18n="page_integrations">Integrations</h1>
+<p class="meta" style="background:#e8f6ef;border:1px solid #0a7d4f;border-radius:10px;padding:10px 14px;">BMS = inside your business. Messaging channels &amp; social posting live in <b>SCMS</b>; customer follow-up lives in <b>CMS</b>. Connections you make here are shared by the Branleash family — each one shows honestly as Connected or Coming Soon.</p></div>
 
 
     <div class="panel">
@@ -626,7 +627,7 @@ function closeInfo(){ document.getElementById("infoModal").style.display = "none
   }catch(e){}
 })();
 </script>
-<script src="/support.js?v=bms10"></script>
+<script src="/support.js?v=bms12"></script>
 <script>
 // PWA: register service worker + Install App button
 if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/sw.js").catch(function(){}); }
@@ -1026,7 +1027,7 @@ async function wizConnect(){
   } catch(e){ say("❌ " + e.message); }
 }
 window.addEventListener("message", function(event){
-  if (event.origin !== "https://marketing-outreach-lac.vercel.app" && event.origin !== "https://knobvpnvbvdgogkmldby.supabase.co") return;
+  if (event.origin !== location.origin && event.origin !== "https://marketing-outreach-lac.vercel.app" && event.origin !== "https://knobvpnvbvdgogkmldby.supabase.co") return;
   var d = event.data || {};
   if (d.type !== "BRANLEASH_OAUTH") return;
   if (_wizPopup){ try { _wizPopup.close(); } catch(e){} _wizPopup = null; }
@@ -1081,7 +1082,7 @@ var AI_GUIDES = {
   openai: { name: "ChatGPT", key: "ai_guide_key_yes", cost: "ai_guide_paid_billing", url: "https://platform.openai.com/api-keys", steps: ["ai_guide_step_open","ai_guide_step_create_once","ai_guide_step_paste","ai_guide_step_save"], best: "ai_guide_best_openai" },
   gemini: { name: "Gemini", key: "ai_guide_key_yes", cost: "ai_guide_free", url: "https://aistudio.google.com/apikey", steps: ["ai_guide_step_open_google","ai_guide_step_getkey","ai_guide_step_paste","ai_guide_step_save"], best: "ai_guide_best_gemini" },
   anthropic: { name: "Claude", key: "ai_guide_key_yes", cost: "ai_guide_paid_5", url: "https://console.anthropic.com/settings/keys", steps: ["ai_guide_step_open","ai_guide_step_credits","ai_guide_step_paste","ai_guide_step_save"], best: "ai_guide_best_anthropic" },
-  deepseek: { name: "DeepSeek", key: "ai_guide_key_yes", cost: "ai_guide_cheap", url: "https://platform.deepseek.com/api_keys", steps: ["ai_guide_step_open","ai_guide_step_create","ai_guide_step_paste","ai_guide_step_save"], best: "ai_guide_best_deepseek" },
+  deepseek: { name: "DeepSeek", key: "ai_guide_key_yes", cost: "ai_guide_payg", url: "https://platform.deepseek.com/api_keys", steps: ["ai_guide_step_open","ai_guide_step_create","ai_guide_step_paste","ai_guide_step_save"], best: "ai_guide_best_deepseek" },
   xai: { name: "Grok", key: "ai_guide_key_yes", cost: "ai_guide_paid", url: "https://console.x.ai/", steps: ["ai_guide_step_open","ai_guide_step_apikeys","ai_guide_step_paste","ai_guide_step_save"], best: "ai_guide_best_xai" },
   perplexity: { name: "Perplexity", key: "ai_guide_key_yes", cost: "ai_guide_paid", url: "https://www.perplexity.ai/settings/api", steps: ["ai_guide_step_open","ai_guide_step_create","ai_guide_step_paste","ai_guide_step_save"], best: "ai_guide_best_perplexity" },
   mistral: { name: "Mistral", key: "ai_guide_key_yes", cost: "ai_guide_paid_trial", url: "https://console.mistral.ai/api-keys", steps: ["ai_guide_step_open","ai_guide_step_create","ai_guide_step_paste","ai_guide_step_save"], best: "ai_guide_best_mistral" },

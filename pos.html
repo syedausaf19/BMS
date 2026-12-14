@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><link rel="manifest" href="/manifest.json?v=bmsv10"><link rel="icon" href="/favicon.ico?v=bmsv10" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v10"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v10"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v10">
+<html lang="en"><head><link rel="manifest" href="/manifest.json?v=bmsv12"><link rel="icon" href="/favicon.ico?v=bmsv12" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v12"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v12"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v12">
 <meta charset="utf-8"><meta name="description" content="Branleash BMS — Business Management System by HiFive Matrix: HRMS, accounting, inventory, POS, booking, payroll, support and branches, in your own language.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0a7d4f">
@@ -22,7 +22,7 @@
 input,select,textarea{font-family:Arial,sans-serif}
 @media(max-width:760px){.sidebar{position:fixed;bottom:0;left:0;right:0;width:auto;flex-direction:row;overflow-x:auto;padding:8px;z-index:50}
 .sidebar .brand,.sidebar .brandsub,.logout{display:none}.sidebar a{white-space:nowrap;padding:9px 11px}
-.main{padding:16px 14px 90px}}</style><script src="/conn.js?v=bms10"></script><script src="/media.js?v=bms10"></script><script src="/world-channels.js?v=bms10"></script><script src="/bms.js?v=bms10"></script></head>
+.main{padding:16px 14px 90px}}</style><script src="/conn.js?v=bms12"></script><script src="/media.js?v=bms12"></script><script src="/world-channels.js?v=bms12"></script><script src="/bms.js?v=bms12"></script></head>
 <body><div class="layout"><div class="sidebar">
 <div class="brand">🌿 Branleash</div>
 <div class="brandsub">BMS · Business Management<br>Business, On Your Command.</div>
@@ -106,7 +106,7 @@ function renderGrid(){var q=(val("posSearch")||"").toLowerCase();
 function addCart(id){var r=pr.all().filter(function(x){return x.id===id;})[0];
  if(r&&!r.is_service&&(cart[id]||0)>=(parseFloat(r.stock_qty)||0)){BMS.msg(document.getElementById("posMsg"),"⚠️ "+T("bms_low_stock","Low stock")+": "+r.name,false);return;}
  cart[id]=(cart[id]||0)+1;renderCart();}
-function setQty(id,d){cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];renderCart();}
+function setQty(id,d){var r=pr.all().filter(function(x){return x.id===id;})[0];if(d>0&&r&&!r.is_service&&(cart[id]||0)+d>(parseFloat(r.stock_qty)||0)){BMS.msg(document.getElementById("posMsg"),"⚠️ "+T("bms_low_stock","Low stock")+": "+r.name,false);return;}cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];renderCart();}
 function clearCart(){cart={};renderCart();}
 function cartLines(){return Object.keys(cart).map(function(id){
  var r=pr.all().filter(function(x){return x.id===id;})[0];if(!r)return null;
@@ -132,10 +132,10 @@ document.getElementById("posCharge").onclick=async function(){var c=calc();
  var lines=c.lines.map(function(l){return esc(l.name)+" × "+l.qty+" = "+M(l.qty*l.price);}).join("<br>")
   +"<br>"+T("bms_subtotal","Subtotal")+": "+M(c.sub)+" − "+M(c.disc)+" + "+T("bms_tax","Tax")+" "+M(c.tax)
   +"<br><b>"+T("bms_total","Total")+": "+M(c.total)+"</b> · "+esc(method)
-  +(c.given?"<br>"+T("bms_change","Change due")+": "+M(Math.max(0,c.given-c.total)):"");
+  +(c.given?"<br>"+T("bms_change","Change due")+": "+M(Math.max(0,c.given-c.total)):"")+(c.lines.some(function(l){return l.product.sample;})?"<br>🧪 Sample product — clear sample data before real sales.":"");
  var ok=await BMS.confirmCalc(T("bms_charge","Charge"),lines,T("bms_confirm","Confirm"));
  if(!ok)return;
- var no="POS-"+Date.now().toString().slice(-6);
+ var no="POS-"+Date.now().toString(36).toUpperCase().slice(-6)+Math.floor(Math.random()*90+10);
  var paid=method==="credit"?0:c.total;
  inv.add({invoice_no:no,customer_name:val("posCust")||T("bms_walk_in","Walk-in customer"),sale_date:BMS.today(),
   subtotal:c.sub,discount:c.disc,tax:c.tax,total:c.total,paid_amount:paid,payment_method:method,
@@ -154,5 +154,5 @@ sampleBar();renderGrid();renderCart();pr.pull(function(){renderGrid();});
 
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(function(){});}</script>
-<script src="/lang.js?v=bms10"></script><script src="/support.js?v=bms10"></script>
+<script src="/lang.js?v=bms12"></script><script src="/support.js?v=bms12"></script>
 <script src="branleash-hub.js" defer></script></body></html>

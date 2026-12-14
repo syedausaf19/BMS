@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><link rel="manifest" href="/manifest.json?v=bmsv10"><link rel="icon" href="/favicon.ico?v=bmsv10" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v10"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v10"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v10">
+<head><link rel="manifest" href="/manifest.json?v=bmsv12"><link rel="icon" href="/favicon.ico?v=bmsv12" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v12"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v12"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v12">
 <meta charset="utf-8">
 <meta name="description" content="Branleash BMS — Business Management System by HiFive Matrix: HRMS, accounting, inventory, POS, booking, payroll, support and branches, in your own language.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#0a7d4f">
   
 <title>Dashboard — BMS</title>
-<script src="/lang.js?v=bms10"></script>
+<script src="/lang.js?v=bms12"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   * { box-sizing: border-box; }
@@ -147,8 +147,8 @@ button:has(>img[src*="s2/favicons"]) img{width:20px!important;height:20px!import
 h1 img[src*="s2/favicons"],h3 img[src*="s2/favicons"],b img[src*="s2/favicons"]{vertical-align:-4px!important}
 label img[src*="s2/favicons"]{vertical-align:-3px!important}
 </style>
-<script src="/conn.js?v=bms10"></script><script src="/media.js?v=bms10"></script><script src="/world-channels.js?v=bms10"></script><script src="/bms.js?v=bms10"></script></head>
-<body><div data-identity-banner style="background:#0b3d5c;color:#fff;padding:10px 16px;font:600 15px system-ui,sans-serif;text-align:center">🏢 BMS = inside your business: 🧑‍💼 staff · 🧮 accounts · 📦 stock · 🛒 POS · 📅 bookings &nbsp;|&nbsp; 🤝 Customer follow-up &amp; pipeline = CMS</div>
+<script src="/conn.js?v=bms12"></script><script src="/media.js?v=bms12"></script><script src="/world-channels.js?v=bms12"></script><script src="/bms.js?v=bms12"></script></head>
+<body><div data-identity-banner style="background:#0b3d5c;color:#fff;padding:10px 16px;font:600 15px system-ui,sans-serif;text-align:center" data-i18n="bms_identity_banner">🏢 BMS = inside your business: 🧑‍💼 staff · 🧮 accounts · 📦 stock · 🛒 POS · 📅 bookings &nbsp;|&nbsp; 🤝 Customer follow-up &amp; pipeline = CMS</div>
 <div class="layout">
   <div class="sidebar">
 <div class="brand">🌿 Branleash</div>
@@ -298,10 +298,10 @@ let myBusiness = null;
 function t(k){ const l = localStorage.getItem("lang") || "en"; return (LM_LANG[l] && LM_LANG[l][k]) || LM_LANG.en[k] || k; }
 function esc(s){ return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
 function say(m){ const e = document.getElementById("msg"); if (e) e.innerText = m; }
-function money(n){ return "$" + (Number(n) || 0).toFixed(2); }
+function money(n){ return (localStorage.getItem("bms4_currency") || "Rs") + " " + (Number(n) || 0).toLocaleString("en-US", {minimumFractionDigits:2, maximumFractionDigits:2}); }
 function num(v){ const n = parseFloat(v); return isNaN(n) ? 0 : n; }
-function todayStr(){ return new Date().toISOString().slice(0, 10); }
-function monthStr(){ return new Date().toISOString().slice(0, 7); }
+function todayStr(){ const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); }
+function monthStr(){ return todayStr().slice(0, 7); }
 function setLang(l){ const cur = localStorage.getItem("lang") || "en"; localStorage.setItem("lang", l); if (cur !== l) location.reload(); }
 async function logout(){ if (sb) { try { await sb.auth.signOut(); } catch(e){} } window.location.href = "/index.html"; }
 function lsGet(k, f){ try { const v = JSON.parse(localStorage.getItem(k) || "null"); return v == null ? f : v; } catch(e){ return f; } }
@@ -344,7 +344,7 @@ async function bmsList(table){
 }
 async function bmsInsert(table, row){
   if (sb && myBusiness && myBusiness.id !== "demo") {
-    try { const r = await sb.from(table).insert(Object.assign({}, row, { business_id: myBusiness.id })).select().single(); if (!r.error && r.data) return r.data; } catch(e){}
+    try { const r = await sb.from(table).insert(Object.assign({}, row, { business_id: myBusiness.id })).select().single(); if (!r.error && r.data) return r.data; if (r.error) throw r.error; } catch(e){ setTimeout(function(){ say("⚠️ Saved on this device only — account sync failed. Check connection, then re-enter if needed."); }, 400); }
   }
   const arr = lsGet(lsKey(table), []);
   row.id = "L" + Date.now() + Math.floor(Math.random() * 900 + 100);
@@ -353,7 +353,7 @@ async function bmsInsert(table, row){
 }
 async function bmsUpdate(table, id, patch){
   if (sb && myBusiness && myBusiness.id !== "demo") {
-    try { const r = await sb.from(table).update(patch).eq("id", id).select().single(); if (!r.error) return r.data; } catch(e){}
+    try { const r = await sb.from(table).update(patch).eq("id", id).eq("business_id", myBusiness.id).select().single(); if (!r.error) return r.data; if (r.error) throw r.error; } catch(e){ setTimeout(function(){ say("⚠️ Updated on this device only — account sync failed."); }, 400); }
   }
   const arr = lsGet(lsKey(table), []);
   const i = arr.findIndex(function(x){ return String(x.id) === String(id); });
@@ -363,7 +363,7 @@ async function bmsUpdate(table, id, patch){
 async function bmsDel(table, id){
   if (!confirm(t("bms_confirm_delete"))) return false;
   if (sb && myBusiness && myBusiness.id !== "demo") {
-    try { const r = await sb.from(table).delete().eq("id", id); if (!r.error) return true; } catch(e){}
+    try { const r = await sb.from(table).delete().eq("id", id).eq("business_id", myBusiness.id); if (!r.error) return true; if (r.error) throw r.error; } catch(e){ setTimeout(function(){ say("⚠️ Deleted on this device only — account sync failed."); }, 400); }
   }
   lsSet(lsKey(table), lsGet(lsKey(table), []).filter(function(x){ return String(x.id) !== String(id); }));
   return true;
@@ -372,6 +372,7 @@ function bmsAudit(action, details){
   bmsInsert("bms_audit_log", { actor: "owner", action: action, details: details || "" });
 }
 async function seedBmsSample(){
+  if (myBusiness && myBusiness.id !== "demo") { say("Sample data is not saved into your real business account. Add your real products in Products & Services / Inventory."); return; }
   const has = await bmsList("bms_products");
   if (has.length) { say(t("bms_no_records")); return; }
   const prods = [
@@ -395,14 +396,15 @@ async function seedBmsSample(){
   say(t("bms_saved"));
 }
 function clearBmsSample(){
+  if (myBusiness && myBusiness.id !== "demo") { say("Nothing was cleared from your business account. Sample data is never saved there."); return; }
   if (!confirm(t("bms_confirm_delete"))) return;
   ["bms_products","bms_invoices","bms_invoice_items","bms_purchases","bms_purchase_items","bms_expenses","bms_stock_moves","bms_reminders","bms_attendance","bms_leave","bms_payroll","bms_appointments"].forEach(function(tbl){ try { localStorage.removeItem(lsKey(tbl)); } catch(e){} });
   say(t("bms_deleted"));
 }
 function csvDownload(filename, rows){
-  const csv = rows.map(function(r){ return r.map(function(c){ return '"' + String(c == null ? "" : c).replace(/"/g, '""') + '"'; }).join(","); }).join("\n");
+  const csv = rows.map(function(r){ return r.map(function(c){ let v = String(c == null ? "" : c); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; }).join(","); }).join("\n");
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+  a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv" }));
   a.download = filename; a.click();
 }
 
@@ -425,8 +427,8 @@ async function loadDashboard(){
   const ok = await loadMyBusiness();
   if (!ok) return;
   if (!roleCanSeeMoney()) { document.querySelectorAll(".role-profit").forEach(function(el){ el.style.display = "none"; }); }
-  const [invoices, purchases, expenses, products] = await Promise.all([
-    bmsList("bms_invoices"), bmsList("bms_purchases"), bmsList("bms_expenses"), bmsList("bms_products")
+  const [invoices, purchases, expenses, products, payrolls] = await Promise.all([
+    bmsList("bms_invoices"), bmsList("bms_purchases"), bmsList("bms_expenses"), bmsList("bms_products"), bmsList("bms_payroll")
   ]);
   const today = todayStr(), mon = monthStr();
   const todaySales = invoices.filter(function(v){ return (v.sale_date || "").slice(0, 10) === today; }).reduce(function(a, v){ return a + num(v.total); }, 0);
@@ -436,8 +438,8 @@ async function loadDashboard(){
   const toPay = purchases.reduce(function(a, v){ return a + (num(v.total) - num(v.paid_amount)); }, 0);
   const low = products.filter(function(p){ return !p.is_service && num(p.stock_qty) <= num(p.reorder_level); });
   const monthIncome = invoices.filter(function(v){ return (v.sale_date || "").slice(0, 7) === mon; }).reduce(function(a, v){ return a + num(v.total); }, 0);
-  const monthCost = purchases.filter(function(v){ return (v.purchase_date || "").slice(0, 7) === mon; }).reduce(function(a, v){ return a + num(v.total); }, 0)
-    + expenses.filter(function(v){ return (v.expense_date || "").slice(0, 7) === mon; }).reduce(function(a, v){ return a + num(v.amount); }, 0);
+  const monthCost = expenses.filter(function(v){ return (v.expense_date || "").slice(0, 7) === mon; }).reduce(function(a, v){ return a + num(v.amount); }, 0)
+    + payrolls.filter(function(v){ return (v.month || "") === mon && v.status === "approved"; }).reduce(function(a, v){ return a + num(v.net_pay); }, 0);
   document.getElementById("dTodaySales").innerText = money(todaySales);
   document.getElementById("dCash").innerText = money(cashIn);
   document.getElementById("dReceive").innerText = money(toReceive);
@@ -542,7 +544,7 @@ loadDashboard();
   }catch(e){}
 })();
 </script>
-<script src="/support.js?v=bms10"></script>
+<script src="/support.js?v=bms12"></script>
 <script>
 // PWA: register service worker + Install App button
 if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/sw.js").catch(function(){}); }

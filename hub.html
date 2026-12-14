@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><link rel="manifest" href="/manifest.json?v=bmsv10"><link rel="icon" href="/favicon.ico?v=bmsv10" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v10"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v10"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v10"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><link rel="manifest" href="/manifest.json?v=bmsv12"><link rel="icon" href="/favicon.ico?v=bmsv12" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v12"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v12"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v12"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Branleash Hub — All Softwares Linked</title>
 <style>body{font-family:system-ui;margin:0;background:#f3f7f4;color:#14201a}main{max-width:980px;margin:auto;padding:22px}
 .hero{background:linear-gradient(135deg,#0a7d4f,#0b4f3a);color:#fff;border-radius:20px;padding:26px} .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin:16px 0}
@@ -19,10 +19,10 @@ button{background:#0a7d4f;color:#fff;border:0;border-radius:11px;padding:12px 18
 <section class="panel"><h2>How data flows</h2><ul><li><b>SCCMS → SCMS</b> — finished content to publish, approval first</li><li><b>SCCMS → GADMS</b> — graphics / characters / trailer for game & app</li><li><b>GADMS → SCCMS</b> — gameplay & screenshots for trailer and ads</li><li><b>GADMS → SCMS</b> — launch campaign, opt-in only</li><li><b>BMS → CMS</b> — customer / order / invoice follow-up</li><li><b>CMS → BMS</b> — qualified lead / order to invoice & stock</li><li><b>CMS → SCMS</b> — opt-in segment campaign, calculation + approval</li><li><b>SCMS → CMS</b> — replies & leads to timeline</li><li><b>SCMS → BMS</b> — sales results to revenue reports</li><li><b>BMS → SCMS</b> — product / offer to campaign</li><li><b>BMS → SCCMS</b> — product list to catalogue & video</li><li><b>CMS → SCCMS</b> — reviews to testimonial content, consent first</li></ul>
 <p><small>Cycle: BMS → SCCMS (content) → SCMS (publish &amp; sell) → CMS (customers) → BMS (orders &amp; revenue). GADMS joins the same cycle for games &amp; apps. Sending or spending always needs your approval first.</small></p></section>
 <section class="panel"><h2>Send work to another software</h2>
-<label>From</label><input value="BMS" disabled>
-<label>To</label><select id="to"><option selected>SCMS</option><option>SCCMS</option><option>GADMS</option><option disabled>BMS</option><option>CMS</option></select>
-<label>Title</label><input id="title" placeholder="e.g. Eid post ready — publish Friday 7pm">
-<label>Detail / link / file name</label><textarea id="detail" rows="3" placeholder="What is ready, where it is, and what the next software should do"></textarea>
+<label for="fromApp">From</label><input id="fromApp" value="BMS" disabled>
+<label for="to">To</label><select id="to"><option selected>SCMS</option><option>SCCMS</option><option>GADMS</option><option disabled>BMS</option><option>CMS</option></select>
+<label for="title">Title</label><input id="title" placeholder="e.g. Eid post ready — publish Friday 7pm">
+<label for="detail">Detail / link / file name</label><textarea id="detail" rows="3" placeholder="What is ready, where it is, and what the next software should do"></textarea>
 <label><input type="checkbox" id="ok" style="width:auto"> I approve this handoff (sending / spending still needs final approval in the receiving software)</label><br><br>
 <button type="button" id="send">Send handoff</button> <span id="msg" role="status"></span></section>
 <section class="panel"><h2>Handoffs for my business</h2><button type="button" id="load">Load handoffs</button>
@@ -35,6 +35,6 @@ $("send").onclick=async function(){var btn=this;if(btn.disabled)return;btn.disab
 async function load(){try{$("list").innerHTML="Loading…";var rows=await BranleashHub.inbox();if(!rows.length){$("list").innerHTML="<p>No handoffs yet.</p>";return;}
 $("list").innerHTML=rows.map(function(r){return '<div class="row"><b>'+esc(r.from_app)+' \u2192 '+esc(r.to_app)+'</b> \u00b7 '+esc(r.status)+'<br>'+esc(r.title)+'<br><small>'+esc(r.detail||"")+' \u00b7 '+esc(new Date(r.created_at).toLocaleString())+'</small><br><button type="button" data-id="'+esc(r.id)+'" data-s="approved">Approve</button> <button type="button" data-id="'+esc(r.id)+'" data-s="done">Mark done</button></div>';}).join("");
 document.querySelectorAll("#list button").forEach(function(b){b.onclick=async function(){if(b.disabled)return;b.disabled=true;try{await BranleashHub.setStatus(b.dataset.id,b.dataset.s);load();}catch(e){b.disabled=false;$("list").insertAdjacentHTML("afterbegin","<p>⚠ "+esc(e.message)+"</p>");}};});
-}catch(e){$("list").innerHTML="⚠ "+e.message;}}
+}catch(e){$("list").innerHTML="⚠ "+esc(e.message);}}
 $("load").onclick=load;
 </script><script>if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(function(){});}</script></body></html>

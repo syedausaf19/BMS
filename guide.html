@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><link rel="manifest" href="/manifest.json?v=bmsv10"><link rel="icon" href="/favicon.ico?v=bmsv10" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v10"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v10"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v10">
+<head><link rel="manifest" href="/manifest.json?v=bmsv12"><link rel="icon" href="/favicon.ico?v=bmsv12" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v12"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v12"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v12">
 <meta charset="utf-8">
 <meta name="description" content="Branleash BMS — Business Management System by HiFive Matrix: HRMS, accounting, inventory, POS, booking, payroll, support and branches, in your own language.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#0a7d4f">
   
 <title>User Guide — BMS</title>
-<script src="/lang.js?v=bms10"></script>
+<script src="/lang.js?v=bms12"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   * { box-sizing: border-box; }
@@ -138,8 +138,8 @@ button:has(>img[src*="s2/favicons"]) img{width:20px!important;height:20px!import
 h1 img[src*="s2/favicons"],h3 img[src*="s2/favicons"],b img[src*="s2/favicons"]{vertical-align:-4px!important}
 label img[src*="s2/favicons"]{vertical-align:-3px!important}
 </style>
-<script src="/conn.js?v=bms10"></script><script src="/media.js?v=bms10"></script><script src="/world-channels.js?v=bms10"></script><script src="/bms.js?v=bms10"></script></head>
-<body><div data-identity-banner style="background:#0b3d5c;color:#fff;padding:10px 16px;font:600 15px system-ui,sans-serif;text-align:center">🏢 BMS = inside your business: 🧑‍💼 staff · 🧮 accounts · 📦 stock · 🛒 POS · 📅 bookings &nbsp;|&nbsp; 🤝 Customer follow-up &amp; pipeline = CMS</div>
+<script src="/conn.js?v=bms12"></script><script src="/media.js?v=bms12"></script><script src="/world-channels.js?v=bms12"></script><script src="/bms.js?v=bms12"></script></head>
+<body><div data-identity-banner style="background:#0b3d5c;color:#fff;padding:10px 16px;font:600 15px system-ui,sans-serif;text-align:center" data-i18n="bms_identity_banner">🏢 BMS = inside your business: 🧑‍💼 staff · 🧮 accounts · 📦 stock · 🛒 POS · 📅 bookings &nbsp;|&nbsp; 🤝 Customer follow-up &amp; pipeline = CMS</div>
 <div class="layout">
   <div class="sidebar">
 <div class="brand">🌿 Branleash</div>
@@ -180,9 +180,9 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
       <h3 data-i18n="gettingStarted">🚀 Getting Started (5 steps)</h3>
       <div class="step"><div class="stepnum">1</div><p><b>Create your account</b> — Sign up with email, verify your email, then complete your business profile (KYC). One subscription = one business.</p></div>
       <div class="step"><div class="stepnum">2</div><p><b>Choose your package</b> — Monthly or Yearly on the Subscription page. Your 14-day free trial starts at Checkout. No charge during trial.</p></div>
-      <div class="step"><div class="stepnum">3</div><p><b>Recharge your wallet</b> — Messages are paid from your wallet balance (prepaid, like mobile balance). No balance = no campaign. You only pay for messages actually sent.</p></div>
-      <div class="step"><div class="stepnum">4</div><p><b>Add contacts</b> — Add customers one by one or import from Excel/CSV. Tick <b>opt-in</b> only for customers who gave you permission. Messages go ONLY to opt-in contacts.</p></div>
-      <div class="step"><div class="stepnum">5</div><p><b>Create & send a campaign</b> — Write your message in AI Composer, create the campaign, check the <b>calculation screen</b> (contacts × rate = total), confirm, and send. Replies come to your Inbox.</p></div>
+      <div class="step"><div class="stepnum">3</div><p><b>Choose your modules</b> — Pick your business type on the Modules page. Only relevant modules show in your sidebar; switch any module on or off anytime.</p></div>
+      <div class="step"><div class="stepnum">4</div><p><b>Add products & stock</b> — Add products and services with cost price, sale price and reorder level. Low-stock alerts start working at once.</p></div>
+      <div class="step"><div class="stepnum">5</div><p><b>Make your first sale</b> — Open POS or Sales & Invoices, check the <b>calculation</b>, confirm, and print the receipt. Stock and balances update together.</p></div>
     </div>
 
     <div class="panel">
@@ -191,14 +191,14 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
       <details><summary data-i18n="bms_products">📦 Products &amp; Services</summary><p data-i18n="bms_guide_products">Add products and services with cost price, sale price, barcode and reorder level. Services have no stock.</p></details>
       <details><summary data-i18n="bms_inventory">📦 Inventory</summary><p data-i18n="bms_guide_inventory">Live stock levels, low-stock alerts, dead stock, and stock in/out adjustments with a reason.</p></details>
       <details><summary data-i18n="bms_sales_invoices">🧾 Sales &amp; Invoices</summary><p data-i18n="bms_guide_sales">Create invoices with items, discount and tax. Stock, cash and the customer balance update together.</p></details>
-      <details><summary data-i18n="bms_pos">🛒 Point of Sale (POS)</summary><p data-i18n="bms_guide_pos">Tap a product to add it to the bill, take cash, card or credit, and charge. Stock updates at once.</p></details>
-      <details><summary data-i18n="bms_appointments">📅 Appointments &amp; Bookings</summary><p data-i18n="bms_guide_appointments">Book appointments by date, time, staff and service. Completing one can create its invoice.</p></details>
+      <details><summary data-i18n="bms_pos">🛒 Point of Sale (POS)</summary><p data-i18n="bms_guide_pos">Tap a product to add it to the bill, take cash or credit, and charge. Stock updates at once. Card terminal: Coming Soon.</p></details>
+      <details><summary data-i18n="bms_appointments">📅 Appointments &amp; Bookings</summary><p data-i18n="bms_guide_appointments">Book appointments by date, time, staff and service, then mark completed, cancelled or no-show.</p></details>
       <details><summary data-i18n="bms_staff_team">👥 Staff &amp; Team</summary><p data-i18n="bms_guide_staff">Add staff with roles, mark attendance daily, approve leave, and generate monthly payroll.</p></details>
-      <details><summary data-i18n="bms_ledger">👥 Customer &amp; Supplier Ledger</summary><p data-i18n="bms_guide_ledger">One balance per customer and supplier, with credit limits and ageing: 0–30, 31–60, 61–90 and 90+ days.</p></details>
+      <details><summary data-i18n="bms_ledger">👥 Suppliers &amp; Billing Ledger</summary><p data-i18n="bms_guide_ledger">One balance per customer and supplier, with credit limits and ageing: 0–30, 31–60, 61–90 and 90+ days.</p></details>
       <details><summary data-i18n="bms_reminders">⏰ Payment Reminders</summary><p data-i18n="bms_guide_reminders">Overdue reminders wait for your approval first. Nothing is sent without approval.</p></details>
       <details><summary data-i18n="bms_reports">📊 Reports</summary><p data-i18n="bms_guide_reports">Profit and loss, sales by item and staff, stock and tax reports — from your real numbers. Export to CSV.</p></details>
       <details><summary data-i18n="nav_command">🎯 Command Center</summary><p data-i18n="bms_guide_command">Type or speak: low stock, today's sale, this month's profit. The AI prepares; you approve anything that sends or spends.</p></details>
-      <details><summary data-i18n="nav_integrations">🔌 Integrations</summary><p data-i18n="bms_guide_integrations">Connect WhatsApp, YouTube, Gmail and AI engines once. The same connection works in every HiFive Matrix software.</p></details>
+      <details><summary data-i18n="nav_integrations">🔌 Integrations</summary><p data-i18n="bms_guide_integrations">Connect your AI and tools once. Messaging channels and social posting live in SCMS; customer follow-up lives in CMS.</p></details>
     </div>
 
     <div class="panel" id="guide-muse">
@@ -244,7 +244,7 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
     </div>
 
     <div class="panel">
-      <h3 data-i18n="safeRules">🛡️ Safe Sending Rules (Anti-Block)</h3>
+      <h3>🛡️ Safe Sending Rules — SCMS (marketing software)</h3><p class="meta">Sending campaigns lives in SCMS, not BMS. These rules are kept here for the Branleash family; BMS itself does not send campaigns.</p>
       <div class="safe">
         <b>Grow slowly, stay safe:</b><br>
         • Start with 50–100 messages/day, then grow step by step (250 → 2,000 → more).<br>
@@ -272,7 +272,7 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
     </div>
 
     <div class="panel">
-      <h3>🌍 Country-wise Rates — Complete Detail</h3>
+      <h3>🌍 Country-wise Rates — SCMS sending rates</h3>
       <p>Every campaign is charged at the <b>destination country</b> rate — the country your customers are in. Pakistan's rate will never apply to America.</p>
       <h4>How the rate is decided (in order)</h4>
       <ol style="line-height:1.9;">
@@ -354,7 +354,7 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
     </div>
 
     <div class="panel">
-      <h3>📱 Number &amp; Masking — Complete Guide (WhatsApp + SMS)</h3>
+      <h3>📱 Number &amp; Masking — SCMS guide (WhatsApp + SMS)</h3>
       <h4>💰 How rates are built (markup model)</h4>
       <ul style="line-height:1.9;">
         <li>Real charges are <b>Meta (WhatsApp)</b> and <b>SMS aggregator</b> rates, different for every country.</li>
@@ -528,7 +528,7 @@ function sendComplaint(){
   }catch(e){}
 })();
 </script>
-<script src="/support.js?v=bms10"></script>
+<script src="/support.js?v=bms12"></script>
 <script>
 // PWA: register service worker + Install App button
 if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/sw.js").catch(function(){}); }

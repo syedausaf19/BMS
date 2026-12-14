@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><link rel="manifest" href="/manifest.json?v=bmsv10"><link rel="icon" href="/favicon.ico?v=bmsv10" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v10"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v10"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v10">
+<html lang="en"><head><link rel="manifest" href="/manifest.json?v=bmsv12"><link rel="icon" href="/favicon.ico?v=bmsv12" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v12"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v12"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v12">
 <meta charset="utf-8"><meta name="description" content="Branleash BMS — Business Management System by HiFive Matrix: HRMS, accounting, inventory, POS, booking, payroll, support and branches, in your own language.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0a7d4f">
@@ -22,7 +22,7 @@
 input,select,textarea{font-family:Arial,sans-serif}
 @media(max-width:760px){.sidebar{position:fixed;bottom:0;left:0;right:0;width:auto;flex-direction:row;overflow-x:auto;padding:8px;z-index:50}
 .sidebar .brand,.sidebar .brandsub,.logout{display:none}.sidebar a{white-space:nowrap;padding:9px 11px}
-.main{padding:16px 14px 90px}}</style><script src="/conn.js?v=bms10"></script><script src="/media.js?v=bms10"></script><script src="/world-channels.js?v=bms10"></script><script src="/bms.js?v=bms10"></script></head>
+.main{padding:16px 14px 90px}}</style><script src="/conn.js?v=bms12"></script><script src="/media.js?v=bms12"></script><script src="/world-channels.js?v=bms12"></script><script src="/bms.js?v=bms12"></script></head>
 <body><div class="layout"><div class="sidebar">
 <div class="brand">🌿 Branleash</div>
 <div class="brandsub">BMS · Business Management<br>Business, On Your Command.</div>
@@ -135,16 +135,16 @@ document.getElementById("bkAdd").onclick=async function(){
  var clash=bk.all().filter(function(r){return r.status==="booked"&&r.appt_date===val("bkDate")
   &&r.appt_time===val("bkTime")&&r.staff_name&&r.staff_name===val("bkStaff");})[0];
  var lines=esc(val("bkCust"))+" · "+esc(val("bkService"))+"<br>"+val("bkDate")+" "+val("bkTime")+" · "+esc(val("bkStaff"))
-  +"<br>"+M(num("bkPrice"))+(clash?"<br>⚠️ "+esc(clash.customer_name)+" — "+esc(clash.appt_time):"");
+  +"<br>"+M(Math.max(0,num("bkPrice")))+(val("bkDate")<BMS.today()?"<br>⚠️ Past date":"")+(clash?"<br>⚠️ "+esc(clash.customer_name)+" — "+esc(clash.appt_time):"");
  var ok=await BMS.confirmCalc(T("bms_book_appointment","Book appointment"),lines,T("bms_confirm","Confirm"));
  if(!ok)return;
  bk.add({customer_name:val("bkCust"),customer_phone:val("bkPhone"),service_name:val("bkService"),
-  staff_name:val("bkStaff"),appt_date:val("bkDate"),appt_time:val("bkTime"),price:num("bkPrice"),status:"booked"});
+  staff_name:val("bkStaff"),appt_date:val("bkDate"),appt_time:val("bkTime"),price:Math.max(0,num("bkPrice")),status:"booked"});
  selDay=val("bkDate");BMS.msg(document.getElementById("bkMsg"),"✅ "+T("bms_saved","Saved."));render();};
 document.getElementById("bkDate").value=BMS.today();
 sampleBar();render();bk.pull(render);
 
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(function(){});}</script>
-<script src="/lang.js?v=bms10"></script><script src="/support.js?v=bms10"></script>
+<script src="/lang.js?v=bms12"></script><script src="/support.js?v=bms12"></script>
 <script src="branleash-hub.js" defer></script></body></html>
