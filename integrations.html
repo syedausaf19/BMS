@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><link rel="manifest" href="/manifest.json?v=bmsv15"><link rel="icon" href="/favicon.ico?v=bmsv15" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v15"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v15"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v15">
+<head><script src="/theme.js?v=bms16"></script><link rel="manifest" href="/manifest.json?v=bmsv16"><link rel="icon" href="/favicon.ico?v=bmsv16" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v16"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v16"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v16">
 <meta charset="utf-8">
 <meta name="description" content="Branleash BMS — Business Management System by HiFive Matrix: HRMS, accounting, inventory, POS, booking, payroll, support and branches, in your own language.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,46 +8,46 @@
   <meta name="theme-color" content="#0a7d4f">
   
 <title>Integrations — BMS</title>
-<script src="/lang.js?v=bms15"></script>
+<script src="/lang.js?v=bms16"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   * { box-sizing: border-box; }
-  body { font-family: Arial, sans-serif; background:#F2F7F4; margin:0; min-height:100vh; }
+  body { font-family: Arial, sans-serif; background:var(--bms-bg1,#f2f7f4); margin:0; min-height:100vh; }
   .layout { display:flex; min-height:100vh; }
-  .sidebar { width:230px; background:#0a7d4f; color:white; padding:20px 14px; display:flex; flex-direction:column; }
+  .sidebar { width:230px; background:var(--bms-button,#0a7d4f); color:white; padding:20px 14px; display:flex; flex-direction:column; }
   .brand { font-size:20px; font-weight:800; text-align:center; margin-bottom:4px; }
   .brandsub { font-size:12px; text-align:center; opacity:.85; margin-bottom:22px; }
   .sidebar a { display:block; color:white; text-decoration:none; padding:12px 14px; border-radius:10px; margin:4px 0; font-size:15px; font-weight:600; }
   .sidebar a:hover { background:rgba(255,255,255,.15); }
-  .sidebar a.active { background:white; color:#0a7d4f; }
+  .sidebar a.active { background:white; color:var(--bms-button,#0a7d4f); }
   .sidebar .spacer { flex:1; }
   .logout { width:100%; padding:12px; background:transparent; color:white; border:2px solid white; border-radius:10px; font-size:15px; cursor:pointer; }
   .logout:hover { background:rgba(255,255,255,.15); }
   .main { flex:1; padding:24px; max-width:950px; margin:0 auto; width:100%; }
   .topbar { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:16px; }
-  h1 { color:#0a7d4f; margin:0; font-size:28px; }
+  h1 { color:var(--bms-button,#0a7d4f); margin:0; font-size:28px; }
   .topbar select { padding:10px; border:1px solid #ccc; border-radius:8px; font-size:15px; }
   .panel { background:white; border-radius:14px; padding:20px; box-shadow:0 4px 18px rgba(10,125,79,.12); margin-bottom:20px; }
-  .panel h3 { color:#0a7d4f; margin-top:0; }
+  .panel h3 { color:var(--bms-button,#0a7d4f); margin-top:0; }
   .stats { display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:14px; margin-bottom:20px; }
-  .stat { flex:1 1 150px; background:white; border-radius:14px; padding:18px; box-shadow:0 4px 18px rgba(10,125,79,.12); border-top:4px solid #0a7d4f; text-align:center; }
-  .stat b { display:block; font-size:26px; color:#0a7d4f; }
+  .stat { flex:1 1 150px; background:white; border-radius:14px; padding:18px; box-shadow:0 4px 18px rgba(10,125,79,.12); border-top:4px solid var(--bms-button,#0a7d4f); text-align:center; }
+  .stat b { display:block; font-size:26px; color:var(--bms-button,#0a7d4f); }
   .stat span { font-size:14px; color:#555; }
   .actions { display:flex; flex-wrap:wrap; gap:10px; }
-  .actions a { flex:1 1 180px; text-align:center; padding:14px; background:#0a7d4f; color:white; border-radius:10px; text-decoration:none; font-size:16px; font-weight:bold; }
+  .actions a { flex:1 1 180px; text-align:center; padding:14px; background:var(--bms-button,#0a7d4f); color:white; border-radius:10px; text-decoration:none; font-size:16px; font-weight:bold; }
   .actions a:hover { background:#096b43; }
   .campaign { border:1px solid #e0e0e0; border-radius:10px; padding:14px; margin:8px 0; background:#fafafa; }
-  .campaign b { color:#0a7d4f; font-size:16px; }
+  .campaign b { color:var(--bms-button,#0a7d4f); font-size:16px; }
   .badge { display:inline-block; padding:2px 10px; border-radius:12px; font-size:12px; font-weight:bold; }
   .badge.draft { background:#f5f5f5; color:#666; border:1px solid #999; }
   .badge.queued { background:#fff8e1; color:#f57f17; border:1px solid #f57f17; }
-  .badge.sent { background:#e8f6ef; color:#0a7d4f; border:1px solid #0a7d4f; }
+  .badge.sent { background:#e8f6ef; color:var(--bms-button,#0a7d4f); border:1px solid var(--bms-button,#0a7d4f); }
   .badge.scheduled { background:#e3f2fd; color:#1565c0; border:1px solid #1565c0; }
   .badge.paused { background:#ffebee; color:#c62828; border:1px solid #c62828; }
   .prevnext { display:flex; justify-content:space-between; margin-top:10px; }
-  .prevnext a, .prevnext span { padding:10px 16px; border:2px solid #0a7d4f; border-radius:10px; color:#0a7d4f; text-decoration:none; font-weight:bold; background:white; }
+  .prevnext a, .prevnext span { padding:10px 16px; border:2px solid var(--bms-button,#0a7d4f); border-radius:10px; color:var(--bms-button,#0a7d4f); text-decoration:none; font-weight:bold; background:white; }
   .prevnext span { opacity:.4; }
-  #msg { font-weight:bold; color:#0a7d4f; }
+  #msg { font-weight:bold; color:var(--bms-button,#0a7d4f); }
   .empty { text-align:center; color:#777; padding:18px; }
   .meta { color:#555; font-size:14px; line-height:1.6; }
   @media (max-width: 760px) {
@@ -60,53 +60,6 @@
     .main { padding:16px; }
   }
 </style>
-<script>
-// Theme flash fix — apply saved colours BEFORE the page paints (no wait)
-try{
-  var _t = JSON.parse(localStorage.getItem('lm_theme') || '{}');
-  function _lum(h){try{h=String(h).replace('#','');if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];var r=parseInt(h.substr(0,2),16)/255,g=parseInt(h.substr(2,2),16)/255,b=parseInt(h.substr(4,2),16)/255;function f(v){return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);}return 0.2126*f(r)+0.7152*f(g)+0.0722*f(b);}catch(e){return 0;}}
-  function _on(h){return _lum(h)>0.25?'#1a1a1a':'#ffffff';}
-  function _ink(h){return _lum(h)>0.25?'#1a1a1a':h;}
-  if (_t.color){
-    var _css = 'body{background:linear-gradient(135deg,'+(_t.bg1||'#e8f5ee')+','+(_t.bg2||'#ffffff')+' 60%,'+(_t.bg1||'#e8f5ee')+')!important} '
-      + '.sidebar{background:'+(_t.sidebar||_t.color)+'!important} '
-      + 'h1,h2,h3{color:'+(_t.heading||_t.color)+'!important} button{background:'+(_t.button||_t.color)+'!important;color:#ffffff!important} '
-      + '.stat{border-top:4px solid '+(_t.button||_t.color)+'!important} .stat b{color:'+(_t.button||_t.color)+'!important} '
-      + '.topbar{background:'+(_t.sidebar||_t.color)+'!important} .hero,.cta{background:linear-gradient(135deg,'+_t.color+','+_t.color+')!important} '
-      + '.hero h1,.hero h2,.cta h1,.cta h2{color:#ffffff!important} .btn.green,.stepnum{background:'+(_t.button||_t.color)+'!important} .btn.white{color:'+(_t.button||_t.color)+'!important} '
-      + '.refreshbtn,.toolbtn{background:#ffffff!important;color:'+(_t.button||_t.color)+'!important;border-color:'+(_t.button||_t.color)+'!important} '
-      + '.prevnext a{color:'+(_t.button||_t.color)+'!important;border-color:'+(_t.button||_t.color)+'!important} .link{color:'+(_t.button||_t.color)+'!important} .barfill{background:'+(_t.button||_t.color)+'!important} '
-      + 'input:focus,select:focus,textarea:focus{outline-color:'+(_t.button||_t.color)+'!important;border-color:'+(_t.button||_t.color)+'!important} '
-      + 'summary,.campaign b,.row b,.cell b{color:'+(_t.heading||_t.color)+'!important} '
-      + '.tabs button,.toggle button{background:#ffffff!important;color:'+(_t.button||_t.color)+'!important;border-color:'+(_t.button||_t.color)+'!important} '
-      + '.tabs button.active,.toggle button.on{background:'+(_t.button||_t.color)+'!important;color:#ffffff!important;border-color:'+(_t.button||_t.color)+'!important} '
-      + 'button[id^="tab_"]:not(.tab-off),button[id^="reptab_"]:not(.tab-off){color:#ffffff!important} '
-      + '.chip{background:'+(_t.bg1||'#e8f5ee')+'!important;color:'+(_t.button||_t.color)+'!important;border-color:'+(_t.button||_t.color)+'!important} '
-      + '.resumebtn,.rejectbtn,.pausebtn,.cancelbtn,.danger{background:#ffffff!important} '
-      + '.linkbtn,.svc a.btn{background:'+(_t.button||_t.color)+'!important;color:#ffffff!important} '
-      + '.styleBtn{background:#ffffff!important;color:'+(_t.button||_t.color)+'!important;border-color:'+(_t.button||_t.color)+'!important} '
-      + '.styleBtn.on{background:'+(_t.button||_t.color)+'!important;color:#ffffff!important} '
-      + 'button[onclick="resetTheme()"]{background:#ffffff!important;color:'+(_t.button||_t.color)+'!important;border-color:'+(_t.button||_t.color)+'!important} '
-      + '.resumebtn{color:#1565c0!important}.rejectbtn,.pausebtn,.cancelbtn,.danger{color:#c62828!important} '
-      + '.btn.ghost,.varbtn{background:#ffffff!important;color:'+(_t.button||_t.color)+'!important;border:2px solid '+(_t.button||_t.color)+'!important} '
-      + '.sb-chips button{background:#ffffff!important;color:'+(_t.button||_t.color)+'!important;border-color:'+(_t.button||_t.color)+'!important} '
-      + '.sb-head button{background:transparent!important} '
-      + 'button{color:'+_on(_t.button||_t.color)+'!important} '
-      + '.tabs button,.toggle button,.styleBtn,.btn.ghost,.varbtn,.sb-chips button,.refreshbtn,.toolbtn,button[onclick="resetTheme()"],.prevnext a,.link,.stat b,.btn.white{color:'+_ink(_t.button||_t.color)+'!important} '
-      + '.tabs button.active,.toggle button.on,.styleBtn.on,.linkbtn,.svc a.btn,.actions a,.btn.green,.stepnum,.sb-head button,button[id^="tab_"]:not(.tab-off),button[id^="reptab_"]:not(.tab-off){color:'+_on(_t.button||_t.color)+'!important} '
-      + 'h1,h2,h3,summary,.campaign b,.row b,.cell b{color:'+_ink(_t.heading||_t.color)+'!important} '
-      + '.hero,.cta,.hero h1,.hero h2,.cta h1,.cta h2{color:'+_on(_t.color)+'!important} '
-      + '.chip{color:'+(_lum(_t.bg1||'#e8f5ee')>0.25?_ink(_t.button||_t.color):'#ffffff')+'!important} '
-      + '.sidebar a,.brand,.logout,.topbar a,.topbar h1,.topbar h2,.topbar h3{color:'+_on(_t.sidebar||_t.color)+'!important} '
-      + '.sidebar a.active{background:#ffffff!important;color:'+_ink(_t.sidebar||_t.color)+'!important} '
-      + '.logout{border-color:'+_on(_t.sidebar||_t.color)+'!important}';
-    var _st = document.createElement('style');
-    _st.textContent = _css;
-    document.head.appendChild(_st);
-    var _m = document.querySelector('meta[name="theme-color"]'); if (_m) _m.content = _t.color;
-  }
-}catch(e){}
-</script>
 <style>
 /* Mobile-friendly overrides */
 img,video{max-width:100%;height:auto}
@@ -147,7 +100,7 @@ button:has(>img[src*="s2/favicons"]) img{width:20px!important;height:20px!import
 h1 img[src*="s2/favicons"],h3 img[src*="s2/favicons"],b img[src*="s2/favicons"]{vertical-align:-4px!important}
 label img[src*="s2/favicons"]{vertical-align:-3px!important}
 </style>
-<script src="/conn.js?v=bms15"></script><script src="/media.js?v=bms15"></script><script src="/world-channels.js?v=bms15"></script><script src="/bms.js?v=bms15"></script></head>
+<script src="/conn.js?v=bms16"></script><script src="/media.js?v=bms16"></script><script src="/world-channels.js?v=bms16"></script><script src="/bms.js?v=bms16"></script></head>
 <body>
 <div class="layout">
   <div class="sidebar">
@@ -184,7 +137,7 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
 
     <div class="main">
     <div class="topbar"><h1 data-i18n="page_integrations">Integrations</h1>
-<p class="meta" style="background:#e8f6ef;border:1px solid #0a7d4f;border-radius:10px;padding:10px 14px;">BMS = inside your business. Messaging channels &amp; social posting live in <b>SCMS</b>; customer follow-up lives in <b>CMS</b>. Connections you make here are shared by the Branleash family — each one shows honestly as Connected or Coming Soon.</p></div>
+<p class="meta" style="background:#e8f6ef;border:1px solid var(--bms-button,#0a7d4f);border-radius:10px;padding:10px 14px;">BMS = inside your business. Messaging channels &amp; social posting live in <b>SCMS</b>; customer follow-up lives in <b>CMS</b>. Connections you make here are shared by the Branleash family — each one shows honestly as Connected or Coming Soon.</p></div>
 
 
     <div class="panel">
@@ -193,7 +146,7 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
       <p class="meta">Connect your own AI and business tools here. Messaging channels live in SCMS, customer follow-up in CMS. Everything runs inside your business account only — your data never mixes with other businesses.</p>
     </div>
 
-    <div class="panel" id="blFolderPanel" style="border:2px solid #0a7d4f;">
+    <div class="panel" id="blFolderPanel" style="border:2px solid var(--bms-button,#0a7d4f);">
       <h3 data-i18n="folder_title">📁 My Business Folder</h3>
       <p class="meta" data-i18n="folder_stay">Your files stay on your device.</p>
       <p class="meta"><b data-blf-status>Not connected</b><span data-blf-name></span></p>
@@ -201,14 +154,14 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
         <b data-i18n="folder_storage">Storage used</b>
         <div class="meta" style="margin-top:6px;"><span data-i18n="folder_local">Local folder</span>: <span data-blf-local>—</span></div>
         <div class="meta"><span data-i18n="folder_cloud">Supabase media</span>: <span data-blf-cloud>—</span></div>
-        <div style="height:10px;background:#e8f6ef;border-radius:6px;overflow:hidden;margin-top:8px;"><div data-blf-bar style="height:100%;width:0%;background:#0a7d4f;"></div></div>
+        <div style="height:10px;background:#e8f6ef;border-radius:6px;overflow:hidden;margin-top:8px;"><div data-blf-bar style="height:100%;width:0%;background:var(--bms-button,#0a7d4f);"></div></div>
         <p class="meta" style="margin:6px 0 0;">Your files stay on your device.</p>
       </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
         <button type="button" data-blf-create onclick="window.BranleashFolder && window.BranleashFolder.connect()" style="padding:12px 20px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;" data-i18n="folder_create">Create Business Folder</button>
         <button type="button" data-blf-choose onclick="window.BranleashFolder && window.BranleashFolder.connect()" style="padding:12px 20px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;" data-i18n="folder_choose">Choose existing folder</button>
         <button type="button" data-blf-disc onclick="window.BranleashFolder && window.BranleashFolder.disconnect()" style="display:none;padding:12px 20px;border:2px solid #c62828;border-radius:10px;background:#fff;color:#c62828;font-weight:bold;cursor:pointer;" data-i18n="folder_disconnect">Disconnect folder</button>
-        <button type="button" data-blf-refresh onclick="window.BranleashFolder && window.BranleashFolder.refreshFolderInfo()" style="display:none;padding:12px 20px;border:2px solid #0a7d4f;border-radius:10px;background:#fff;color:#0a7d4f;font-weight:bold;cursor:pointer;" data-i18n="folder_refresh">🔄 Refresh folder info</button>
+        <button type="button" data-blf-refresh onclick="window.BranleashFolder && window.BranleashFolder.refreshFolderInfo()" style="display:none;padding:12px 20px;border:2px solid var(--bms-button,#0a7d4f);border-radius:10px;background:#fff;color:var(--bms-button,#0a7d4f);font-weight:bold;cursor:pointer;" data-i18n="folder_refresh">🔄 Refresh folder info</button>
       </div>
       <p class="meta" style="margin-top:12px;">A folder you create, or a folder you already have — your choice.</p>
       <p class="meta">In the window that opens, press “New folder” and name it BMS — or pick a folder you already have.</p>
@@ -220,7 +173,7 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
         <p class="meta">On mobile, your browser cannot grant lasting folder access.</p>
       </div>
       <p class="meta"><a href="/guide.html#my-folder" data-i18n="nav_guide">📖 User Guide</a> — <span>📁 My Folder — Your Files, On Your Device</span></p>
-      <p data-blf-msg style="font-weight:bold;color:#0a7d4f;"></p>
+      <p data-blf-msg style="font-weight:bold;color:var(--bms-button,#0a7d4f);"></p>
     </div>
 
     <div class="panel">
@@ -241,18 +194,18 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
       <h3 data-i18n="connect_ai_title">🤖 Connect Your AI</h3>
       <p class="meta">Connect ChatGPT, Gemini, Claude, Muse, DeepSeek, Grok, Perplexity, Mistral or Z.ai to manage this account by chat: check sales and stock, draft reports, plan payroll and purchases. Your AI drafts — <b>you approve</b> before anything sends or spends wallet balance. Disconnect anytime.</p>
     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;">
-      <div class="logo-card" style="border:2px solid #0a7d4f;border-radius:12px;padding:18px;background:#e8f6ef;">
+      <div class="logo-card" style="border:2px solid var(--bms-button,#0a7d4f);border-radius:12px;padding:18px;background:#e8f6ef;">
         <div style="font-size:30px;">🌿</div>
-        <div><b style="font-size:17px;" data-i18n="ai_included_title">Branleash AI (included)</b> <span id="brlAiBadge" style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:bold;background:#e8f6ef;color:#0a7d4f;border:1px solid #0a7d4f;" data-i18n="wiz_live">Live</span></div>
+        <div><b style="font-size:17px;" data-i18n="ai_included_title">Branleash AI (included)</b> <span id="brlAiBadge" style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:bold;background:#e8f6ef;color:var(--bms-button,#0a7d4f);border:1px solid var(--bms-button,#0a7d4f);" data-i18n="wiz_live">Live</span></div>
         <p class="meta" style="margin:8px 0 12px;" data-i18n="ai_included_text">Already on — smart drafting included in your plan. No key needed.</p>
-        <p class="meta" id="brlAiStatus" style="margin:0 0 10px;"></p><button type="button" onclick="useBranleashAI()" style="width:auto;padding:11px 22px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;" data-i18n="ai_use_included">Use Branleash AI</button> <button type="button" onclick="showAiGuide('branleash')" style="width:auto;padding:11px 18px;border:2px solid #0a7d4f;border-radius:10px;background:#fff;color:#0a7d4f;font-weight:bold;cursor:pointer;">📖 Guide</button>
+        <p class="meta" id="brlAiStatus" style="margin:0 0 10px;"></p><button type="button" onclick="useBranleashAI()" style="width:auto;padding:11px 22px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;" data-i18n="ai_use_included">Use Branleash AI</button> <button type="button" onclick="showAiGuide('branleash')" style="width:auto;padding:11px 18px;border:2px solid var(--bms-button,#0a7d4f);border-radius:10px;background:#fff;color:var(--bms-button,#0a7d4f);font-weight:bold;cursor:pointer;">📖 Guide</button>
       </div>
-      <div class="logo-card" style="border:2px solid #0a7d4f;border-radius:12px;padding:18px;background:#e8f6ef;">
+      <div class="logo-card" style="border:2px solid var(--bms-button,#0a7d4f);border-radius:12px;padding:18px;background:#e8f6ef;">
         <div style="width:48px;height:48px;border-radius:12px;background:#5b5bd6;color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:bold;">M</div>
-        <div><b style="font-size:17px;">Muse</b> <span style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:bold;background:#e8f6ef;color:#0a7d4f;border:1px solid #0a7d4f;">Live</span></div>
+        <div><b style="font-size:17px;">Muse</b> <span style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:bold;background:#e8f6ef;color:var(--bms-button,#0a7d4f);border:1px solid var(--bms-button,#0a7d4f);">Live</span></div>
         <p class="meta" style="margin:8px 0 12px;">Muse — included, powered by Branleash AI. No key needed. Command it from the Command Center — it drafts, plans and runs your work after your approval.</p>
         <p class="meta" style="margin:8px 0 12px;">Example command: "Show this month sales, low stock and money to receive."</p>
-        <p class="meta" style="margin:0 0 10px;"></p><button type="button" onclick="location.href='command.html'" style="width:auto;padding:11px 22px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Use Muse</button> <button type="button" onclick="showAiGuide('muse')" style="width:auto;padding:11px 18px;border:2px solid #0a7d4f;border-radius:10px;background:#fff;color:#0a7d4f;font-weight:bold;cursor:pointer;">📖 Guide</button>
+        <p class="meta" style="margin:0 0 10px;"></p><button type="button" onclick="location.href='command.html'" style="width:auto;padding:11px 22px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Use Muse</button> <button type="button" onclick="showAiGuide('muse')" style="width:auto;padding:11px 18px;border:2px solid var(--bms-button,#0a7d4f);border-radius:10px;background:#fff;color:var(--bms-button,#0a7d4f);font-weight:bold;cursor:pointer;">📖 Guide</button>
       </div>
       <div class="logo-card" style="border:1px solid #e0e0e0;border-radius:12px;padding:18px;background:#fafafa;">
         <img src="https://www.google.com/s2/favicons?domain=chatgpt.com&sz=128" alt="ChatGPT" width="48" height="48" style="border-radius:12px;">
@@ -260,7 +213,7 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
         <p class="meta" style="margin:8px 0 12px;">Manage this account by chatting with your ChatGPT.</p>
         <p class="meta" style="margin:8px 0 12px;">Example command: "Show this month sales, low stock and money to receive."</p>
         <p class="meta" style="margin:8px 0 12px;">Connect with your API key / MCP steps below — your AI drafts, you approve.</p>
-        <p class="meta" id="aiStatus_openai" style="margin:0 0 10px;"></p><button type="button" onclick="openAiKey('openai')" style="width:auto;padding:11px 22px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Connect ChatGPT</button> <button type="button" id="aiDisc_openai" onclick="disconnectAiProvider('openai')" style="display:none;width:auto;padding:11px 18px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Disconnect</button> <button type="button" onclick="showAiGuide('openai')" style="width:auto;padding:11px 18px;border:2px solid #0a7d4f;border-radius:10px;background:#fff;color:#0a7d4f;font-weight:bold;cursor:pointer;">📖 Guide</button>
+        <p class="meta" id="aiStatus_openai" style="margin:0 0 10px;"></p><button type="button" onclick="openAiKey('openai')" style="width:auto;padding:11px 22px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Connect ChatGPT</button> <button type="button" id="aiDisc_openai" onclick="disconnectAiProvider('openai')" style="display:none;width:auto;padding:11px 18px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Disconnect</button> <button type="button" onclick="showAiGuide('openai')" style="width:auto;padding:11px 18px;border:2px solid var(--bms-button,#0a7d4f);border-radius:10px;background:#fff;color:var(--bms-button,#0a7d4f);font-weight:bold;cursor:pointer;">📖 Guide</button>
       </div>
       <div class="logo-card" style="border:1px solid #e0e0e0;border-radius:12px;padding:18px;background:#fafafa;">
         <img src="https://www.google.com/s2/favicons?domain=gemini.google.com&sz=128" alt="Gemini" width="48" height="48" style="border-radius:12px;">
@@ -268,7 +221,7 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
         <p class="meta" style="margin:8px 0 12px;">Manage this account by chatting with your Gemini.</p>
         <p class="meta" style="margin:8px 0 12px;">Example command: "Which products are low in stock and what should I reorder?"</p>
         <p class="meta" style="margin:8px 0 12px;">Connect with your API key / MCP steps below — your AI drafts, you approve.</p>
-        <p class="meta" id="aiStatus_gemini" style="margin:0 0 10px;"></p><button type="button" onclick="openAiKey('gemini')" style="width:auto;padding:11px 22px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Connect Gemini</button> <button type="button" id="aiDisc_gemini" onclick="disconnectAiProvider('gemini')" style="display:none;width:auto;padding:11px 18px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Disconnect</button> <button type="button" onclick="showAiGuide('gemini')" style="width:auto;padding:11px 18px;border:2px solid #0a7d4f;border-radius:10px;background:#fff;color:#0a7d4f;font-weight:bold;cursor:pointer;">📖 Guide</button>
+        <p class="meta" id="aiStatus_gemini" style="margin:0 0 10px;"></p><button type="button" onclick="openAiKey('gemini')" style="width:auto;padding:11px 22px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Connect Gemini</button> <button type="button" id="aiDisc_gemini" onclick="disconnectAiProvider('gemini')" style="display:none;width:auto;padding:11px 18px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Disconnect</button> <button type="button" onclick="showAiGuide('gemini')" style="width:auto;padding:11px 18px;border:2px solid var(--bms-button,#0a7d4f);border-radius:10px;background:#fff;color:var(--bms-button,#0a7d4f);font-weight:bold;cursor:pointer;">📖 Guide</button>
       </div>
       <div class="logo-card" style="border:1px solid #e0e0e0;border-radius:12px;padding:18px;background:#fafafa;">
         <img src="https://www.google.com/s2/favicons?domain=claude.ai&sz=128" alt="Claude" width="48" height="48" style="border-radius:12px;">
@@ -276,7 +229,7 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
         <p class="meta" style="margin:8px 0 12px;">Manage this account by chatting with your Claude.</p>
         <p class="meta" style="margin:8px 0 12px;">Example command: "Make my monthly payroll summary and wait for my approval."</p>
         <p class="meta" style="margin:8px 0 12px;">Connect with your API key / MCP steps below — your AI drafts, you approve.</p>
-        <p class="meta" id="aiStatus_anthropic" style="margin:0 0 10px;"></p><button type="button" onclick="openAiKey('anthropic')" style="width:auto;padding:11px 22px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Connect Claude</button> <button type="button" id="aiDisc_anthropic" onclick="disconnectAiProvider('anthropic')" style="display:none;width:auto;padding:11px 18px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Disconnect</button> <button type="button" onclick="showAiGuide('anthropic')" style="width:auto;padding:11px 18px;border:2px solid #0a7d4f;border-radius:10px;background:#fff;color:#0a7d4f;font-weight:bold;cursor:pointer;">📖 Guide</button>
+        <p class="meta" id="aiStatus_anthropic" style="margin:0 0 10px;"></p><button type="button" onclick="openAiKey('anthropic')" style="width:auto;padding:11px 22px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Connect Claude</button> <button type="button" id="aiDisc_anthropic" onclick="disconnectAiProvider('anthropic')" style="display:none;width:auto;padding:11px 18px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Disconnect</button> <button type="button" onclick="showAiGuide('anthropic')" style="width:auto;padding:11px 18px;border:2px solid var(--bms-button,#0a7d4f);border-radius:10px;background:#fff;color:var(--bms-button,#0a7d4f);font-weight:bold;cursor:pointer;">📖 Guide</button>
       </div>
       <div class="logo-card" style="border:1px solid #e0e0e0;border-radius:12px;padding:18px;background:#fafafa;">
         <img src="https://www.google.com/s2/favicons?domain=deepseek.com&sz=128" alt="DeepSeek" width="48" height="48" style="border-radius:12px;">
@@ -284,7 +237,7 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
         <p class="meta" style="margin:8px 0 12px;">Manage this account by chatting with your DeepSeek.</p>
         <p class="meta" style="margin:8px 0 12px;">Example command: "Show overdue invoices and supplier money to pay."</p>
         <p class="meta" style="margin:8px 0 12px;">Connect with your API key / MCP steps below — your AI drafts, you approve.</p>
-        <p class="meta" id="aiStatus_deepseek" style="margin:0 0 10px;"></p><button type="button" onclick="openAiKey('deepseek')" style="width:auto;padding:11px 22px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Connect DeepSeek</button> <button type="button" id="aiDisc_deepseek" onclick="disconnectAiProvider('deepseek')" style="display:none;width:auto;padding:11px 18px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Disconnect</button> <button type="button" onclick="showAiGuide('deepseek')" style="width:auto;padding:11px 18px;border:2px solid #0a7d4f;border-radius:10px;background:#fff;color:#0a7d4f;font-weight:bold;cursor:pointer;">📖 Guide</button>
+        <p class="meta" id="aiStatus_deepseek" style="margin:0 0 10px;"></p><button type="button" onclick="openAiKey('deepseek')" style="width:auto;padding:11px 22px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Connect DeepSeek</button> <button type="button" id="aiDisc_deepseek" onclick="disconnectAiProvider('deepseek')" style="display:none;width:auto;padding:11px 18px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Disconnect</button> <button type="button" onclick="showAiGuide('deepseek')" style="width:auto;padding:11px 18px;border:2px solid var(--bms-button,#0a7d4f);border-radius:10px;background:#fff;color:var(--bms-button,#0a7d4f);font-weight:bold;cursor:pointer;">📖 Guide</button>
       </div>
       <div class="logo-card" style="border:1px solid #e0e0e0;border-radius:12px;padding:18px;background:#fafafa;">
         <img src="https://www.google.com/s2/favicons?domain=grok.com&sz=128" alt="Grok" width="48" height="48" style="border-radius:12px;">
@@ -292,7 +245,7 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
         <p class="meta" style="margin:8px 0 12px;">Manage this account by chatting with your Grok.</p>
         <p class="meta" style="margin:8px 0 12px;">Example command: "Show my profit report and suggest where expenses can reduce."</p>
         <p class="meta" style="margin:8px 0 12px;">Connect with your API key / MCP steps below — your AI drafts, you approve.</p>
-        <p class="meta" id="aiStatus_xai" style="margin:0 0 10px;"></p><button type="button" onclick="openAiKey('xai')" style="width:auto;padding:11px 22px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Connect Grok</button> <button type="button" id="aiDisc_xai" onclick="disconnectAiProvider('xai')" style="display:none;width:auto;padding:11px 18px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Disconnect</button> <button type="button" onclick="showAiGuide('xai')" style="width:auto;padding:11px 18px;border:2px solid #0a7d4f;border-radius:10px;background:#fff;color:#0a7d4f;font-weight:bold;cursor:pointer;">📖 Guide</button>
+        <p class="meta" id="aiStatus_xai" style="margin:0 0 10px;"></p><button type="button" onclick="openAiKey('xai')" style="width:auto;padding:11px 22px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Connect Grok</button> <button type="button" id="aiDisc_xai" onclick="disconnectAiProvider('xai')" style="display:none;width:auto;padding:11px 18px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Disconnect</button> <button type="button" onclick="showAiGuide('xai')" style="width:auto;padding:11px 18px;border:2px solid var(--bms-button,#0a7d4f);border-radius:10px;background:#fff;color:var(--bms-button,#0a7d4f);font-weight:bold;cursor:pointer;">📖 Guide</button>
       </div>
       <div class="logo-card" style="border:1px solid #e0e0e0;border-radius:12px;padding:18px;background:#fafafa;">
         <img src="https://www.google.com/s2/favicons?domain=perplexity.ai&sz=128" alt="Perplexity" width="48" height="48" style="border-radius:12px;">
@@ -300,7 +253,7 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
         <p class="meta" style="margin:8px 0 12px;">Manage this account by chatting with your Perplexity.</p>
         <p class="meta" style="margin:8px 0 12px;">Example command: "Compare this month sales with last month and explain the change."</p>
         <p class="meta" style="margin:8px 0 12px;">Connect with your API key / MCP steps below — your AI drafts, you approve.</p>
-        <p class="meta" id="aiStatus_perplexity" style="margin:0 0 10px;"></p><button type="button" onclick="openAiKey('perplexity')" style="width:auto;padding:11px 22px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Connect Perplexity</button> <button type="button" id="aiDisc_perplexity" onclick="disconnectAiProvider('perplexity')" style="display:none;width:auto;padding:11px 18px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Disconnect</button> <button type="button" onclick="showAiGuide('perplexity')" style="width:auto;padding:11px 18px;border:2px solid #0a7d4f;border-radius:10px;background:#fff;color:#0a7d4f;font-weight:bold;cursor:pointer;">📖 Guide</button>
+        <p class="meta" id="aiStatus_perplexity" style="margin:0 0 10px;"></p><button type="button" onclick="openAiKey('perplexity')" style="width:auto;padding:11px 22px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Connect Perplexity</button> <button type="button" id="aiDisc_perplexity" onclick="disconnectAiProvider('perplexity')" style="display:none;width:auto;padding:11px 18px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Disconnect</button> <button type="button" onclick="showAiGuide('perplexity')" style="width:auto;padding:11px 18px;border:2px solid var(--bms-button,#0a7d4f);border-radius:10px;background:#fff;color:var(--bms-button,#0a7d4f);font-weight:bold;cursor:pointer;">📖 Guide</button>
       </div>
       <div class="logo-card" style="border:1px solid #e0e0e0;border-radius:12px;padding:18px;background:#fafafa;">
         <img src="https://www.google.com/s2/favicons?domain=mistral.ai&sz=128" alt="Mistral" width="48" height="48" style="border-radius:12px;">
@@ -308,7 +261,7 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
         <p class="meta" style="margin:8px 0 12px;">Manage this account by chatting with your Mistral.</p>
         <p class="meta" style="margin:8px 0 12px;">Example command: "Write a supplier payment reminder in my language and show it before sending."</p>
         <p class="meta" style="margin:8px 0 12px;">Connect with your API key / MCP steps below — your AI drafts, you approve.</p>
-        <p class="meta" id="aiStatus_mistral" style="margin:0 0 10px;"></p><button type="button" onclick="openAiKey('mistral')" style="width:auto;padding:11px 22px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Connect Mistral</button> <button type="button" id="aiDisc_mistral" onclick="disconnectAiProvider('mistral')" style="display:none;width:auto;padding:11px 18px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Disconnect</button> <button type="button" onclick="showAiGuide('mistral')" style="width:auto;padding:11px 18px;border:2px solid #0a7d4f;border-radius:10px;background:#fff;color:#0a7d4f;font-weight:bold;cursor:pointer;">📖 Guide</button>
+        <p class="meta" id="aiStatus_mistral" style="margin:0 0 10px;"></p><button type="button" onclick="openAiKey('mistral')" style="width:auto;padding:11px 22px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Connect Mistral</button> <button type="button" id="aiDisc_mistral" onclick="disconnectAiProvider('mistral')" style="display:none;width:auto;padding:11px 18px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Disconnect</button> <button type="button" onclick="showAiGuide('mistral')" style="width:auto;padding:11px 18px;border:2px solid var(--bms-button,#0a7d4f);border-radius:10px;background:#fff;color:var(--bms-button,#0a7d4f);font-weight:bold;cursor:pointer;">📖 Guide</button>
       </div>
       <div class="logo-card" style="border:1px solid #e0e0e0;border-radius:12px;padding:18px;background:#fafafa;">
         <img src="https://www.google.com/s2/favicons?domain=z.ai&sz=128" alt="Z.ai" width="48" height="48" style="border-radius:12px;">
@@ -316,14 +269,14 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
         <p class="meta" style="margin:8px 0 12px;">Manage this account by chatting with your Z.ai (GLM).</p>
         <p class="meta" style="margin:8px 0 12px;">Example command: "Plan this week stock purchases and show the budget before spending."</p>
         <p class="meta" style="margin:8px 0 12px;">Connect with your API key / MCP steps below — your AI drafts, you approve.</p>
-        <p class="meta" id="aiStatus_zai" style="margin:0 0 10px;"></p><button type="button" onclick="openAiKey('zai')" style="width:auto;padding:11px 22px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Connect Z.ai</button> <button type="button" id="aiDisc_zai" onclick="disconnectAiProvider('zai')" style="display:none;width:auto;padding:11px 18px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Disconnect</button> <button type="button" onclick="showAiGuide('zai')" style="width:auto;padding:11px 18px;border:2px solid #0a7d4f;border-radius:10px;background:#fff;color:#0a7d4f;font-weight:bold;cursor:pointer;">📖 Guide</button>
+        <p class="meta" id="aiStatus_zai" style="margin:0 0 10px;"></p><button type="button" onclick="openAiKey('zai')" style="width:auto;padding:11px 22px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Connect Z.ai</button> <button type="button" id="aiDisc_zai" onclick="disconnectAiProvider('zai')" style="display:none;width:auto;padding:11px 18px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Disconnect</button> <button type="button" onclick="showAiGuide('zai')" style="width:auto;padding:11px 18px;border:2px solid var(--bms-button,#0a7d4f);border-radius:10px;background:#fff;color:var(--bms-button,#0a7d4f);font-weight:bold;cursor:pointer;">📖 Guide</button>
       </div>
       <div class="logo-card" style="border:1px solid #e0e0e0;border-radius:12px;padding:18px;background:#fafafa;">
         <img src="https://www.google.com/s2/favicons?domain=copilot.microsoft.com&sz=128" alt="Microsoft Copilot" width="48" height="48" style="border-radius:12px;">
         <div><b style="font-size:17px;">Microsoft Copilot</b> <span style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:bold;background:#fff3cd;color:#8a6d00;border:1px solid #f5a623;">Coming Soon / On Demand</span></div>
         <p class="meta" style="margin:8px 0 12px;">Manage this account with Microsoft Copilot.</p>
         <p class="meta" style="margin:8px 0 12px;">Copilot works through Azure OpenAI (endpoint + key) — coming soon. Use ChatGPT or Gemini for now.</p>
-        <p class="meta" style="margin:0 0 10px;"></p><button type="button" onclick="showAiGuide('copilot')" style="width:auto;padding:11px 18px;border:2px solid #0a7d4f;border-radius:10px;background:#fff;color:#0a7d4f;font-weight:bold;cursor:pointer;">📖 Guide</button>
+        <p class="meta" style="margin:0 0 10px;"></p><button type="button" onclick="showAiGuide('copilot')" style="width:auto;padding:11px 18px;border:2px solid var(--bms-button,#0a7d4f);border-radius:10px;background:#fff;color:var(--bms-button,#0a7d4f);font-weight:bold;cursor:pointer;">📖 Guide</button>
       </div>
     </div>
     </div>
@@ -402,7 +355,7 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
   <div style="background:#fff;border-radius:16px;max-width:480px;width:100%;padding:28px;">
     <h2 id="aiKeyTitle" style="margin:0 0 10px;"></h2>
     <p class="meta" style="line-height:1.65;" data-i18n="wiz_signin">Sign in on the platform's own page. We never ask for your password.</p>
-    <a id="aiKeyLink" href="#" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:11px 22px;border-radius:10px;background:#0a7d4f;color:#fff;font-weight:bold;text-decoration:none;margin:6px 0 14px;" data-i18n="ai_open">Open provider page</a>
+    <a id="aiKeyLink" href="#" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:11px 22px;border-radius:10px;background:var(--bms-button,#0a7d4f);color:#fff;font-weight:bold;text-decoration:none;margin:6px 0 14px;" data-i18n="ai_open">Open provider page</a>
     <input id="aiKeyInput" type="password" autocomplete="off" placeholder="Paste your API key here" data-i18n-ph="ai_key_ph" style="width:100%;padding:12px;border:1px solid #ccc;border-radius:10px;font-size:15px;">
     <p class="meta" style="margin:10px 0 0;" data-i18n="ai_saved">Key saved on the server. It is never shown again.</p>
     <p class="meta" id="aiKeyMsg" style="margin:10px 0 0;font-weight:bold;"></p>
@@ -440,7 +393,7 @@ async function logout(){
   window.location.href = "/index.html";
 }
 const INFO = {
-  ai: ["🤖 Connect Your AI", "Connect Your AI is a Pro feature. Your AI drafts BMS work — sales, stock, payroll and reports — and you approve every send and spend. No password is shared with us.", '<a href="/subscription.html" style="display:inline-block;padding:12px 24px;border-radius:10px;background:#0a7d4f;color:#fff;font-weight:bold;text-decoration:none;">View Pro Plan</a>']
+  ai: ["🤖 Connect Your AI", "Connect Your AI is a Pro feature. Your AI drafts BMS work — sales, stock, payroll and reports — and you approve every send and spend. No password is shared with us.", '<a href="/subscription.html" style="display:inline-block;padding:12px 24px;border-radius:10px;background:var(--bms-button,#0a7d4f);color:#fff;font-weight:bold;text-decoration:none;">View Pro Plan</a>']
 };
 function showInfo(k){
   const d = INFO[k]; if (!d) return;
@@ -472,68 +425,7 @@ function closeInfo(){ document.getElementById("infoModal").style.display = "none
   }catch(e){}
 })();
 </script>
-<script>
-// Universal theme — reads ALL owner colour settings, applies to this page
-(async function(){
-  try{
-    const { data } = await sb.from('settings').select('key,value');
-    const s = {}; (data||[]).forEach(r => s[r.key] = r.value);
-    const c = s.brand_color || '#0a7d4f';
-    const sidebar = s.color_sidebar || c;
-    const btn = s.color_button || c;
-    const head = s.color_heading || c;
-    const bg1 = s.color_bg1 || '#e8f5ee';
-    const bg2 = s.color_bg2 || '#ffffff';
-    const card = s.color_card || '#ffffff';
-    const style = s.theme_style || 'matte';
-  function _lum(h){try{h=String(h).replace('#','');if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];var r=parseInt(h.substr(0,2),16)/255,g=parseInt(h.substr(2,2),16)/255,b=parseInt(h.substr(4,2),16)/255;function f(v){return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);}return 0.2126*f(r)+0.7152*f(g)+0.0722*f(b);}catch(e){return 0;}}
-  function _on(h){return _lum(h)>0.25?'#1a1a1a':'#ffffff';}
-  function _ink(h){return _lum(h)>0.25?'#1a1a1a':h;}
-    try{ localStorage.setItem('lm_theme', JSON.stringify({color:c, sidebar:sidebar, button:btn, heading:head, bg1:bg1, bg2:bg2, card:card, style:style})); }catch(e){}
-    let css = 'body{background:linear-gradient(135deg,'+bg1+','+bg2+' 60%,'+bg1+')!important} '
-      + '.sidebar{background:'+sidebar+'!important} .sidebar a.active{color:'+sidebar+'!important} '
-      + 'h1,h2,h3{color:'+head+'!important} button{background:'+btn+'!important;color:#ffffff!important} '
-      + '.stat{border-top:4px solid '+btn+'!important;background:'+card+'!important} .stat b{color:'+btn+'!important} '
-      + '.card,.panel,.campaign{background:'+card+'!important} .actions a{background:'+btn+'!important} .main{padding-bottom:90px!important} '
-      + '.topbar{background:'+sidebar+'!important} .hero,.cta{background:linear-gradient(135deg,'+c+','+c+')!important} '
-      + '.hero h1,.hero h2,.cta h1,.cta h2{color:#ffffff!important} .btn.green,.stepnum{background:'+btn+'!important} .btn.white{color:'+btn+'!important} '
-      + '.refreshbtn,.toolbtn{background:#ffffff!important;color:'+btn+'!important;border-color:'+btn+'!important} '
-      + '.prevnext a{color:'+btn+'!important;border-color:'+btn+'!important} .link{color:'+btn+'!important} .barfill{background:'+btn+'!important} '
-      + 'input:focus,select:focus,textarea:focus{outline-color:'+btn+'!important;border-color:'+btn+'!important} '
-      + 'summary,.campaign b,.row b,.cell b{color:'+head+'!important} '
-      + '.tabs button,.toggle button{background:#ffffff!important;color:'+btn+'!important;border-color:'+btn+'!important} '
-      + '.tabs button.active,.toggle button.on{background:'+btn+'!important;color:#ffffff!important;border-color:'+btn+'!important} '
-      + 'button[id^="tab_"]:not(.tab-off),button[id^="reptab_"]:not(.tab-off){color:#ffffff!important} '
-      + '.chip{background:'+bg1+'!important;color:'+btn+'!important;border-color:'+btn+'!important} '
-      + '.resumebtn,.rejectbtn,.pausebtn,.cancelbtn,.danger{background:#ffffff!important} '
-      + '.linkbtn,.svc a.btn{background:'+btn+'!important;color:#ffffff!important} '
-      + '.styleBtn{background:#ffffff!important;color:'+btn+'!important;border-color:'+btn+'!important} '
-      + '.styleBtn.on{background:'+btn+'!important;color:#ffffff!important} '
-      + 'button[onclick="resetTheme()"]{background:#ffffff!important;color:'+btn+'!important;border-color:'+btn+'!important} '
-      + '.resumebtn{color:#1565c0!important}.rejectbtn,.pausebtn,.cancelbtn,.danger{color:#c62828!important} '
-      + '.btn.ghost,.varbtn{background:#ffffff!important;color:'+btn+'!important;border:2px solid '+btn+'!important} '
-      + '.sb-chips button{background:#ffffff!important;color:'+btn+'!important;border-color:'+btn+'!important} '
-      + '.sb-head button{background:transparent!important} '
-      + 'button{color:'+_on(btn)+'!important} '
-      + '.tabs button,.toggle button,.styleBtn,.btn.ghost,.varbtn,.sb-chips button,.refreshbtn,.toolbtn,button[onclick="resetTheme()"],.prevnext a,.link,.stat b,.btn.white{color:'+_ink(btn)+'!important} '
-      + '.tabs button.active,.toggle button.on,.styleBtn.on,.linkbtn,.svc a.btn,.actions a,.btn.green,.stepnum,.sb-head button,button[id^="tab_"]:not(.tab-off),button[id^="reptab_"]:not(.tab-off){color:'+_on(btn)+'!important} '
-      + 'h1,h2,h3,summary,.campaign b,.row b,.cell b{color:'+_ink(head)+'!important} '
-      + '.hero,.cta,.hero h1,.hero h2,.cta h1,.cta h2{color:'+_on(c)+'!important} '
-      + '.chip{color:'+(_lum(bg1)>0.25?_ink(btn):'#ffffff')+'!important} '
-      + '.sidebar a,.brand,.logout,.topbar a,.topbar h1,.topbar h2,.topbar h3{color:'+_on(sidebar)+'!important} '
-      + '.sidebar a.active{background:#ffffff!important;color:'+_ink(sidebar)+'!important} '
-      + '.logout{border-color:'+_on(sidebar)+'!important}';
-    if (style === 'shine' || style === 'mix') {
-      css += ' button{background:linear-gradient(180deg,'+btn+','+btn+'dd)!important;box-shadow:0 4px 14px rgba(0,0,0,.20)!important} .stat,.card,.panel{box-shadow:0 6px 18px rgba(0,0,0,.08)!important}';
-    }
-    const st = document.createElement('style');
-    st.textContent = css;
-    document.head.appendChild(st);
-    var _m = document.querySelector('meta[name="theme-color"]'); if (_m) _m.content = c;
-  }catch(e){}
-})();
-</script>
-<script src="/support.js?v=bms15"></script>
+<script src="/support.js?v=bms16"></script>
 <script>
 // PWA: register service worker + Install App button
 if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/sw.js").catch(function(){}); }
@@ -550,159 +442,6 @@ window.addEventListener("appinstalled", function(){ document.querySelectorAll("[
 </script>
 <script>
 (function(){try{var a=document.querySelector('.sidebar a.active');if(a&&window.innerWidth<=760){a.scrollIntoView({block:'nearest',inline:'center'});}}catch(e){}})();
-</script>
-<script>
-// Global owner controls: announcement, maintenance, suspension, Ctrl+K search, dark mode
-(function(){
-  try {
-    if (localStorage.getItem("lm_dark") === "1"){
-      const st = document.createElement("style");
-      st.textContent = "body{background:#12181a!important;color:#e8ecec!important}.panel,.card,.stat,.svc,.plan,.biz,.order,.cartrow,.review{background:#1c2426!important;color:#e8ecec!important;border-color:#33403f!important}input,select,textarea{background:#232d2f!important;color:#e8ecec!important;border-color:#3a4744!important}p,span,li,td,th,label{color:inherit}.empty{color:#9fb3ae!important}";
-      document.head.appendChild(st);
-    }
-  } catch(e) {}
-  document.addEventListener("keydown", function(e){
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k"){
-      e.preventDefault();
-      if (document.getElementById("lmSearch")) return;
-      const tabs = [["Dashboard","dashboard"],["Suppliers & Billing","contacts"],["Sales & Invoices","campaigns"],["Reports","reports"],["Approvals","approvals"],["Integrations","integrations"],["Reviews","reviews"],["Services","services"],["Team","team"],["Agency","agency"],["Subscription","subscription"],["Checkout","checkout"],["User Guide","guide"],["FAQs","faq"],["Cart","cart"]];
-      const ov = document.createElement("div"); ov.id = "lmSearch";
-      ov.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10000;display:flex;align-items:flex-start;justify-content:center;padding:60px 16px";
-      ov.innerHTML = '<div style="background:#fff;border-radius:14px;max-width:480px;width:100%;padding:16px;color:#222"><input id="lmSearchIn" placeholder="🔍 Tab ya feature dhundein..." style="width:100%;padding:12px;border:1px solid #ccc;border-radius:10px;font-size:16px"><div id="lmSearchList" style="margin-top:10px;max-height:320px;overflow:auto"></div></div>';
-      document.body.appendChild(ov);
-      const render = q => {
-        document.getElementById("lmSearchList").innerHTML = tabs.filter(t => t[0].toLowerCase().includes(q.toLowerCase()))
-          .map(t => '<a href="/' + t[1] + '.html" style="display:block;padding:11px 12px;border-radius:8px;color:#222;text-decoration:none;font-weight:600">' + t[0] + '</a>').join("") || '<p style="color:#888;padding:10px">Kuch nahi mila.</p>';
-      };
-      render("");
-      const inp = document.getElementById("lmSearchIn"); inp.focus();
-      inp.addEventListener("input", () => render(inp.value));
-      ov.addEventListener("click", ev => { if (ev.target === ov) ov.remove(); });
-      document.addEventListener("keydown", function esc(ev){ if (ev.key === "Escape"){ ov.remove(); document.removeEventListener("keydown", esc); } });
-    }
-  });
-  (async function(){
-    try {
-      if (typeof sb === "undefined") return;
-      const page = (location.pathname.split("/").pop() || "index.html").replace(".html","");
-      const { data } = await sb.from("settings").select("key,value");
-      const map = {}; (data || []).forEach(r => map[r.key] = r.value);
-      if (map["announcement_active"] === "on" && (map["announcement_text"] || map["announcement_image"])){
-        const bar = document.createElement("div");
-        bar.style.cssText = "background:#0b2a4a;color:#fff;text-align:center;padding:10px 16px;font-weight:700;font-size:14px;position:relative;z-index:9000";
-        if (map["announcement_image"]){
-          bar.style.padding = "0";
-          const img = document.createElement("img");
-          img.src = map["announcement_image"];
-          img.alt = map["announcement_text"] || "Announcement";
-          img.style.cssText = "display:block;width:100%;max-height:220px;object-fit:cover";
-          if (map["announcement_link"]){
-            const a = document.createElement("a");
-            a.href = map["announcement_link"]; a.appendChild(img); bar.appendChild(a);
-          } else bar.appendChild(img);
-          if (map["announcement_text"]){
-            const cap = document.createElement("div");
-            cap.style.cssText = "padding:8px 16px";
-            cap.textContent = "📢 " + map["announcement_text"];
-            bar.appendChild(cap);
-          }
-        } else {
-          bar.textContent = "📢 " + map["announcement_text"];
-        }
-        document.body.insertBefore(bar, document.body.firstChild);
-      }
-      const { data: { user } } = await sb.auth.getUser();
-      if (!user || user.email === "syedausaf1991@gmail.com") return;
-      let maint = []; try { maint = JSON.parse(map["maintenance_tabs"] || "[]"); } catch(e) {}
-      let suspended = false;
-      try {
-        const { data: biz } = await sb.from("businesses").select("suspended").eq("auth_user_id", user.id);
-        suspended = (biz || []).some(b => b.suspended);
-      } catch(e) {}
-      const block = (icon, title, text) => {
-        const ov = document.createElement("div");
-        ov.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:10001;display:flex;align-items:center;justify-content:center;padding:20px";
-        ov.innerHTML = '<div style="background:#fff;border-radius:16px;max-width:440px;width:100%;padding:30px;text-align:center;color:#222"><div style="font-size:44px">' + icon + '</div><h2 style="margin:10px 0">' + title + '</h2><p style="color:#555;line-height:1.6">' + text + '</p><a href="/dashboard.html" style="display:inline-block;margin-top:14px;padding:13px 26px;border-radius:10px;background:#0a7d4f;color:#fff;font-weight:bold;text-decoration:none">Dashboard</a></div>';
-        document.body.appendChild(ov);
-      };
-      if (suspended && page !== "dashboard") block("⏸️", "Account Paused", "Your account is temporarily paused by the owner. Please contact support to reactivate.");
-      else if (maint.includes(page)) block("🛠️", "Coming Soon", "This section is under maintenance and will be back shortly. Thank you for your patience.");
-    } catch(e) {}
-  })();
-})();
-
-// Manage With Your Own AI — API key (integration-ready; server storage at integration step)
-function lmKeyStatus(){
-  const el = document.getElementById("apiKeyStatus");
-  if (!el) return;
-  try {
-    const rec = JSON.parse(localStorage.getItem("lm_api_key") || "null");
-    if (rec && rec.prefix) {
-      el.innerText = "✅ Active key: " + rec.prefix + "… created " + new Date(rec.created).toLocaleString() + " · Permissions: " + (rec.permissions || []).join(", ") + " · saved on server.";
-    } else {
-      el.innerText = "No API key yet. Generate one above when you are ready to connect your AI.";
-    }
-  } catch(e) { el.innerText = ""; }
-}
-async function lmHash(text){
-  try {
-    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
-  } catch(e) { return "unavailable"; }
-}
-async function generateApiKey(){
-  const perms = [];
-  if (document.getElementById("permReports").checked) perms.push("view reports");
-  if (document.getElementById("permContacts").checked) perms.push("manage contacts");
-  if (document.getElementById("permTeam").checked) perms.push("manage team");
-  if (document.getElementById("permCampaigns").checked) perms.push("create campaigns");
-  if (document.getElementById("permApprove").checked) perms.push("approve plans");
-  if (!perms.length) { say("⚠️ Choose at least one permission for the key."); return; }
-  const bytes = new Uint8Array(24);
-  crypto.getRandomValues(bytes);
-  const body = Array.from(bytes).map(b => b.toString(16).padStart(2, "0")).join("");
-  const key = "brl_live_" + body;
-  const rec = { hash: await lmHash(key), prefix: key.slice(0, 16), created: new Date().toISOString(), permissions: perms };
-  let saved = false;
-  try {
-    const { data: { user } } = await sb.auth.getUser();
-    let { data: biz } = await sb.from("businesses").select("id").eq("auth_user_id", user.id);
-    if (!biz || !biz.length) {
-      const { data: mem } = await sb.from("team_members").select("business_id").eq("auth_user_id", user.id);
-      if (mem && mem.length) biz = [{ id: mem[0].business_id }];
-    }
-    const b = (biz || []).find(x => x.id === localStorage.getItem("lm_business_id")) || (biz || [])[0];
-    if (b) {
-      await sb.from("api_keys").update({ revoked: true }).eq("business_id", b.id).eq("revoked", false);
-      const { error } = await sb.from("api_keys").insert([{ business_id: b.id, key_hash: rec.hash, prefix: rec.prefix, permissions: perms }]);
-      saved = !error;
-    }
-  } catch(e) {}
-  localStorage.setItem("lm_api_key", JSON.stringify(rec));
-  if (!saved) { say("⚠️ Key generated but server save failed. Run the setup SQL, then generate again."); }
-  document.getElementById("apiKeyValue").innerText = key;
-  document.getElementById("apiKeyBox").style.display = "block";
-  if (saved) say("✅ API key generated and saved securely. Copy it now — it will not be shown again.");
-  lmKeyStatus();
-}
-function copyApiKey(){
-  const v = document.getElementById("apiKeyValue").innerText;
-  if (navigator.clipboard) navigator.clipboard.writeText(v);
-  say("📋 Key copied. Paste it only inside your AI connector settings.");
-}
-async function revokeApiKey(){
-  if (!localStorage.getItem("lm_api_key")) { say("No API key to revoke."); return; }
-  if (!confirm("Revoke this API key? Your AI will stop working with it immediately.")) return;
-  try {
-    const rec = JSON.parse(localStorage.getItem("lm_api_key") || "null");
-    if (rec && rec.hash) await sb.from("api_keys").update({ revoked: true }).eq("key_hash", rec.hash);
-  } catch(e) {}
-  localStorage.removeItem("lm_api_key");
-  document.getElementById("apiKeyBox").style.display = "none";
-  say("🚫 API key revoked on the server. Generate a new one anytime.");
-  lmKeyStatus();
-}
-lmKeyStatus();
 </script>
 
 <script>
@@ -808,6 +547,80 @@ async function aiRefresh(){
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function(){ aiRefresh(); });
 else { aiRefresh(); }
 </script>
-<script src="/bms15.js?v=bms15"></script>
-<script src="branleash-hub.js" defer></script></body>
+<script src="/bms15.js?v=bms16"></script>
+<script src="branleash-hub.js?v=bms16" defer></script><script>
+// Manage With Your Own AI — API key (integration-ready; server storage at integration step)
+function lmKeyStatus(){
+  const el = document.getElementById("apiKeyStatus");
+  if (!el) return;
+  try {
+    const rec = JSON.parse(localStorage.getItem("lm_api_key") || "null");
+    if (rec && rec.prefix) {
+      el.innerText = "✅ Active key: " + rec.prefix + "… created " + new Date(rec.created).toLocaleString() + " · Permissions: " + (rec.permissions || []).join(", ") + " · saved on server.";
+    } else {
+      el.innerText = "No API key yet. Generate one above when you are ready to connect your AI.";
+    }
+  } catch(e) { el.innerText = ""; }
+}
+async function lmHash(text){
+  try {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+  } catch(e) { return "unavailable"; }
+}
+async function generateApiKey(){
+  const perms = [];
+  if (document.getElementById("permReports").checked) perms.push("view reports");
+  if (document.getElementById("permContacts").checked) perms.push("manage contacts");
+  if (document.getElementById("permTeam").checked) perms.push("manage team");
+  if (document.getElementById("permCampaigns").checked) perms.push("create campaigns");
+  if (document.getElementById("permApprove").checked) perms.push("approve plans");
+  if (!perms.length) { say("⚠️ Choose at least one permission for the key."); return; }
+  const bytes = new Uint8Array(24);
+  crypto.getRandomValues(bytes);
+  const body = Array.from(bytes).map(b => b.toString(16).padStart(2, "0")).join("");
+  const key = "brl_live_" + body;
+  const rec = { hash: await lmHash(key), prefix: key.slice(0, 16), created: new Date().toISOString(), permissions: perms };
+  let saved = false;
+  try {
+    const { data: { user } } = await sb.auth.getUser();
+    let { data: biz } = await sb.from("businesses").select("id").eq("auth_user_id", user.id);
+    if (!biz || !biz.length) {
+      const { data: mem } = await sb.from("team_members").select("business_id").eq("auth_user_id", user.id);
+      if (mem && mem.length) biz = [{ id: mem[0].business_id }];
+    }
+    const b = (biz || []).find(x => x.id === localStorage.getItem("lm_business_id")) || (biz || [])[0];
+    if (b) {
+      await sb.from("api_keys").update({ revoked: true }).eq("business_id", b.id).eq("revoked", false);
+      const { error } = await sb.from("api_keys").insert([{ business_id: b.id, key_hash: rec.hash, prefix: rec.prefix, permissions: perms }]);
+      saved = !error;
+    }
+  } catch(e) {}
+  localStorage.setItem("lm_api_key", JSON.stringify(rec));
+  if (!saved) { say("⚠️ Key generated but server save failed. Run the setup SQL, then generate again."); }
+  document.getElementById("apiKeyValue").innerText = key;
+  document.getElementById("apiKeyBox").style.display = "block";
+  if (saved) say("✅ API key generated and saved securely. Copy it now — it will not be shown again.");
+  lmKeyStatus();
+}
+function copyApiKey(){
+  const v = document.getElementById("apiKeyValue").innerText;
+  if (navigator.clipboard) navigator.clipboard.writeText(v);
+  say("📋 Key copied. Paste it only inside your AI connector settings.");
+}
+async function revokeApiKey(){
+  if (!localStorage.getItem("lm_api_key")) { say("No API key to revoke."); return; }
+  if (!confirm("Revoke this API key? Your AI will stop working with it immediately.")) return;
+  try {
+    const rec = JSON.parse(localStorage.getItem("lm_api_key") || "null");
+    if (rec && rec.hash) await sb.from("api_keys").update({ revoked: true }).eq("key_hash", rec.hash);
+  } catch(e) {}
+  localStorage.removeItem("lm_api_key");
+  document.getElementById("apiKeyBox").style.display = "none";
+  say("🚫 API key revoked on the server. Generate a new one anytime.");
+  lmKeyStatus();
+}
+lmKeyStatus();
+</script>
+</body>
 </html>

@@ -41,11 +41,14 @@
   function applyWhiteLabel() {
     var wl = lsGet("bms15_wl", null); if (!wl) return;
     var colour = /^#[0-9a-fA-F]{6}$/.test(wl.colour || "") ? wl.colour : "";
-    if (colour && !document.getElementById("bms15-wl-css")) {
-      var st = document.createElement("style"); st.id = "bms15-wl-css";
-      st.textContent = ".sidebar{background:" + colour + "!important}h1,.panel h3{color:" + colour + "!important}" +
-        ".mainbtn{background:" + colour + "!important}.tab{border-color:" + colour + "!important;color:" + colour + "!important}.tab.on{background:" + colour + "!important;color:#fff!important}";
-      document.head.appendChild(st);
+    if (colour && window.BMSTheme) {
+      /* White-label colour goes through the one shared theme so EVERY surface
+         follows it (sidebar, headings, all buttons, tabs, chips, hub), not
+         just a few selectors. In-memory only: owner theme cache untouched. */
+      var t = {}; var cur = window.__bmsTheme || {};
+      for (var k in cur) t[k] = cur[k];
+      t.color = colour; t.sidebar = colour; t.button = colour; t.heading = colour;
+      window.BMSTheme.apply(t);
     }
     if (wl.hideBranding && wl.brandName) {
       document.querySelectorAll(".sidebar .brand").forEach(function (b) { b.textContent = wl.brandName; });

@@ -1,4 +1,4 @@
-/* BMS v15 — Branleash (head brand) · BMS Business Management, HiFive Matrix.
+/* BMS v16 — Branleash (head brand) · BMS Business Management, HiFive Matrix.
    Every module works in the browser today: data lives in localStorage on this
    device and syncs to Supabase (bms_* tables, RLS own-business) when the
    customer is signed in. Sample rows are labelled, never synced, and can be
@@ -216,8 +216,8 @@
       var done = false; function finish(v) { if (done) return; done = true; wrap.remove(); resolve(v); }
       var wrap = document.createElement("div"); wrap.id = "bmsCalcWrap"; wrap.setAttribute("role","dialog"); wrap.setAttribute("aria-modal","true");
       wrap.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px";
-      wrap.innerHTML = '<div style="background:#fff;color:#1c2b24;border-radius:16px;max-width:480px;width:100%;padding:22px;max-height:90vh;overflow:auto">'
-        + '<h3 style="margin:0 0 12px;color:#0a7d4f">' + esc(title) + '</h3>'
+      wrap.innerHTML = '<div style="background:var(--bms-card,#fff);color:inherit;border-radius:16px;max-width:480px;width:100%;padding:22px;max-height:90vh;overflow:auto">'
+        + '<h3 style="margin:0 0 12px;color:var(--bms-heading,#0a7d4f)">' + esc(title) + '</h3>'
         + '<div style="font-size:15px;line-height:1.9">' + linesHtml + '</div>'
         + '<p class="meta" data-i18n="bms_approval_note">Nothing is sent or charged without your approval.</p>'
         + '<div style="display:flex;gap:10px;margin-top:14px">'
@@ -246,7 +246,7 @@
     ctx.font = "12px Arial"; ctx.textAlign = "center";
     values.forEach(function (v, i) {
       var h = Math.max(2, (v / max) * (H - 55)), x = i * bw + bw * 0.18, w = bw * 0.64;
-      ctx.fillStyle = color || "#0a7d4f";
+      ctx.fillStyle = color || (window.__bmsTheme && window.__bmsTheme.button) || "#0a7d4f";
       ctx.beginPath();
       if (ctx.roundRect) ctx.roundRect(x, H - 32 - h, w, h, 6); else ctx.rect(x, H - 32 - h, w, h);
       ctx.fill();
@@ -254,7 +254,7 @@
       ctx.fillStyle = "#666"; ctx.fillText(String(labels[i] || "").slice(0, 10), x + w / 2, H - 12);
     });
   }
-  function msg(el, text, ok) { if (!el) return; el.textContent = text; el.style.color = ok === false ? "#c62828" : "#0a7d4f"; el.style.fontWeight = "bold"; }
+  function msg(el, text, ok) { if (!el) return; el.textContent = text; el.style.color = ok === false ? "#c62828" : "var(--bms-button,#0a7d4f)"; el.style.fontWeight = "bold"; }
   function applyLang() { if (window.lmApplyLang) try { window.lmApplyLang(); } catch (e) {} }
   function crud(el, cfg) {
     var col = cfg.collection, st = col ? store(col) : null;
@@ -293,15 +293,15 @@
     var css = ".sidebar a{padding:5px 10px!important;font-size:13px!important;margin:1px 0!important;line-height:1.35}" + "@media(min-width:761px){.sidebar{position:sticky;top:0;height:100vh;overflow-y:auto;scrollbar-width:thin}}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #ffb300;outline-offset:2px}img{max-width:100%}button:disabled{opacity:.55;cursor:not-allowed}@media(max-width:760px){input,select,textarea{font-size:16px!important}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}"
       + ".sidebar .brandsub{margin-bottom:12px!important;font-size:11px;line-height:1.5}"
       + ".tbl{width:100%;border-collapse:collapse;font-size:14px}.tbl th,.tbl td{padding:9px 8px;border-bottom:1px solid #e6efe9;text-align:start}"
-      + ".tbl th{color:#0a7d4f}.addrow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}"
+      + ".tbl th{color:var(--bms-heading,#0a7d4f)}.addrow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}"
       + ".addrow input,.addrow select,.addrow textarea{flex:1 1 140px;padding:11px;border:1px solid #ccc;border-radius:8px;font-size:15px}"
-      + ".mainbtn{width:auto;padding:11px 18px;background:#0a7d4f;color:#fff;border:none;border-radius:10px;font-weight:bold;cursor:pointer}"
+      + ".mainbtn{width:auto;padding:11px 18px;background:var(--bms-button,#0a7d4f);color:var(--bms-on-button,#fff);border:none;border-radius:10px;font-weight:bold;cursor:pointer}"
       + ".meta{color:#666;font-size:13px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}"
-      + ".tab{padding:9px 14px;border:2px solid #0a7d4f;border-radius:20px;background:#fff;color:#0a7d4f;font-weight:bold;cursor:pointer}"
-      + ".tab.on{background:#0a7d4f;color:#fff}.soon{display:inline-block;background:#fff3e0;color:#e65100;border-radius:12px;padding:2px 10px;font-size:12px;font-weight:bold}"
-      + ".conn{display:inline-block;background:#e8f6ef;color:#0a7d4f;border-radius:12px;padding:2px 10px;font-size:12px;font-weight:bold}"
-      + ".pricebadge{display:inline-block;background:#0a7d4f;color:#fff;border-radius:12px;padding:2px 10px;font-size:12px;font-weight:bold}"
-      + ".lowrow{background:#fff8e1}.badge{display:inline-block;border-radius:12px;padding:2px 10px;font-size:12px;font-weight:bold}.badge-free{background:#e8f6ef;color:#0a7d4f}.badge-premium{background:#0a7d4f;color:#fff}.badge-credits{background:#ede7f6;color:#5e35b1}.badge-soon{background:#fff3e0;color:#e65100}.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:16px 0}"
+      + ".tab{padding:9px 14px;border:2px solid var(--bms-button,#0a7d4f);border-radius:20px;background:var(--bms-card,#fff);color:var(--bms-button,#0a7d4f);font-weight:bold;cursor:pointer}"
+      + ".tab.on{background:var(--bms-button,#0a7d4f);color:var(--bms-on-button,#fff)}.soon{display:inline-block;background:#fff3e0;color:#e65100;border-radius:12px;padding:2px 10px;font-size:12px;font-weight:bold}"
+      + ".conn{display:inline-block;background:var(--bms-bg1,#e8f6ef);color:var(--bms-button,#0a7d4f);border-radius:12px;padding:2px 10px;font-size:12px;font-weight:bold}"
+      + ".pricebadge{display:inline-block;background:var(--bms-button,#0a7d4f);color:var(--bms-on-button,#fff);border-radius:12px;padding:2px 10px;font-size:12px;font-weight:bold}"
+      + ".lowrow{background:#fff8e1}.badge{display:inline-block;border-radius:12px;padding:2px 10px;font-size:12px;font-weight:bold}.badge-free{background:var(--bms-bg1,#e8f6ef);color:var(--bms-button,#0a7d4f)}.badge-premium{background:var(--bms-button,#0a7d4f);color:var(--bms-on-button,#fff)}.badge-credits{background:#ede7f6;color:#5e35b1}.badge-soon{background:#fff3e0;color:#e65100}.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:16px 0}"
       + "@media(max-width:760px){.tbl{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}.main{overflow-x:hidden}body{overflow-x:hidden}}"
       + "@media print{.sidebar,.topbar select,.noprint{display:none!important}.main{padding:0}}";
     var st = document.createElement("style"); st.id = "bms4-polish"; st.textContent = css;
@@ -348,7 +348,7 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", polish); else polish();
   window.resetTheme = function () { try { localStorage.removeItem("lm_theme"); } catch (e) {} location.reload(); };
   window.BMS = {
-    version: "bms15", url: URL_, key: KEY_, modules: MODULES, segments: SEGMENTS, tables: TABLES,
+    version: "bms16", url: URL_, key: KEY_, modules: MODULES, segments: SEGMENTS, tables: TABLES,
     sb: sb, esc: esc, lsGet: lsGet, lsSet: lsSet, uid: uid, today: today, money: money, t: t,
     businessId: businessId, settings: settings, crud: crud, store: store, all: all,
     seedIfEmpty: seedIfEmpty, clearSamples: clearSamples, hasSamples: hasSamples,

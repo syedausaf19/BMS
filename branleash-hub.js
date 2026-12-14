@@ -143,11 +143,11 @@ function showLockOverlay(){
  var o=document.createElement("div"); o.id="bhLock"; o.setAttribute("role","dialog"); o.setAttribute("aria-modal","true");
  o.setAttribute("aria-label",cur+" subscription needed");
  o.style.cssText="position:fixed;inset:0;z-index:100000;background:rgba(10,30,20,.72);display:flex;align-items:center;justify-content:center;padding:18px;font:15px system-ui";
- o.innerHTML='<div style="background:#fff;color:#14201a;max-width:460px;width:100%;border-radius:18px;padding:26px;box-shadow:0 24px 60px rgba(0,0,0,.35);text-align:center">'
+ o.innerHTML='<div style="background:var(--bms-card,#fff);color:inherit;max-width:460px;width:100%;border-radius:18px;padding:26px;box-shadow:0 24px 60px rgba(0,0,0,.35);text-align:center">'
   +'<div style="font-size:42px">🔒</div>'
   +'<h2 style="margin:8px 0">'+cur+' subscription needed</h2>'
   +'<p style="color:#5a6b62;line-height:1.55">This software is not in your subscription yet. The software you subscribed to opens — subscribe to '+cur+' to open it. Your other subscribed softwares stay open from the Hub.</p>'
-  +'<a href="/subscription.html" style="display:block;background:#0a7d4f;color:#fff;padding:13px;border-radius:12px;text-decoration:none;font-weight:800;margin:14px 0 10px">Subscribe to '+cur+'</a>'
+  +'<a href="/subscription.html" style="display:block;background:var(--bms-button,#0a7d4f);color:var(--bms-on-button,#fff);padding:13px;border-radius:12px;text-decoration:none;font-weight:800;margin:14px 0 10px">Subscribe to '+cur+'</a>'
   +'<a href="/hub.html" style="display:block;border:1px solid #cbd8d0;color:#14201a;padding:12px;border-radius:12px;text-decoration:none;font-weight:700">Open Hub — my softwares</a>'
   +'</div>';
  document.body.appendChild(o);
@@ -175,15 +175,15 @@ function mount(){
  var cur=curApp();
  var b=document.createElement("button"); b.id="bhBtn"; b.type="button"; b.textContent="⬢ Branleash Hub";
  b.setAttribute("aria-label","Open Branleash Hub — all softwares");
- b.style.cssText="position:fixed;right:14px;bottom:76px;z-index:99998;background:#0a7d4f;color:#fff;border:0;border-radius:999px;padding:11px 16px;font:700 14px system-ui;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer";
- var p=document.createElement("div"); p.id="bhPanel"; p.style.cssText="display:none;position:fixed;right:14px;bottom:126px;z-index:99999;width:min(340px,92vw);background:#fff;color:#14201a;border:1px solid #d8e2dc;border-radius:16px;box-shadow:0 16px 44px rgba(0,0,0,.28);padding:14px;font:14px system-ui";
+ b.style.cssText="position:fixed;right:14px;bottom:76px;z-index:99998;background:var(--bms-button,#0a7d4f);color:var(--bms-on-button,#fff);border:0;border-radius:999px;padding:11px 16px;font:700 14px system-ui;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer";
+ var p=document.createElement("div"); p.id="bhPanel"; p.style.cssText="display:none;position:fixed;right:14px;bottom:126px;z-index:99999;width:min(340px,92vw);background:var(--bms-card,#fff);color:inherit;border:1px solid #d8e2dc;border-radius:16px;box-shadow:0 16px 44px rgba(0,0,0,.28);padding:14px;font:14px system-ui";
  var html='<div style="font-weight:800;font-size:16px">Branleash — One Window</div><div style="color:#5a6b62;margin:4px 0 10px">One account, same business, all softwares linked. You are in <b>'+cur+'</b>.</div>';
  Object.keys(APPS).forEach(function(k){
    var here=k===cur;
    html+='<a data-bh-app="'+k+'" href="'+(here?"/hub.html":appUrl(k)+"/hub.html")+'" '+(here?'':'target="_blank" rel="noopener"')+' style="display:flex;justify-content:space-between;gap:8px;padding:10px 12px;margin:6px 0;border:1px solid '+(here?'#0a7d4f':'#e2eae5')+';border-radius:12px;text-decoration:none;color:#14201a;background:'+(here?'#eaf6f0':'#fff')+'"><span><b>'+k+'</b><br><small style="color:#5a6b62">'+APPS[k].name.split("—")[1]+'</small></span><span data-bh-state>'+(here?'● Here':'Open ↗')+'</span></a>';
  });
- html+='<a href="https://branleash-ai.vercel.app" target="_blank" rel="noopener" style="display:flex;justify-content:space-between;gap:8px;padding:10px 12px;margin:6px 0;border:1px solid #0a7d4f;border-radius:12px;text-decoration:none;color:#14201a;background:#eaf6f0"><span><b>Branleash AI</b><br><small style="color:#5a6b62">Included with every software</small></span><span>Open \u2197</span></a>';
- html+='<a href="/hub.html" style="display:block;text-align:center;margin-top:10px;background:#0a7d4f;color:#fff;padding:11px;border-radius:12px;text-decoration:none;font-weight:700">Data flow &amp; handoffs</a>';
+ html+='<a href="https://branleash-ai.vercel.app" target="_blank" rel="noopener" style="display:flex;justify-content:space-between;gap:8px;padding:10px 12px;margin:6px 0;border:1px solid var(--bms-button,#0a7d4f);border-radius:12px;text-decoration:none;color:inherit;background:var(--bms-bg1,#eaf6f0)"><span><b>Branleash AI</b><br><small style="color:#5a6b62">Included with every software</small></span><span>Open \u2197</span></a>';
+ html+='<a href="/hub.html" style="display:block;text-align:center;margin-top:10px;background:var(--bms-button,#0a7d4f);color:var(--bms-on-button,#fff);padding:11px;border-radius:12px;text-decoration:none;font-weight:700">Data flow &amp; handoffs</a>';
  p.innerHTML=html;
  b.onclick=function(){p.style.display=p.style.display==="none"?"block":"none";};
  document.body.appendChild(p); document.body.appendChild(b);
