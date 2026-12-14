@@ -1,5 +1,5 @@
-// BMS service worker v15: network-first, cache successful GETs for offline fallback.
-const CACHE = "bms-v15";
+// BMS service worker v16: network-first, cache successful GETs for offline fallback.
+const CACHE = "bms-v16";
 self.addEventListener("install", (e) => { self.skipWaiting(); });
 self.addEventListener("activate", (e) => {
   e.waitUntil(caches.keys().then((keys) => { const hadOld = keys.some((k) => k !== CACHE); return Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))).then(() => self.clients.claim()).then(() => { if (hadOld) return self.clients.matchAll({type:"window"}).then((cs) => cs.forEach((c) => c.navigate(c.url))); }); }));

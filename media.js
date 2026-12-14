@@ -24,13 +24,13 @@
     var sb = opts.sb, t = opts.t || function (k) { return k; };
     var state = { url: opts.value || "", type: isVideoUrl(opts.value) ? "video" : (opts.value ? "image" : "") };
     el.innerHTML =
-      '<div class="mu-drop" tabindex="0" role="button" style="border:2px dashed #0a7d4f;border-radius:14px;padding:18px;text-align:center;cursor:pointer;background:#f7fbf8;">' +
+      '<div class="mu-drop" tabindex="0" role="button" style="border:2px dashed var(--bms-button,#0a7d4f);border-radius:14px;padding:18px;text-align:center;cursor:pointer;background:var(--bms-bg1,#f7fbf8);">' +
         '<div style="font-size:26px;line-height:1;">⬆</div>' +
         '<b>' + esc(t("mu_upload")) + '</b>' +
         '<div class="meta">' + esc(t("mu_drop")) + '</div>' +
       '</div>' +
       '<input type="file" class="mu-file" accept="image/*,video/*" style="display:none;">' +
-      '<div class="mu-prog" style="display:none;height:10px;background:#e8f6ef;border-radius:6px;overflow:hidden;margin-top:8px;"><div class="mu-bar" style="height:100%;width:0%;background:#0a7d4f;transition:width .2s;"></div></div>' +
+      '<div class="mu-prog" style="display:none;height:10px;background:var(--bms-bg1,#e8f6ef);border-radius:6px;overflow:hidden;margin-top:8px;"><div class="mu-bar" style="height:100%;width:0%;background:var(--bms-button,#0a7d4f);transition:width .2s;"></div></div>' +
       '<div class="mu-msg meta" style="margin-top:6px;"></div>' +
       '<div class="mu-prev" style="margin-top:8px;"></div>' +
       '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">' +
@@ -137,7 +137,7 @@
     drop.onkeydown = function(e){ if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInp.click(); } };
     fileInp.onchange = function(){ upload(fileInp.files && fileInp.files[0]); fileInp.value = ""; };
     ["dragover","dragenter"].forEach(function(ev){ drop.addEventListener(ev, function(e){ e.preventDefault(); drop.style.background = "#e8f5ee"; }); });
-    ["dragleave","drop"].forEach(function(ev){ drop.addEventListener(ev, function(e){ e.preventDefault(); drop.style.background = "#f7fbf8"; }); });
+    ["dragleave","drop"].forEach(function(ev){ drop.addEventListener(ev, function(e){ e.preventDefault(); drop.style.background = "var(--bms-bg1,#f7fbf8)"; }); });
     drop.addEventListener("drop", function(e){ upload(e.dataTransfer.files && e.dataTransfer.files[0]); });
     el.querySelector(".mu-useurl").onclick = function(){
       var u = urlInp.value.trim(); if (!u) return;

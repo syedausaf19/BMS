@@ -1,0 +1,240 @@
+/* Branleash BMS v16 — ONE shared theme for EVERY page.
+   Loaded synchronously as the first script in <head> on all 42 pages, so the
+   owner-selected theme is applied before first paint (no flash, no page left
+   on the old colours). Source of truth: localStorage "lm_theme" (same key as
+   before), refreshed from the settings table when it is reachable.
+   Default (no saved theme): clean green #0a7d4f on light green-grey #f2f7f4.
+   Text on any coloured surface is chosen by luminance: light-on-dark and
+   dark-on-light, never hard-fixed. */
+(function () {
+  "use strict";
+  var DEF = { color: "#0a7d4f", sidebar: "#0a7d4f", button: "#0a7d4f", heading: "#0a7d4f", bg1: "#f2f7f4", bg2: "#f2f7f4", card: "#ffffff", style: "matte" };
+  function lum(h) {
+    try {
+      h = String(h).replace("#", "");
+      if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+      var r = parseInt(h.substr(0, 2), 16) / 255, g = parseInt(h.substr(2, 2), 16) / 255, b = parseInt(h.substr(4, 2), 16) / 255;
+      function f(v) { return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
+      return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+    } catch (e) { return 0; }
+  }
+  function on(h) { return lum(h) > 0.25 ? "#1a1a1a" : "#ffffff"; }        /* text ON a coloured surface */
+  function ink(h) { return lum(h) > 0.25 ? "#1a1a1a" : h; }               /* coloured text on a light surface */
+  function valid(h) { return /^#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$/.test(String(h || "")); }
+  function pick(t, k) { return valid(t && t[k]) ? t[k] : DEF[k]; }
+
+  function css(t) {
+    var c = pick(t, "color"), side = pick(t, "sidebar"), btn = pick(t, "button"), head = pick(t, "heading");
+    var bg1 = pick(t, "bg1"), bg2 = pick(t, "bg2"), card = pick(t, "card");
+    var bodyInk = lum(bg1) > 0.25 ? "#1c2b24" : "#f2f7f4";
+    var cardInk = lum(card) > 0.25 ? "#1c2b24" : "#f2f7f4";
+    var muted = lum(card) > 0.25 ? "#5a6b62" : "#c9d8cf";
+    var s = ":root{--bms-color:" + c + ";--bms-sidebar:" + side + ";--bms-button:" + btn + ";--bms-heading:" + head + ";--bms-bg1:" + bg1 + ";--bms-bg2:" + bg2 + ";--bms-card:" + card + ";--bms-on-button:" + on(btn) + ";--bms-on-sidebar:" + on(side) + "}"
+      /* page background + base text, every page incl. stubs/hub/bio/status/terms */
+      + "body{background:linear-gradient(135deg," + bg1 + "," + bg2 + " 60%," + bg1 + ")!important;color:" + bodyInk + "!important}"
+      /* sidebar */
+      + ".sidebar{background:" + side + "!important;color:" + on(side) + "!important}"
+      + ".sidebar a,.sidebar .brand,.sidebar .brandsub{color:" + on(side) + "!important}"
+      + ".sidebar a:hover{background:rgba(127,127,127,.25)!important}"
+      + ".sidebar a.active{background:" + card + "!important;color:" + ink(side) + "!important}"
+      + ".logout{background:transparent!important;color:" + on(side) + "!important;border-color:" + on(side) + "!important}"
+      /* topbar: public pages keep their coloured bar; app pages (inside .layout) stay transparent like Licence */
+      + ".topbar{background:" + side + "!important;color:" + on(side) + "!important}"
+      + ".topbar a,.topbar h1,.topbar h2,.topbar h3{color:" + on(side) + "!important}"
+      + ".layout .topbar{background:transparent!important;color:" + bodyInk + "!important}"
+      + ".layout .topbar a{color:" + ink(btn) + "!important}"
+      + ".layout .topbar h1,.layout .topbar h2,.layout .topbar h3{color:" + ink(head) + "!important}"
+      /* headings + links */
+      + "h1,h2,h3,h4,summary,.campaign b,.row b,.cell b{color:" + ink(head) + "!important}"
+      + "a{color:" + ink(btn) + "}"
+      + ".sidebar a,.topbar a,.hero a,.cta a,.actions a,.card a{text-decoration:none}"
+      /* cards / panels / stats / modal / hub panel / support panel */
+      + ".card,.panel,.stat,.campaign,.modal,.logo-card,#bhPanel,.sb-panel,#bhLock>div,#bmsCalcWrap>div{background:" + card + "!important;color:" + cardInk + "!important}"
+      + ".card h1,.card h2,.card h3,.card h4,.panel h1,.panel h2,.panel h3,.modal h3{color:" + ink(head) + "!important}"
+      + ".stat{border-top:4px solid " + btn + "!important}.stat b{color:" + ink(btn) + "!important}.stat span,.meta,small{color:" + muted + "!important}"
+      + ".hero,.cta{background:linear-gradient(135deg," + c + "," + side + ")!important;color:" + on(c) + "!important}"
+      + ".hero h1,.hero h2,.hero h3,.cta h1,.cta h2,.cta h3,.hero p,.cta p{color:" + on(c) + "!important}"
+      /* primary buttons (blanket, then secondary/semantic overrides below) */
+      + "button,.btn,.mainbtn,.cmdbtn,.actions a,.linkbtn,.svc a.btn,.btn.green,.stepnum,#bhBtn,.sb-btn,.sb-head,.sb-user{background:" + btn + "!important;color:" + on(btn) + "!important;border-color:" + btn + "!important}"
+      + ".btn.white{background:" + card + "!important;color:" + ink(btn) + "!important}"
+      + ".btn.outline{background:transparent!important;color:" + on(c) + "!important;border-color:" + on(c) + "!important}"
+      /* secondary / ghost / tabs / chips: light surface, themed ink */
+      + ".tab,.tabs button,.toggle button,.styleBtn,.btn.ghost,.cmdbtn.ghost,.varbtn,.refreshbtn,.toolbtn,.ghost,.tab-off,button[onclick=\"resetTheme()\"],.sb-chips button{background:" + card + "!important;color:" + ink(btn) + "!important;border-color:" + btn + "!important}"
+      + ".tab.on,.tabs button.active,.toggle button.on,.styleBtn.on{background:" + btn + "!important;color:" + on(btn) + "!important;border-color:" + btn + "!important}"
+      + "button[id^=\"tab_\"]:not(.tab-off),button[id^=\"reptab_\"]:not(.tab-off){background:" + btn + "!important;color:" + on(btn) + "!important}"
+      + ".chip{background:" + bg1 + "!important;color:" + (lum(bg1) > 0.25 ? ink(btn) : "#ffffff") + "!important;border-color:" + btn + "!important}"
+      /* semantic buttons/badges keep their meaning colours */
+      + ".danger,.rejectbtn,.pausebtn,.cancelbtn,.cmdbtn.danger{background:" + card + "!important;color:#c62828!important;border-color:#c62828!important}"
+      + ".resumebtn{background:" + card + "!important;color:#1565c0!important;border-color:#1565c0!important}"
+      + ".badge.live,.badge.sent,.badge.optin,.badge-free{background:" + bg1 + "!important;color:" + ink(btn) + "!important;border-color:" + btn + "!important}"
+      + ".badge-premium,.pricebadge{background:" + btn + "!important;color:" + on(btn) + "!important}"
+      + ".conn{background:" + bg1 + "!important;color:" + ink(btn) + "!important}"
+      /* inputs */
+      + "input,select,textarea{background:" + card + "!important;color:" + cardInk + "!important;border-color:" + btn + "}"
+      + "input:focus,select:focus,textarea:focus{outline-color:" + btn + "!important;border-color:" + btn + "!important}"
+      + "input[type=checkbox],input[type=radio]{accent-color:" + btn + "}"
+      /* tables */
+      + "table th,.tbl th{color:" + ink(head) + "!important}"
+      + "table th,table td,.tbl th,.tbl td{border-bottom-color:" + bg1 + "}"
+      /* misc themed accents */
+      + ".barfill,.mu-bar{background:" + btn + "!important}"
+      + ".prevnext a,.link{color:" + ink(btn) + "!important;border-color:" + btn + "!important}"
+      + ".sb-head a,.sb-head button{background:transparent!important;color:" + on(btn) + "!important}"
+      + ".sb-msgs{background:" + bg1 + "!important}.sb-bot{background:" + card + "!important;color:" + cardInk + "!important}"
+      + "#bhPanel a{color:" + cardInk + "}";
+    if (t && (t.style === "shine" || t.style === "mix")) {
+      s += "button,.mainbtn,.btn.green{background:linear-gradient(180deg," + btn + "," + btn + "dd)!important;box-shadow:0 4px 14px rgba(0,0,0,.20)!important}"
+        + ".stat,.card,.panel{box-shadow:0 6px 18px rgba(0,0,0,.08)!important}";
+    }
+    return s;
+  }
+
+  function apply(t) {
+    var st = document.getElementById("bms-theme");
+    if (!st) { st = document.createElement("style"); st.id = "bms-theme"; (document.head || document.documentElement).appendChild(st); }
+    st.textContent = css(t || {});
+    try {
+      var m = document.querySelector('meta[name="theme-color"]');
+      if (m) m.content = pick(t, "color");
+    } catch (e) {}
+    window.__bmsTheme = t || {};
+  }
+
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem("lm_theme") || "{}") || {}; } catch (e) { saved = {}; }
+  apply(saved); /* before paint: this script is parser-blocking in <head> */
+  window.BMSTheme = { apply: apply, defaults: DEF };
+
+  /* Refresh from owner settings (same keys as before) on EVERY page, not just
+     some. Only overwrites the cache when the owner actually set colours, so
+     the clean default is never replaced by a forced gradient. Silent on
+     offline / signed-out / RLS refusal: the cached theme simply stays. */
+  function refresh(tries) {
+    try {
+      var sb = (window.BMS && window.BMS.sb) ? window.BMS.sb() : null;
+      if (!sb) { if (tries > 0) setTimeout(function () { refresh(tries - 1); }, 800); return; }
+      sb.from("settings").select("key,value").then(function (r) {
+        try {
+          var s = {}; ((r && r.data) || []).forEach(function (row) { s[row.key] = row.value; });
+          var keys = ["brand_color", "color_sidebar", "color_button", "color_heading", "color_bg1", "color_bg2", "color_card", "theme_style"];
+          if (!keys.some(function (k) { return s[k]; })) return;
+          var c = s.brand_color || DEF.color;
+          var t = {
+            color: c, sidebar: s.color_sidebar || c, button: s.color_button || c, heading: s.color_heading || c,
+            bg1: s.color_bg1 || "#e8f5ee", bg2: s.color_bg2 || "#ffffff", card: s.color_card || "#ffffff",
+            style: s.theme_style || "matte"
+          };
+          var cur = ""; try { cur = localStorage.getItem("lm_theme") || ""; } catch (e) {}
+          if (JSON.stringify(t) !== cur) {
+            try { localStorage.setItem("lm_theme", JSON.stringify(t)); } catch (e) {}
+            apply(t);
+          }
+        } catch (e) {}
+      }, function () {});
+    } catch (e) {}
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { refresh(6); });
+  else refresh(6);
+})();
+
+/* BMS v16 shared shell — features that used to exist on only 19/42 pages now
+   run identically on every page: dark mode (lm_dark), Ctrl+K search,
+   owner announcement / maintenance / suspension, and a language selector on
+   sidebar pages that were missing one. */
+(function () {
+  "use strict";
+  try {
+    if (localStorage.getItem("lm_dark") === "1") {
+      var dst = document.createElement("style"); dst.id = "bms-dark";
+      dst.textContent = "body{background:#12181a!important;color:#e8ecec!important}.panel,.card,.stat,.svc,.plan,.biz,.order,.cartrow,.review,.modal,.logo-card{background:#1c2426!important;color:#e8ecec!important;border-color:#33403f!important}input,select,textarea{background:#232d2f!important;color:#e8ecec!important;border-color:#3a4744!important}p,span,li,td,th,label{color:inherit}.empty,.meta{color:#9fb3ae!important}.tab,.tabs button,.styleBtn{background:#1c2426!important}";
+      (document.head || document.documentElement).appendChild(dst);
+    }
+  } catch (e) {}
+
+  var TABS = [["Dashboard","dashboard"],["Command Center","command"],["Modules","modules"],["Suppliers & Billing","contacts"],["Sales & Invoices","campaigns"],["Purchases & Expenses","post-crm"],["Invoice Preview","preview"],["Point of Sale (POS)","pos"],["Inventory","inventory"],["HRMS","hrms"],["Payroll","payroll"],["Accounting","accounting"],["Appointments & Bookings","booking"],["Multi-branch","branches"],["Approvals","approvals"],["Reports","reports"],["Support Desk","support-desk"],["Staff & Team","team"],["Agency","agency"],["Licence & White-Label","licence"],["Subscription","subscription"],["Checkout","checkout"],["Integrations","integrations"],["Reviews","reviews"],["Partner","partner"],["Branleash Hub","hub"],["User Guide","guide"],["FAQs","faq"],["Business Profile","bio"],["Service Status","status"],["Terms","terms"]];
+  document.addEventListener("keydown", function (e) {
+    if (!((e.ctrlKey || e.metaKey) && e.key && e.key.toLowerCase() === "k")) return;
+    e.preventDefault();
+    if (document.getElementById("lmSearch")) return;
+    var ov = document.createElement("div"); ov.id = "lmSearch";
+    ov.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10000;display:flex;align-items:flex-start;justify-content:center;padding:60px 16px";
+    ov.innerHTML = '<div style="background:var(--bms-card,#fff);border-radius:14px;max-width:480px;width:100%;padding:16px;color:inherit"><input id="lmSearchIn" placeholder="🔍 Search a tab or feature..." style="width:100%;padding:12px;border:1px solid #ccc;border-radius:10px;font-size:16px;box-sizing:border-box"><div id="lmSearchList" style="margin-top:10px;max-height:320px;overflow:auto"></div></div>';
+    document.body.appendChild(ov);
+    function render(q) {
+      document.getElementById("lmSearchList").innerHTML = TABS.filter(function (t) { return t[0].toLowerCase().indexOf(q.toLowerCase()) >= 0; })
+        .map(function (t) { return '<a href="/' + t[1] + '.html" style="display:block;padding:11px 12px;border-radius:8px;color:inherit;text-decoration:none;font-weight:600">' + t[0] + "</a>"; }).join("")
+        || '<p style="color:#888;padding:10px">Nothing found.</p>';
+    }
+    render("");
+    var inp = document.getElementById("lmSearchIn"); inp.focus();
+    inp.addEventListener("input", function () { render(inp.value); });
+    ov.addEventListener("click", function (ev) { if (ev.target === ov) ov.remove(); });
+    document.addEventListener("keydown", function esc(ev) { if (ev.key === "Escape") { ov.remove(); document.removeEventListener("keydown", esc); } });
+  });
+
+  function shell() {
+    /* Language selector on sidebar pages that had none (12 pages): same
+       15 languages, same "lang" key, reload applies dictionaries. */
+    try {
+      if (document.querySelector(".sidebar") && !document.getElementById("langSelect")) {
+        var host = document.querySelector(".layout .topbar") || document.querySelector(".topbar") || document.querySelector(".main");
+        if (host) {
+          var sel = document.createElement("select");
+          sel.id = "langSelect"; sel.setAttribute("aria-label", "Language");
+          sel.style.cssText = "padding:10px;border:1px solid #ccc;border-radius:8px;font-size:15px";
+          sel.innerHTML = '<option value="en">English</option><option value="ur">اردو (Urdu)</option><option value="ar">العربية (Arabic)</option><option value="fa">فارسی (Persian)</option><option value="hi">हिन्दी (Hindi)</option><option value="bn">বাংলা (Bengali)</option><option value="es">Español</option><option value="fr">Français</option><option value="pt">Português</option><option value="tr">Türkçe</option><option value="id">Bahasa Indonesia</option><option value="zh">中文 (Mandarin)</option><option value="ru">Русский</option><option value="de">Deutsch</option><option value="ja">日本語</option>';
+          sel.value = localStorage.getItem("lang") || "en";
+          sel.onchange = function () {
+            if (typeof window.setLang === "function") window.setLang(sel.value);
+            else { try { localStorage.setItem("lang", sel.value); } catch (e) {} location.reload(); }
+          };
+          host.appendChild(sel);
+        }
+      }
+    } catch (e) {}
+
+    /* Owner announcement / maintenance / suspension — same settings keys and
+       behaviour as before, now on every page. Silent when signed out/offline. */
+    (async function () {
+      try {
+        var sb = (window.BMS && window.BMS.sb) ? window.BMS.sb() : (typeof window.sb !== "undefined" ? window.sb : null);
+        if (!sb) return;
+        var page = (location.pathname.split("/").pop() || "index.html").replace(".html", "");
+        var r = await sb.from("settings").select("key,value");
+        var map = {}; ((r && r.data) || []).forEach(function (row) { map[row.key] = row.value; });
+        if (map["announcement_active"] === "on" && (map["announcement_text"] || map["announcement_image"])) {
+          var bar = document.createElement("div");
+          bar.style.cssText = "background:var(--bms-sidebar,#0a7d4f);color:var(--bms-on-sidebar,#fff);text-align:center;padding:10px 16px;font-weight:700;font-size:14px;position:relative;z-index:9000";
+          if (map["announcement_image"]) {
+            bar.style.padding = "0";
+            var img = document.createElement("img");
+            img.src = map["announcement_image"]; img.alt = map["announcement_text"] || "Announcement";
+            img.style.cssText = "display:block;width:100%;max-height:220px;object-fit:cover";
+            if (map["announcement_link"]) { var a = document.createElement("a"); a.href = map["announcement_link"]; a.appendChild(img); bar.appendChild(a); }
+            else bar.appendChild(img);
+            if (map["announcement_text"]) { var cap = document.createElement("div"); cap.style.cssText = "padding:8px 16px"; cap.textContent = "📢 " + map["announcement_text"]; bar.appendChild(cap); }
+          } else bar.textContent = "📢 " + map["announcement_text"];
+          document.body.insertBefore(bar, document.body.firstChild);
+        }
+        var u = await sb.auth.getUser(); var user = u && u.data && u.data.user;
+        if (!user || user.email === "syedausaf1991@gmail.com") return;
+        var maint = []; try { maint = JSON.parse(map["maintenance_tabs"] || "[]"); } catch (e) {}
+        var suspended = false;
+        try {
+          var b = await sb.from("businesses").select("suspended").eq("auth_user_id", user.id);
+          suspended = ((b && b.data) || []).some(function (x) { return x.suspended; });
+        } catch (e) {}
+        function block(icon, title, text) {
+          var ov = document.createElement("div");
+          ov.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:10001;display:flex;align-items:center;justify-content:center;padding:20px";
+          ov.innerHTML = '<div style="background:var(--bms-card,#fff);border-radius:16px;max-width:440px;width:100%;padding:30px;text-align:center;color:inherit"><div style="font-size:44px">' + icon + '</div><h2 style="margin:10px 0">' + title + '</h2><p style="line-height:1.6">' + text + '</p><a href="/dashboard.html" style="display:inline-block;margin-top:14px;padding:13px 26px;border-radius:10px;background:var(--bms-button,#0a7d4f);color:var(--bms-on-button,#fff);font-weight:bold;text-decoration:none">Dashboard</a></div>';
+          document.body.appendChild(ov);
+        }
+        if (suspended && page !== "dashboard") block("⏸️", "Account Paused", "Your account is temporarily paused by the owner. Please contact support to reactivate.");
+        else if (maint.indexOf(page) >= 0) block("🛠️", "Coming Soon", "This section is under maintenance and will be back shortly. Thank you for your patience.");
+      } catch (e) {}
+    })();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", shell);
+  else shell();
+})();

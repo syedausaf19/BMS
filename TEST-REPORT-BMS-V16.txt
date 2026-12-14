@@ -1,0 +1,19 @@
+BMS v16 — colour/theme consistency on EVERY page (14 Dec 2026)
+Root cause: only 19/42 pages had the theme snippet and only 18/42 refreshed
+the theme from settings; the other 23 pages always stayed flat green, and
+themed pages got a gradient background + solid-colour topbar. Result:
+"kuch pages colour sahi, kuch kharab".
+Fix: ONE shared theme.js loaded synchronously first in <head> on 42/42
+pages (before paint), old per-page theme blocks removed, hard-coded green
+in page CSS/inline styles replaced with theme CSS variables, tabs/tables/
+inputs/chips/modal/hub button/support chat all themed, text on coloured
+surfaces chosen by luminance (light-on-dark / dark-on-light).
+Cache busters v16 everywhere (branleash-hub.js gets one for the first
+time); service worker cache bms-v16.
+NO new SQL. Static checks only — browser screenshot test after upload.
+Expanded scope: every feature/service checked (see audit MD). Global shell
+(dark/Ctrl+K/announcement/maintenance/suspension) moved to theme.js for
+42/42 pages; dead SCMS campaign wizard removed from Sales & Invoices;
+language selector added to 12 pages missing it; dict cache-buster fixed;
+white-label colour now applies through the shared theme; stale homepage
+returns label corrected. No new SQL.

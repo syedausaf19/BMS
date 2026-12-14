@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><link rel="manifest" href="/manifest.json?v=bmsv15"><link rel="icon" href="/favicon.ico?v=bmsv15" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v15"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v15"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v15">
+<head><script src="/theme.js?v=bms16"></script><link rel="manifest" href="/manifest.json?v=bmsv16"><link rel="icon" href="/favicon.ico?v=bmsv16" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v16"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v16"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v16">
 <meta charset="utf-8">
 <meta name="description" content="Branleash BMS — Business Management System by HiFive Matrix: HRMS, accounting, inventory, POS, booking, payroll, support and branches, in your own language.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,43 +8,43 @@
   <meta name="theme-color" content="#0a7d4f">
   
 <title>Customer Records — BMS</title>
-<script src="/lang.js?v=bms15"></script>
+<script src="/lang.js?v=bms16"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   * { box-sizing: border-box; }
-  body { font-family: Arial, sans-serif; background:#F2F7F4; margin:0; min-height:100vh; }
+  body { font-family: Arial, sans-serif; background:var(--bms-bg1,#f2f7f4); margin:0; min-height:100vh; }
   .layout { display:flex; min-height:100vh; }
-  .sidebar { width:230px; background:#0a7d4f; color:white; padding:20px 14px; display:flex; flex-direction:column; }
+  .sidebar { width:230px; background:var(--bms-button,#0a7d4f); color:white; padding:20px 14px; display:flex; flex-direction:column; }
   .brand { font-size:20px; font-weight:800; text-align:center; margin-bottom:4px; }
   .brandsub { font-size:12px; text-align:center; opacity:.85; margin-bottom:22px; }
   .sidebar a { display:block; color:white; text-decoration:none; padding:12px 14px; border-radius:10px; margin:4px 0; font-size:15px; font-weight:600; }
   .sidebar a:hover { background:rgba(255,255,255,.15); }
-  .sidebar a.active { background:white; color:#0a7d4f; }
+  .sidebar a.active { background:white; color:var(--bms-button,#0a7d4f); }
   .sidebar .spacer { flex:1; }
   .logout { width:100%; padding:12px; background:transparent; color:white; border:2px solid white; border-radius:10px; font-size:15px; cursor:pointer; }
   .logout:hover { background:rgba(255,255,255,.15); }
   .main { flex:1; padding:24px; max-width:950px; margin:0 auto; width:100%; }
-  h1 { color:#0a7d4f; margin:0 0 16px 0; font-size:28px; }
+  h1 { color:var(--bms-button,#0a7d4f); margin:0 0 16px 0; font-size:28px; }
   .panel { background:white; border-radius:14px; padding:20px; box-shadow:0 4px 18px rgba(10,125,79,.12); margin-bottom:20px; }
-  .panel h3 { color:#0a7d4f; margin-top:0; }
+  .panel h3 { color:var(--bms-button,#0a7d4f); margin-top:0; }
   .stats { display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:14px; margin-bottom:20px; }
-  .stat { flex:1 1 150px; background:white; border-radius:14px; padding:18px; box-shadow:0 4px 18px rgba(10,125,79,.12); border-top:4px solid #0a7d4f; text-align:center; }
-  .stat b { display:block; font-size:26px; color:#0a7d4f; }
+  .stat { flex:1 1 150px; background:white; border-radius:14px; padding:18px; box-shadow:0 4px 18px rgba(10,125,79,.12); border-top:4px solid var(--bms-button,#0a7d4f); text-align:center; }
+  .stat b { display:block; font-size:26px; color:var(--bms-button,#0a7d4f); }
   .stat span { font-size:14px; color:#555; }
-  .refreshbtn { width:100%; padding:13px; background:white; color:#0a7d4f; border:2px solid #0a7d4f; border-radius:10px; font-size:16px; font-weight:bold; cursor:pointer; margin-bottom:20px; }
+  .refreshbtn { width:100%; padding:13px; background:white; color:var(--bms-button,#0a7d4f); border:2px solid var(--bms-button,#0a7d4f); border-radius:10px; font-size:16px; font-weight:bold; cursor:pointer; margin-bottom:20px; }
   .refreshbtn:hover { background:#e8f6ef; }
   .row { border:1px solid #e0e0e0; border-radius:10px; padding:14px; margin:8px 0; background:#fafafa; }
-  .row b { color:#0a7d4f; font-size:16px; }
+  .row b { color:var(--bms-button,#0a7d4f); font-size:16px; }
   .bar { height:12px; background:#e0e0e0; border-radius:6px; overflow:hidden; margin-top:8px; }
-  .barfill { height:100%; background:#0a7d4f; border-radius:6px; }
+  .barfill { height:100%; background:var(--bms-button,#0a7d4f); border-radius:6px; }
   .grid { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
   .cell { flex:1 1 120px; background:white; border:1px solid #e0e0e0; border-radius:8px; padding:8px; text-align:center; }
-  .cell b { display:block; color:#0a7d4f; font-size:18px; }
+  .cell b { display:block; color:var(--bms-button,#0a7d4f); font-size:18px; }
   .cell span { font-size:12px; color:#666; }
-  .badge { display:inline-block; padding:2px 10px; border-radius:12px; font-size:12px; font-weight:bold; background:#e8f6ef; color:#0a7d4f; border:1px solid #0a7d4f; }
+  .badge { display:inline-block; padding:2px 10px; border-radius:12px; font-size:12px; font-weight:bold; background:#e8f6ef; color:var(--bms-button,#0a7d4f); border:1px solid var(--bms-button,#0a7d4f); }
   .prevnext { display:flex; justify-content:space-between; margin-top:10px; }
-  .prevnext a { padding:10px 16px; border:2px solid #0a7d4f; border-radius:10px; color:#0a7d4f; text-decoration:none; font-weight:bold; background:white; }
-  #msg { font-weight:bold; color:#0a7d4f; }
+  .prevnext a { padding:10px 16px; border:2px solid var(--bms-button,#0a7d4f); border-radius:10px; color:var(--bms-button,#0a7d4f); text-decoration:none; font-weight:bold; background:white; }
+  #msg { font-weight:bold; color:var(--bms-button,#0a7d4f); }
   .empty { text-align:center; color:#777; padding:18px; }
   .meta { color:#555; font-size:14px; line-height:1.6; }
   .note { background:#fff8e1; border:1px solid #f57f17; color:#6d4c00; border-radius:10px; padding:12px; font-size:14px; line-height:1.6; }
@@ -58,55 +58,8 @@
     .main { padding:16px; }
   }
 </style>
-<script>
-// Theme flash fix — apply saved colours BEFORE the page paints (no wait)
-try{
-  var _t = JSON.parse(localStorage.getItem('lm_theme') || '{}');
-  function _lum(h){try{h=String(h).replace('#','');if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];var r=parseInt(h.substr(0,2),16)/255,g=parseInt(h.substr(2,2),16)/255,b=parseInt(h.substr(4,2),16)/255;function f(v){return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);}return 0.2126*f(r)+0.7152*f(g)+0.0722*f(b);}catch(e){return 0;}}
-  function _on(h){return _lum(h)>0.25?'#1a1a1a':'#ffffff';}
-  function _ink(h){return _lum(h)>0.25?'#1a1a1a':h;}
-  if (_t.color){
-    var _css = 'body{background:linear-gradient(135deg,'+(_t.bg1||'#e8f5ee')+','+(_t.bg2||'#ffffff')+' 60%,'+(_t.bg1||'#e8f5ee')+')!important} '
-      + '.sidebar{background:'+(_t.sidebar||_t.color)+'!important} '
-      + 'h1,h2,h3{color:'+(_t.heading||_t.color)+'!important} button{background:'+(_t.button||_t.color)+'!important;color:#ffffff!important} '
-      + '.stat{border-top:4px solid '+(_t.button||_t.color)+'!important} .stat b{color:'+(_t.button||_t.color)+'!important} '
-      + '.topbar{background:'+(_t.sidebar||_t.color)+'!important} .hero,.cta{background:linear-gradient(135deg,'+_t.color+','+_t.color+')!important} '
-      + '.hero h1,.hero h2,.cta h1,.cta h2{color:#ffffff!important} .btn.green,.stepnum{background:'+(_t.button||_t.color)+'!important} .btn.white{color:'+(_t.button||_t.color)+'!important} '
-      + '.refreshbtn,.toolbtn{background:#ffffff!important;color:'+(_t.button||_t.color)+'!important;border-color:'+(_t.button||_t.color)+'!important} '
-      + '.prevnext a{color:'+(_t.button||_t.color)+'!important;border-color:'+(_t.button||_t.color)+'!important} .link{color:'+(_t.button||_t.color)+'!important} .barfill{background:'+(_t.button||_t.color)+'!important} '
-      + 'input:focus,select:focus,textarea:focus{outline-color:'+(_t.button||_t.color)+'!important;border-color:'+(_t.button||_t.color)+'!important} '
-      + 'summary,.campaign b,.row b,.cell b{color:'+(_t.heading||_t.color)+'!important} '
-      + '.tabs button,.toggle button{background:#ffffff!important;color:'+(_t.button||_t.color)+'!important;border-color:'+(_t.button||_t.color)+'!important} '
-      + '.tabs button.active,.toggle button.on{background:'+(_t.button||_t.color)+'!important;color:#ffffff!important;border-color:'+(_t.button||_t.color)+'!important} '
-      + 'button[id^="tab_"]:not(.tab-off),button[id^="reptab_"]:not(.tab-off){color:#ffffff!important} '
-      + '.chip{background:'+(_t.bg1||'#e8f5ee')+'!important;color:'+(_t.button||_t.color)+'!important;border-color:'+(_t.button||_t.color)+'!important} '
-      + '.resumebtn,.rejectbtn,.pausebtn,.cancelbtn,.danger{background:#ffffff!important} '
-      + '.linkbtn,.svc a.btn{background:'+(_t.button||_t.color)+'!important;color:#ffffff!important} '
-      + '.styleBtn{background:#ffffff!important;color:'+(_t.button||_t.color)+'!important;border-color:'+(_t.button||_t.color)+'!important} '
-      + '.styleBtn.on{background:'+(_t.button||_t.color)+'!important;color:#ffffff!important} '
-      + 'button[onclick="resetTheme()"]{background:#ffffff!important;color:'+(_t.button||_t.color)+'!important;border-color:'+(_t.button||_t.color)+'!important} '
-      + '.resumebtn{color:#1565c0!important}.rejectbtn,.pausebtn,.cancelbtn,.danger{color:#c62828!important} '
-      + '.btn.ghost,.varbtn{background:#ffffff!important;color:'+(_t.button||_t.color)+'!important;border:2px solid '+(_t.button||_t.color)+'!important} '
-      + '.sb-chips button{background:#ffffff!important;color:'+(_t.button||_t.color)+'!important;border-color:'+(_t.button||_t.color)+'!important} '
-      + '.sb-head button{background:transparent!important} '
-      + 'button{color:'+_on(_t.button||_t.color)+'!important} '
-      + '.tabs button,.toggle button,.styleBtn,.btn.ghost,.varbtn,.sb-chips button,.refreshbtn,.toolbtn,button[onclick="resetTheme()"],.prevnext a,.link,.stat b,.btn.white{color:'+_ink(_t.button||_t.color)+'!important} '
-      + '.tabs button.active,.toggle button.on,.styleBtn.on,.linkbtn,.svc a.btn,.actions a,.btn.green,.stepnum,.sb-head button,button[id^="tab_"]:not(.tab-off),button[id^="reptab_"]:not(.tab-off){color:'+_on(_t.button||_t.color)+'!important} '
-      + 'h1,h2,h3,summary,.campaign b,.row b,.cell b{color:'+_ink(_t.heading||_t.color)+'!important} '
-      + '.hero,.cta,.hero h1,.hero h2,.cta h1,.cta h2{color:'+_on(_t.color)+'!important} '
-      + '.chip{color:'+(_lum(_t.bg1||'#e8f5ee')>0.25?_ink(_t.button||_t.color):'#ffffff')+'!important} '
-      + '.sidebar a,.brand,.logout,.topbar a,.topbar h1,.topbar h2,.topbar h3{color:'+_on(_t.sidebar||_t.color)+'!important} '
-      + '.sidebar a.active{background:#ffffff!important;color:'+_ink(_t.sidebar||_t.color)+'!important} '
-      + '.logout{border-color:'+_on(_t.sidebar||_t.color)+'!important}';
-    var _st = document.createElement('style');
-    _st.textContent = _css;
-    document.head.appendChild(_st);
-    var _m = document.querySelector('meta[name="theme-color"]'); if (_m) _m.content = _t.color;
-  }
-}catch(e){}
-</script>
 <style>
-  button{padding:10px 16px;background:#0a7d4f;color:white;border:none;border-radius:10px;font-size:15px;font-weight:bold;cursor:pointer;margin:4px;}
+  button{padding:10px 16px;background:var(--bms-button,#0a7d4f);color:white;border:none;border-radius:10px;font-size:15px;font-weight:bold;cursor:pointer;margin:4px;}
 </style>
 <style>
 /* Mobile-friendly overrides */
@@ -148,7 +101,7 @@ button:has(>img[src*="s2/favicons"]) img{width:20px!important;height:20px!import
 h1 img[src*="s2/favicons"],h3 img[src*="s2/favicons"],b img[src*="s2/favicons"]{vertical-align:-4px!important}
 label img[src*="s2/favicons"]{vertical-align:-3px!important}
 </style>
-<script src="/conn.js?v=bms15"></script><script src="/media.js?v=bms15"></script><script src="/world-channels.js?v=bms15"></script><script src="/bms.js?v=bms15"></script></head>
+<script src="/conn.js?v=bms16"></script><script src="/media.js?v=bms16"></script><script src="/world-channels.js?v=bms16"></script><script src="/bms.js?v=bms16"></script></head>
 <body>
 <div class="layout">
   <div class="sidebar">
@@ -402,68 +355,7 @@ async function loadMoneyOut(){
 loadMoneyOut();
 
 </script>
-<script>
-// Universal theme — reads ALL owner colour settings, applies to this page
-(async function(){
-  try{
-    const { data } = await sb.from('settings').select('key,value');
-    const s = {}; (data||[]).forEach(r => s[r.key] = r.value);
-    const c = s.brand_color || '#0a7d4f';
-    const sidebar = s.color_sidebar || c;
-    const btn = s.color_button || c;
-    const head = s.color_heading || c;
-    const bg1 = s.color_bg1 || '#e8f5ee';
-    const bg2 = s.color_bg2 || '#ffffff';
-    const card = s.color_card || '#ffffff';
-    const style = s.theme_style || 'matte';
-  function _lum(h){try{h=String(h).replace('#','');if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];var r=parseInt(h.substr(0,2),16)/255,g=parseInt(h.substr(2,2),16)/255,b=parseInt(h.substr(4,2),16)/255;function f(v){return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);}return 0.2126*f(r)+0.7152*f(g)+0.0722*f(b);}catch(e){return 0;}}
-  function _on(h){return _lum(h)>0.25?'#1a1a1a':'#ffffff';}
-  function _ink(h){return _lum(h)>0.25?'#1a1a1a':h;}
-    try{ localStorage.setItem('lm_theme', JSON.stringify({color:c, sidebar:sidebar, button:btn, heading:head, bg1:bg1, bg2:bg2, card:card, style:style})); }catch(e){}
-    let css = 'body{background:linear-gradient(135deg,'+bg1+','+bg2+' 60%,'+bg1+')!important} '
-      + '.sidebar{background:'+sidebar+'!important} .sidebar a.active{color:'+sidebar+'!important} '
-      + 'h1,h2,h3{color:'+head+'!important} button{background:'+btn+'!important;color:#ffffff!important} '
-      + '.stat{border-top:4px solid '+btn+'!important;background:'+card+'!important} .stat b{color:'+btn+'!important} '
-      + '.card,.panel,.campaign{background:'+card+'!important} .actions a{background:'+btn+'!important} .main{padding-bottom:90px!important} '
-      + '.topbar{background:'+sidebar+'!important} .hero,.cta{background:linear-gradient(135deg,'+c+','+c+')!important} '
-      + '.hero h1,.hero h2,.cta h1,.cta h2{color:#ffffff!important} .btn.green,.stepnum{background:'+btn+'!important} .btn.white{color:'+btn+'!important} '
-      + '.refreshbtn,.toolbtn{background:#ffffff!important;color:'+btn+'!important;border-color:'+btn+'!important} '
-      + '.prevnext a{color:'+btn+'!important;border-color:'+btn+'!important} .link{color:'+btn+'!important} .barfill{background:'+btn+'!important} '
-      + 'input:focus,select:focus,textarea:focus{outline-color:'+btn+'!important;border-color:'+btn+'!important} '
-      + 'summary,.campaign b,.row b,.cell b{color:'+head+'!important} '
-      + '.tabs button,.toggle button{background:#ffffff!important;color:'+btn+'!important;border-color:'+btn+'!important} '
-      + '.tabs button.active,.toggle button.on{background:'+btn+'!important;color:#ffffff!important;border-color:'+btn+'!important} '
-      + 'button[id^="tab_"]:not(.tab-off),button[id^="reptab_"]:not(.tab-off){color:#ffffff!important} '
-      + '.chip{background:'+bg1+'!important;color:'+btn+'!important;border-color:'+btn+'!important} '
-      + '.resumebtn,.rejectbtn,.pausebtn,.cancelbtn,.danger{background:#ffffff!important} '
-      + '.linkbtn,.svc a.btn{background:'+btn+'!important;color:#ffffff!important} '
-      + '.styleBtn{background:#ffffff!important;color:'+btn+'!important;border-color:'+btn+'!important} '
-      + '.styleBtn.on{background:'+btn+'!important;color:#ffffff!important} '
-      + 'button[onclick="resetTheme()"]{background:#ffffff!important;color:'+btn+'!important;border-color:'+btn+'!important} '
-      + '.resumebtn{color:#1565c0!important}.rejectbtn,.pausebtn,.cancelbtn,.danger{color:#c62828!important} '
-      + '.btn.ghost,.varbtn{background:#ffffff!important;color:'+btn+'!important;border:2px solid '+btn+'!important} '
-      + '.sb-chips button{background:#ffffff!important;color:'+btn+'!important;border-color:'+btn+'!important} '
-      + '.sb-head button{background:transparent!important} '
-      + 'button{color:'+_on(btn)+'!important} '
-      + '.tabs button,.toggle button,.styleBtn,.btn.ghost,.varbtn,.sb-chips button,.refreshbtn,.toolbtn,button[onclick="resetTheme()"],.prevnext a,.link,.stat b,.btn.white{color:'+_ink(btn)+'!important} '
-      + '.tabs button.active,.toggle button.on,.styleBtn.on,.linkbtn,.svc a.btn,.actions a,.btn.green,.stepnum,.sb-head button,button[id^="tab_"]:not(.tab-off),button[id^="reptab_"]:not(.tab-off){color:'+_on(btn)+'!important} '
-      + 'h1,h2,h3,summary,.campaign b,.row b,.cell b{color:'+_ink(head)+'!important} '
-      + '.hero,.cta,.hero h1,.hero h2,.cta h1,.cta h2{color:'+_on(c)+'!important} '
-      + '.chip{color:'+(_lum(bg1)>0.25?_ink(btn):'#ffffff')+'!important} '
-      + '.sidebar a,.brand,.logout,.topbar a,.topbar h1,.topbar h2,.topbar h3{color:'+_on(sidebar)+'!important} '
-      + '.sidebar a.active{background:#ffffff!important;color:'+_ink(sidebar)+'!important} '
-      + '.logout{border-color:'+_on(sidebar)+'!important}';
-    if (style === 'shine' || style === 'mix') {
-      css += ' button{background:linear-gradient(180deg,'+btn+','+btn+'dd)!important;box-shadow:0 4px 14px rgba(0,0,0,.20)!important} .stat,.card,.panel{box-shadow:0 6px 18px rgba(0,0,0,.08)!important}';
-    }
-    const st = document.createElement('style');
-    st.textContent = css;
-    document.head.appendChild(st);
-    var _m = document.querySelector('meta[name="theme-color"]'); if (_m) _m.content = c;
-  }catch(e){}
-})();
-</script>
-<script src="/support.js?v=bms15"></script>
+<script src="/support.js?v=bms16"></script>
 <script>
 // PWA: register service worker + Install App button
 if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/sw.js").catch(function(){}); }
@@ -481,86 +373,6 @@ window.addEventListener("appinstalled", function(){ document.querySelectorAll("[
 <script>
 (function(){try{var a=document.querySelector('.sidebar a.active');if(a&&window.innerWidth<=760){a.scrollIntoView({block:'nearest',inline:'center'});}}catch(e){}})();
 </script>
-<script>
-// Global owner controls: announcement, maintenance, suspension, Ctrl+K search, dark mode
-(function(){
-  try {
-    if (localStorage.getItem("lm_dark") === "1"){
-      const st = document.createElement("style");
-      st.textContent = "body{background:#12181a!important;color:#e8ecec!important}.panel,.card,.stat,.svc,.plan,.biz,.order,.cartrow,.review{background:#1c2426!important;color:#e8ecec!important;border-color:#33403f!important}input,select,textarea{background:#232d2f!important;color:#e8ecec!important;border-color:#3a4744!important}p,span,li,td,th,label{color:inherit}.empty{color:#9fb3ae!important}";
-      document.head.appendChild(st);
-    }
-  } catch(e) {}
-  document.addEventListener("keydown", function(e){
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k"){
-      e.preventDefault();
-      if (document.getElementById("lmSearch")) return;
-      const tabs = [["Dashboard","dashboard"],["Suppliers & Billing","contacts"],["Sales & Invoices","campaigns"],["Reports","reports"],["Approvals","approvals"],["Integrations","integrations"],["Reviews","reviews"],["Services","services"],["Team","team"],["Agency","agency"],["Subscription","subscription"],["Checkout","checkout"],["User Guide","guide"],["FAQs","faq"],["Cart","cart"]];
-      const ov = document.createElement("div"); ov.id = "lmSearch";
-      ov.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10000;display:flex;align-items:flex-start;justify-content:center;padding:60px 16px";
-      ov.innerHTML = '<div style="background:#fff;border-radius:14px;max-width:480px;width:100%;padding:16px;color:#222"><input id="lmSearchIn" placeholder="🔍 Tab ya feature dhundein..." style="width:100%;padding:12px;border:1px solid #ccc;border-radius:10px;font-size:16px"><div id="lmSearchList" style="margin-top:10px;max-height:320px;overflow:auto"></div></div>';
-      document.body.appendChild(ov);
-      const render = q => {
-        document.getElementById("lmSearchList").innerHTML = tabs.filter(t => t[0].toLowerCase().includes(q.toLowerCase()))
-          .map(t => '<a href="/' + t[1] + '.html" style="display:block;padding:11px 12px;border-radius:8px;color:#222;text-decoration:none;font-weight:600">' + t[0] + '</a>').join("") || '<p style="color:#888;padding:10px">Kuch nahi mila.</p>';
-      };
-      render("");
-      const inp = document.getElementById("lmSearchIn"); inp.focus();
-      inp.addEventListener("input", () => render(inp.value));
-      ov.addEventListener("click", ev => { if (ev.target === ov) ov.remove(); });
-      document.addEventListener("keydown", function esc(ev){ if (ev.key === "Escape"){ ov.remove(); document.removeEventListener("keydown", esc); } });
-    }
-  });
-  (async function(){
-    try {
-      if (typeof sb === "undefined") return;
-      const page = (location.pathname.split("/").pop() || "index.html").replace(".html","");
-      const { data } = await sb.from("settings").select("key,value");
-      const map = {}; (data || []).forEach(r => map[r.key] = r.value);
-      if (map["announcement_active"] === "on" && (map["announcement_text"] || map["announcement_image"])){
-        const bar = document.createElement("div");
-        bar.style.cssText = "background:#0b2a4a;color:#fff;text-align:center;padding:10px 16px;font-weight:700;font-size:14px;position:relative;z-index:9000";
-        if (map["announcement_image"]){
-          bar.style.padding = "0";
-          const img = document.createElement("img");
-          img.src = map["announcement_image"];
-          img.alt = map["announcement_text"] || "Announcement";
-          img.style.cssText = "display:block;width:100%;max-height:220px;object-fit:cover";
-          if (map["announcement_link"]){
-            const a = document.createElement("a");
-            a.href = map["announcement_link"]; a.appendChild(img); bar.appendChild(a);
-          } else bar.appendChild(img);
-          if (map["announcement_text"]){
-            const cap = document.createElement("div");
-            cap.style.cssText = "padding:8px 16px";
-            cap.textContent = "📢 " + map["announcement_text"];
-            bar.appendChild(cap);
-          }
-        } else {
-          bar.textContent = "📢 " + map["announcement_text"];
-        }
-        document.body.insertBefore(bar, document.body.firstChild);
-      }
-      const { data: { user } } = await sb.auth.getUser();
-      if (!user || user.email === "syedausaf1991@gmail.com") return;
-      let maint = []; try { maint = JSON.parse(map["maintenance_tabs"] || "[]"); } catch(e) {}
-      let suspended = false;
-      try {
-        const { data: biz } = await sb.from("businesses").select("suspended").eq("auth_user_id", user.id);
-        suspended = (biz || []).some(b => b.suspended);
-      } catch(e) {}
-      const block = (icon, title, text) => {
-        const ov = document.createElement("div");
-        ov.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:10001;display:flex;align-items:center;justify-content:center;padding:20px";
-        ov.innerHTML = '<div style="background:#fff;border-radius:16px;max-width:440px;width:100%;padding:30px;text-align:center;color:#222"><div style="font-size:44px">' + icon + '</div><h2 style="margin:10px 0">' + title + '</h2><p style="color:#555;line-height:1.6">' + text + '</p><a href="/dashboard.html" style="display:inline-block;margin-top:14px;padding:13px 26px;border-radius:10px;background:#0a7d4f;color:#fff;font-weight:bold;text-decoration:none">Dashboard</a></div>';
-        document.body.appendChild(ov);
-      };
-      if (suspended && page !== "dashboard") block("⏸️", "Account Paused", "Your account is temporarily paused by the owner. Please contact support to reactivate.");
-      else if (maint.includes(page)) block("🛠️", "Coming Soon", "This section is under maintenance and will be back shortly. Thank you for your patience.");
-    } catch(e) {}
-  })();
-})();
-</script>
-<script src="/bms15.js?v=bms15"></script>
-<script src="branleash-hub.js" defer></script></body>
+<script src="/bms15.js?v=bms16"></script>
+<script src="branleash-hub.js?v=bms16" defer></script></body>
 </html>

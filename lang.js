@@ -4,6 +4,19 @@
 // data-i18n -> element text; data-i18n-ph -> input placeholder.
 const LM_LANG = {
   "en": {
+    "confirmOrder": "✅ Confirm Order",
+    "customerReviews": "Customer Reviews",
+    "dashGo": "Dashboard →",
+    "gettingStarted": "🚀 Getting Started (5 steps)",
+    "myOrders": "📦 My Orders",
+    "myReviews": "My Reviews",
+    "orderSummary": "🧾 Order Summary",
+    "quickActions": "⚡ Quick Actions",
+    "rateExp": "⭐ Rate your experience",
+    "sendComplaint": "Send Complaint",
+    "submitReview": "Submit Review",
+    "viewReports": "📊 View Reports",
+    "whatEachTab": "📱 What each tab does",
     "bms_pending": "Pending",
     "bms_identity_banner": "🏢 BMS = inside your business: 🧑‍💼 staff · 🧮 accounts · 📦 stock · 🛒 POS · 📅 bookings | 🤝 Customer follow-up & pipeline = CMS",
     "bms_select_business": "What type of business do you run?",
@@ -10124,7 +10137,7 @@ window.LM_KEY = (typeof window !== "undefined" && window.BMS_SUPABASE_KEY) ? win
     if (document.title && dict[document.title]) document.title = dict[document.title];
   }
   var sc = document.createElement("script");
-  sc.src = "dict-" + lang + ".js?v=bms14";
+  sc.src = "dict-" + lang + ".js?v=bms16";
   sc.onload = function(){ apply(); var n = 0; var iv = setInterval(function(){ apply(); if (++n > 20) clearInterval(iv); }, 500); var obs = new MutationObserver(function(){ clearTimeout(window.__lmDictT); window.__lmDictT = setTimeout(apply, 400); }); obs.observe(document.body, { childList: true, subtree: true }); };
   document.head.appendChild(sc);
 })();
