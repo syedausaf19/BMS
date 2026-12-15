@@ -474,7 +474,7 @@
       +'<div class="addrow"><button type="button" class="mainbtn" id="b18BackupGo">⬇️ Export full backup</button>'
       +'<input type="file" id="b18RestoreFile" accept=".json,application/json" aria-label="Restore backup JSON"></div><div id="b18RestoreBox"></div><p class="meta" id="b18BackupMsg"></p>';
     document.getElementById("b18BackupGo").onclick=function(){
-      var data={app:"BMS",version:"bms-v19",exported_at:new Date().toISOString(),keys:{}};
+      var data={app:"BMS",version:"bms-v20",exported_at:new Date().toISOString(),keys:{}};
       for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&/^(bms|lm_theme|lang)/.test(k))data.keys[k]=localStorage.getItem(k);}
       var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
       a.download="bms-backup-"+today()+".json";a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
@@ -633,3 +633,26 @@
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
+
+/* Contrast fix: light-background banners/badges always carry dark text (dark
+   mode used to inherit near-white body text onto pale yellow/green), muted
+   text is readable in both themes, checklist links stay clearly visible. */
+(function(){try{
+  var dark=false; try{dark=localStorage.getItem("lm_dark")==="1";}catch(e){}
+  var css=[
+    '[style*="#fff3cd"],[style*="#fff8e1"]{color:#4a3800!important}',
+    '[style*="#fff3cd"] a,[style*="#fff8e1"] a{color:#7a4d00!important;text-decoration:underline}',
+    '[style*="#fdecea"]{color:#5f1a12!important}',
+    '[style*="#fdecea"] a{color:#8f2418!important;text-decoration:underline}',
+    '[style*="#e6f4ec"],[style*="#e8f6ef"],[style*="#eefaf3"]{color:#14352a!important}',
+    '[style*="#e6f4ec"] a,[style*="#e8f6ef"] a,[style*="#eefaf3"] a{color:#0a5c3a!important;text-decoration:underline}',
+    'html body .v16-strip,html body .v16-card{color:#14352a!important}',
+    'html body .v16-strip span{color:#14352a!important}',
+    '#setupList a{font-weight:700;text-decoration:underline}',
+    dark ? 'html body .meta,html body .empty,html body .sub,html body .hint,html body .stat span{color:#c9d8cf!important}'
+         : 'html body .meta,html body .empty,html body .sub,html body .hint,html body .stat span{color:#3f5047!important}',
+    dark ? '::placeholder{color:#9fb3ae!important}' : '::placeholder{color:#5a6b62!important}'
+  ].join("\n");
+  var st=document.createElement("style"); st.id="bl-contrast-fix"; st.textContent=css;
+  (document.head||document.documentElement).appendChild(st);
+}catch(e){}})();

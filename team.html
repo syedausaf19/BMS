@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><script src="/theme.js?v=bms19"></script><link rel="manifest" href="/manifest.json?v=bmsv18"><link rel="icon" href="/favicon.ico?v=bmsv18" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v18"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v18"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v18">
+<head><script src="/theme.js?v=bms20"></script><link rel="manifest" href="/manifest.json?v=bmsv20"><link rel="icon" href="/favicon.ico?v=bmsv20" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v20"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v20"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v20">
 <meta charset="utf-8">
 <meta name="description" content="Branleash BMS — Business Management System by HiFive Matrix: HRMS, accounting, inventory, POS, booking, payroll, support and branches, in your own language.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#0a7d4f">
   
 <title>Staff & Team — BMS</title>
-<script src="/lang.js?v=bms19"></script>
+<script src="/lang.js?v=bms20"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   * { box-sizing: border-box; }
@@ -100,7 +100,7 @@ button:has(>img[src*="s2/favicons"]) img{width:20px!important;height:20px!import
 h1 img[src*="s2/favicons"],h3 img[src*="s2/favicons"],b img[src*="s2/favicons"]{vertical-align:-4px!important}
 label img[src*="s2/favicons"]{vertical-align:-3px!important}
 </style>
-<script src="/conn.js?v=bms19"></script><script src="/media.js?v=bms19"></script><script src="/world-channels.js?v=bms19"></script><script src="/bms.js?v=bms19"></script></head>
+<script src="/conn.js?v=bms20"></script><script src="/media.js?v=bms20"></script><script src="/world-channels.js?v=bms20"></script><script src="/bms.js?v=bms20"></script></head>
 <body>
 <div class="layout">
   <div class="sidebar">
@@ -205,7 +205,7 @@ const URL_ = "https://knobvpnvbvdgogkmldby.supabase.co";
 const KEY_ = "sb_publishable_X6wRW5Z4zvMg-bndKplOcA_s9CcRtIa";
 const sb = (window.supabase && KEY_) ? window.supabase.createClient(URL_, KEY_) : null;
 let myBusiness = null;
-function t(k){ const l = localStorage.getItem("lang") || "en"; return (LM_LANG[l] && LM_LANG[l][k]) || LM_LANG.en[k] || k; }
+function t(k){ const l = localStorage.getItem("lang") || "en"; return (LM_LANG[l] && LM_LANG[l][k]) || LM_LANG.en[k] || ({folder_notconn:"Not connected",folder_conn:"Connected"}[k] || k.replace(/_/g," ").replace(/^./,function(c){return c.toUpperCase();})); }
 function esc(s){ return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
 function say(m){ const e = document.getElementById("msg"); if (e) e.innerText = m; }
 function money(n){ return (localStorage.getItem("bms4_currency") || "Rs") + " " + (Number(n) || 0).toLocaleString("en-US", {minimumFractionDigits:2, maximumFractionDigits:2}); }
@@ -237,7 +237,7 @@ async function loadMyBusiness(){
     window.MY_BUSINESSES = biz;
     if (window.TEAM_ROLE) {
       const tb = document.createElement("div");
-      tb.style.cssText = "background:#fff3cd;border:1px solid #f5a623;border-radius:10px;padding:10px 14px;margin:0 0 14px;font-size:14px;";
+      tb.style.cssText = "background:#fff3cd;border:1px solid #f5a623;border-radius:10px;padding:10px 14px;margin:0 0 14px;font-size:14px;color:#4a3800;";
       tb.innerHTML = "👥 " + esc(t("bms_viewer")) + ": <b>" + esc(myBusiness.name || "") + "</b> (" + esc(window.TEAM_ROLE) + ")";
       const m = document.querySelector(".main"); if (m) m.insertBefore(tb, m.firstChild);
     }
@@ -410,7 +410,7 @@ async function loadTeam(){
 loadTeam();
 
 </script>
-<script src="/support.js?v=bms19"></script>
+<script src="/support.js?v=bms20"></script>
 <script>
 // PWA: register service worker + Install App button
 if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/sw.js").catch(function(){}); }
@@ -464,6 +464,6 @@ window.addEventListener("appinstalled", function(){ document.querySelectorAll("[
 <script>
 (function(){try{var a=document.querySelector('.sidebar a.active');if(a&&window.innerWidth<=760){a.scrollIntoView({block:'nearest',inline:'center'});}}catch(e){}})();
 </script>
-<script src="/bms15.js?v=bms19"></script>
-<script src="/bms18.js?v=bms19"></script><script src="branleash-hub.js?v=bms19" defer></script></body>
+<script src="/bms15.js?v=bms20"></script>
+<script src="/bms18.js?v=bms20"></script><script src="branleash-hub.js?v=bms20" defer></script></body>
 </html>

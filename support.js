@@ -2049,7 +2049,7 @@ window.SUPPORT_KB = [
     try { if (typeof LM_LANG !== "undefined" && LM_LANG[l] && LM_LANG[l][k]) return LM_LANG[l][k]; } catch(e){}
     try { if (typeof LM_LANG !== "undefined" && LM_LANG.en && LM_LANG.en[k]) return LM_LANG.en[k]; } catch(e){}
     var FB = {bot_title:"Support AI", bot_hello:"Hi! Ask me anything about the software.", bot_ph:"Type your question...", bot_nomatch:"I couldn't find an exact answer. Try one of these topics or open the FAQs page."};
-    return FB[k] || k;
+    return FB[k] || ({folder_notconn:"Not connected",folder_conn:"Connected"}[k] || k.replace(/_/g," ").replace(/^./,function(c){return c.toUpperCase();}));
   }
   function qOf(e){ var l = lang(); if (l === "en") return e.q; return e["q_" + l] || e.q; }
   function aOf(e){ var l = lang(); if (l === "en") return e.a; return e["a_" + l] || e.a; }
@@ -2266,7 +2266,7 @@ window.SUPPORT_KB = [
       if (window.LM_LANG && LM_LANG[l] && LM_LANG[l][key]) return LM_LANG[l][key];
       if (window.LM_LANG && LM_LANG.en && LM_LANG.en[key]) return LM_LANG.en[key];
     } catch(e){}
-    return key;
+    return ({folder_notconn:"Not connected",folder_conn:"Connected"}[key] || key.replace(/_/g," ").replace(/^./,function(c){return c.toUpperCase();}));
   }
   function setMsg(key){ setText("[data-blf-msg]", t(key)); }
   function loadCachedStats(){
