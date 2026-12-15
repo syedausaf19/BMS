@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1d4ed8"><title>QR Menu — BMS by Branleash</title>
+<link rel="manifest" href="/manifest.json"><link rel="icon" href="/favicon.ico" sizes="any">
+<style>:root{--brand:#1d4ed8}</style><style>
+*{box-sizing:border-box}body{font-family:Arial,sans-serif;background:var(--brand-soft,#f2f7f4);margin:0;color:#17251e}
+.wrap{max-width:980px;margin:0 auto;padding:22px 16px 60px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+h1{color:var(--brand,#0a7d4f);font-size:28px;margin:8px 0}h3{color:var(--brand,#0a7d4f);margin-top:0}
+.panel{background:#fff;border-radius:14px;padding:20px;box-shadow:0 4px 18px rgba(0,0,0,.08);margin:16px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+label{display:block;font-weight:700;margin:12px 0 5px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #c9d4cd;border-radius:9px;font-size:16px;background:#fff;color:#17251e}
+button,.btn{display:inline-block;background:var(--brand,#0a7d4f);color:#fff;border:0;padding:12px 18px;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer;text-decoration:none;margin:6px 6px 6px 0;min-height:44px}
+button.ghost,.btn.ghost{background:#fff;color:var(--brand,#0a7d4f);border:2px solid var(--brand,#0a7d4f)}
+.badge{display:inline-block;background:#fff3cd;color:#4a3800;padding:5px 10px;border-radius:20px;font-weight:700;font-size:13px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 150px}
+.item{border:1px solid #e2e8e4;border-radius:11px;padding:12px;margin:8px 0;background:#fafcfa}
+.preview{border:2px dashed #c9d4cd;border-radius:14px;padding:26px;text-align:center;background:#fff}
+.muted{color:#4c5d53}canvas{border:1px solid #c9d4cd;border-radius:10px;background:#fff;touch-action:none;max-width:100%}
+@media(max-width:760px){h1{font-size:23px}.wrap{padding:14px 10px 50px}}
+</style></head>
+<body><main class="wrap">
+<div class="top"><a class="btn ghost" href="/dashboard.html">← Dashboard</a><b>BMS by Branleash</b></div>
+<h1>QR Menu</h1>
+<p class="muted">Build, preview and download. Saved on this device.</p>
+
+<div class="grid"><section class="panel"><h3>QR Menu</h3>
+<label>Business name</label><input id="bn2">
+<div class="row"><input id="mn" placeholder="Item"><input id="mp" placeholder="Price" type="number" min="0"><input id="mc" placeholder="Category"></div>
+<button onclick="addItem()">Add item</button><button class="ghost" onclick="window.print()">Print</button>
+<div id="items"></div><p id="msg" role="status"></p></section>
+<section class="panel"><h3>Preview</h3><div class="preview" id="pv"></div>
+<h3 style="margin-top:16px">QR code</h3><div style="text-align:center"><img id="qr" alt="QR code" width="220" height="220"></div>
+<p class="muted">QR code</p></section></div>
+
+</main>
+<script>
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function load(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+function download(name,text,type){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type||'text/html'}));a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},500)}
+function msg(t){var m=$('msg');if(m)m.textContent=t}
+
+var items=load('bms_menu',[]);
+function draw(){var groups={};items.forEach(function(x){(groups[x.c||'Menu']=groups[x.c||'Menu']||[]).push(x)});
+$('items').innerHTML=items.map(function(x,i){return '<div class="item"><b>'+esc(x.n)+'</b> — '+esc(x.p)+' <span class="muted">'+esc(x.c)+'</span> <button class="ghost" onclick="delItem('+i+')">Delete</button></div>'}).join('')||'<p class="muted">—</p>';
+var html='<h2>'+esc($('bn2').value||'Menu')+'</h2>';
+Object.keys(groups).forEach(function(g){html+='<h3>'+esc(g)+'</h3>'+groups[g].map(function(x){return '<p>'+esc(x.n)+' — <b>'+esc(x.p)+'</b></p>'}).join('')});
+$('pv').innerHTML=html;
+var text=($('bn2').value||'Menu')+'\n'+items.map(function(x){return x.n+' - '+x.p}).join('\n');
+$('qr').src='https://api.qrserver.com/v1/create-qr-code/?size=220x220&data='+encodeURIComponent(text)}
+function addItem(){if(!$('mn').value.trim()){msg('Item');return}
+items.push({n:$('mn').value.trim(),p:$('mp').value,c:$('mc').value.trim()});save('bms_menu',items);save('bms_menu_biz',$('bn2').value);
+$('mn').value='';$('mp').value='';draw();msg('Saved.')}
+function delItem(i){items.splice(i,1);save('bms_menu',items);draw()}
+$('bn2').value=load('bms_menu_biz','');$('bn2').oninput=draw;draw();
+
+</script><script src="/lang.js?v=bms22"></script><script src="/theme.js?v=bms22"></script><script src="branleash-hub.js?v=bms22"></script></body></html>

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><script src="/theme.js?v=bms20"></script><link rel="manifest" href="/manifest.json?v=bmsv20"><link rel="icon" href="/favicon.ico?v=bmsv20" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v20"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v20"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v20">
+<head><script src="/theme.js?v=bms22"></script><link rel="manifest" href="/manifest.json?v=bmsv20"><link rel="icon" href="/favicon.ico?v=bmsv20" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v20"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v20"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v20">
 <meta charset="utf-8">
 <meta name="description" content="Branleash BMS — Business Management System by HiFive Matrix: HRMS, accounting, inventory, POS, booking, payroll, support and branches, in your own language.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -91,7 +91,7 @@ button:has(>img[src*="s2/favicons"]) img{width:20px!important;height:20px!import
 h1 img[src*="s2/favicons"],h3 img[src*="s2/favicons"],b img[src*="s2/favicons"]{vertical-align:-4px!important}
 label img[src*="s2/favicons"]{vertical-align:-3px!important}
 </style>
-<script src="/conn.js?v=bms20"></script><script src="/media.js?v=bms20"></script><script src="/world-channels.js?v=bms20"></script><script src="/bms.js?v=bms20"></script></head>
+<script src="/conn.js?v=bms22"></script><script src="/media.js?v=bms22"></script><script src="/world-channels.js?v=bms22"></script><script src="/bms.js?v=bms22"></script></head>
 <body><div data-identity-banner style="background:#0b3d5c;color:#fff;padding:10px 16px;font:600 15px system-ui,sans-serif;text-align:center" data-i18n="bms_identity_banner">🏢 BMS = inside your business: 🧑‍💼 staff · 🧮 accounts · 📦 stock · 🛒 POS · 📅 bookings &nbsp;|&nbsp; 🤝 Customer follow-up &amp; pipeline = CMS</div>
 
 <div class="topbar">
@@ -116,6 +116,7 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
     <script>document.getElementById("homeLang").value = localStorage.getItem("lang") || "en";</script>
     
   <nav>
+    <a href="#modules">Modules</a>
     <a href="#features">Features</a>
     <a href="#services">Services</a>
     <a href="#how">How it works</a>
@@ -142,13 +143,51 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
   <p style="margin-top:10px;font-size:14px;opacity:.9;">📱 Mobile: tap <b>Download App</b> (iPhone: Safari Share → Add to Home Screen) &nbsp;•&nbsp; 💻 Desktop: tap <b>Download App</b> or the install icon in the address bar</p>
 </div>
 
+<style id="bms-segtabs-css">
+.bms-segtabs{max-width:1050px;margin:0 auto;padding:34px 20px 8px}
+.bms-segtabs h2{color:var(--bms-heading,#0a7d4f);text-align:center;font-size:28px;margin:0 0 6px}
+.bms-segtabs .bms-seg-sub{text-align:center;color:#555;margin:0 0 14px;font-size:16px}
+.bms-seg-first{display:block;text-align:center;margin:0 auto 20px;width:fit-content;max-width:100%;background:var(--bms-bg1,#e8f6ef);color:var(--bms-button,#0a7d4f);border:2px solid var(--bms-button,#0a7d4f);border-radius:999px;padding:10px 18px;font-weight:700;text-decoration:none;font-size:15px}
+.bms-seg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:14px}
+.bms-seg-tab{display:flex;flex-direction:column;gap:4px;background:var(--bms-card,#fff);border:2px solid #d7e9dd;border-radius:16px;padding:18px 16px;text-decoration:none;color:inherit;box-shadow:0 4px 16px rgba(10,125,79,.10);transition:border-color .15s,transform .15s}
+.bms-seg-tab:hover,.bms-seg-tab:focus-visible{border-color:var(--bms-button,#0a7d4f);transform:translateY(-2px)}
+.bms-seg-tab .bms-seg-icon{font-size:34px;line-height:1.15}
+.bms-seg-tab .bms-seg-name{font-size:17px;font-weight:800;color:var(--bms-heading,#0a7d4f)}
+.bms-seg-tab .bms-seg-purpose{font-size:13.5px;color:#555;line-height:1.45}
+.bms-seg-soon{text-align:center;color:#e65100;font-size:13.5px;font-weight:600;margin:16px 0 4px}
+@media(max-width:640px){.bms-seg-grid{grid-template-columns:repeat(2,1fr);gap:10px}.bms-seg-tab{padding:14px 12px}.bms-segtabs{padding:26px 14px 4px}}
+</style>
+<section class="bms-segtabs" id="modules">
+<h2 data-i18n="segtab_title">🧩 Choose your module</h2>
+<p class="bms-seg-sub" data-i18n="segtab_sub">Tap exactly what you need — its tools open right away.</p>
+<a class="bms-seg-first" href="/modules.html">🧩 <span data-i18n="segtab_segment_first">First choose your business type — only relevant modules show</span> →</a>
+<div class="bms-seg-grid">
+<a class="bms-seg-tab" href="/hrms.html"><span class="bms-seg-icon" aria-hidden="true">🧑‍💼</span><span class="bms-seg-name" data-i18n="segtab_hrms">HRMS</span><span class="bms-seg-purpose" data-i18n="segtab_hrms_p">Staff, departments & attendance</span></a>
+<a class="bms-seg-tab" href="/payroll.html"><span class="bms-seg-icon" aria-hidden="true">💵</span><span class="bms-seg-name" data-i18n="segtab_payroll">Payroll</span><span class="bms-seg-purpose" data-i18n="segtab_payroll_p">Salary from attendance</span></a>
+<a class="bms-seg-tab" href="/accounting.html"><span class="bms-seg-icon" aria-hidden="true">🧮</span><span class="bms-seg-name" data-i18n="segtab_accounting">Accounting / Billing</span><span class="bms-seg-purpose" data-i18n="segtab_accounting_p">Invoices, ledger & tax</span></a>
+<a class="bms-seg-tab" href="/inventory.html"><span class="bms-seg-icon" aria-hidden="true">📦</span><span class="bms-seg-name" data-i18n="segtab_inventory">Inventory</span><span class="bms-seg-purpose" data-i18n="segtab_inventory_p">Stock & low-stock alerts</span></a>
+<a class="bms-seg-tab" href="/pos.html"><span class="bms-seg-icon" aria-hidden="true">🛒</span><span class="bms-seg-name" data-i18n="segtab_pos">POS</span><span class="bms-seg-purpose" data-i18n="segtab_pos_p">Fast counter sale</span></a>
+<a class="bms-seg-tab" href="/booking.html"><span class="bms-seg-icon" aria-hidden="true">📅</span><span class="bms-seg-name" data-i18n="segtab_booking">Booking</span><span class="bms-seg-purpose" data-i18n="segtab_booking_p">Appointments by time & staff</span></a>
+<a class="bms-seg-tab" href="/support-desk.html"><span class="bms-seg-icon" aria-hidden="true">🎧</span><span class="bms-seg-name" data-i18n="segtab_support">Support Desk</span><span class="bms-seg-purpose" data-i18n="segtab_support_p">Tickets, priority & replies</span></a>
+<a class="bms-seg-tab" href="/reports.html"><span class="bms-seg-icon" aria-hidden="true">📊</span><span class="bms-seg-name" data-i18n="segtab_reports">Reports</span><span class="bms-seg-purpose" data-i18n="segtab_reports_p">Profit, sales, stock & tax</span></a>
+<a class="bms-seg-tab" href="/branches.html"><span class="bms-seg-icon" aria-hidden="true">🏢</span><span class="bms-seg-name" data-i18n="segtab_branches">Multi-branch</span><span class="bms-seg-purpose" data-i18n="segtab_branches_p">Branches & warehouse transfers</span></a>
+<a class="bms-seg-tab" href="/inventory.html#bms17Inventory"><span class="bms-seg-icon" aria-hidden="true">🚚</span><span class="bms-seg-name" data-i18n="segtab_supplier">Supplier / Purchase</span><span class="bms-seg-purpose" data-i18n="segtab_supplier_p">Purchase orders & GRN receive</span></a>
+<a class="bms-seg-tab" href="/campaigns.html#bms18Sales"><span class="bms-seg-icon" aria-hidden="true">📄</span><span class="bms-seg-name" data-i18n="segtab_quotation">Quotation</span><span class="bms-seg-purpose" data-i18n="segtab_quotation_p">Quote first, invoice after approval</span></a>
+<a class="bms-seg-tab" href="/accounting.html#expenses"><span class="bms-seg-icon" aria-hidden="true">💸</span><span class="bms-seg-name" data-i18n="segtab_expense">Expense</span><span class="bms-seg-purpose" data-i18n="segtab_expense_p">Rent, bills & daily costs</span></a>
+<a class="bms-seg-tab" href="/hrms.html#leave"><span class="bms-seg-icon" aria-hidden="true">🕐</span><span class="bms-seg-name" data-i18n="segtab_leave">Leave / Shift</span><span class="bms-seg-purpose" data-i18n="segtab_leave_p">Leave approval & shift roster</span></a>
+<a class="bms-seg-tab" href="/qr-menu.html"><span class="bms-seg-icon" aria-hidden="true">🍽️</span><span class="bms-seg-name" data-i18n="segtab_qrmenu">QR Menu</span><span class="bms-seg-purpose" data-i18n="segtab_qrmenu_p">Menu customers scan & open</span></a>
+<a class="bms-seg-tab" href="/loyalty.html"><span class="bms-seg-icon" aria-hidden="true">⭐</span><span class="bms-seg-name" data-i18n="segtab_loyalty">Loyalty</span><span class="bms-seg-purpose" data-i18n="segtab_loyalty_p">Customer points & rewards</span></a>
+<a class="bms-seg-tab" href="/esign.html"><span class="bms-seg-icon" aria-hidden="true">✍️</span><span class="bms-seg-name" data-i18n="segtab_esign">E-Sign</span><span class="bms-seg-purpose" data-i18n="segtab_esign_p">Sign documents on screen</span></a>
+</div>
+<p class="bms-seg-soon" data-i18n="segtab_soon_note">FBR e-invoicing, bank feeds and barcode/card/biometric hardware: Coming Soon (connection phase).</p>
+</section>
 <div class="section" id="features">
   <h2>Everything Your Business Needs</h2>
   <p class="sub">One system. Your whole business. Full control.</p>
   <div class="grid">
     <div class="card"><div class="icon">📦</div><h3>Inventory & Stock</h3><p>Live stock levels and low-stock alerts — never run out without knowing. Dead-stock + valuation reports included.</p></div>
     <div class="card"><div class="icon">🧾</div><h3>Sales & Invoices</h3><p>Make an invoice in seconds and print it. WhatsApp sending connects through Branleash (approval first). Cash, receivables and profit update together.</p></div>
-    <div class="card"><div class="icon">👥</div><h3>Staff & Attendance</h3><p>Who came, who did not, leave and salary — attendance and payroll in one place. Shift rosters: Coming Soon.</p></div>
+    <div class="card"><div class="icon">👥</div><h3>Staff & Attendance</h3><p>Who came, who did not, leave and salary — attendance and payroll in one place. Shift roster included; biometric device: Coming Soon.</p></div>
     <div class="card"><div class="icon">🛒</div><h3>Point of Sale (POS)</h3><p>Fast counter sale with discount and tax. Barcode scan and FBR e-invoicing: Coming Soon.</p></div>
     <div class="card"><div class="icon">📅</div><h3>Appointments & Bookings</h3><p>Bookings and schedules by segment — clinic, salon, restaurant and services. Booking reminder queue included; automatic WhatsApp reminders via SCMS: Coming Soon.</p></div>
     <div class="card"><div class="icon">📊</div><h3>Reports That Matter</h3><p>Sales, cash, receivables, payables and profit — know exactly what your business earned.</p></div>
@@ -166,7 +205,7 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
     <div class="card"><div class="icon">📅</div><h3>Appointments & Bookings</h3><p>Bookings and schedules for clinic, salon, restaurant and services. Booking reminder queue included; automatic WhatsApp reminders via SCMS: Coming Soon.</p></div>
     <div class="card"><div class="icon">👥</div><h3>Suppliers & Billing</h3><p>One ledger per party, credit limits, order history and ageing reports.</p></div>
     <div class="card"><div class="icon">💰</div><h3>Receivables & Payables</h3><p>Who owes you and whom you owe — ageing lists and polite reminders with your approval.</p></div>
-    <div class="card"><div class="icon">🧑‍🤝‍🧑</div><h3>Staff, Attendance & Payroll</h3><p>Staff records, attendance, leave and payroll calculation — roles per module. Shift rosters: Coming Soon.</p></div>
+    <div class="card"><div class="icon">🧑‍🤝‍🧑</div><h3>Staff, Attendance & Payroll</h3><p>Staff records, attendance, leave and payroll calculation — roles per module. Shift roster included; biometric device: Coming Soon.</p></div>
     <div class="card"><div class="icon">📊</div><h3>Reports & CSV Export</h3><p>Profit and loss, stock, sales by item, staff and branch, tax summary — export as CSV.</p></div>
     <div class="card"><div class="icon">🤖</div><h3>AI Command Center</h3><p>Type or speak: low stock, today's sale, who is absent — AI prepares, you approve.</p></div>
     <div class="card"><div class="icon">🎧</div><h3>Support Desk</h3><p>Internal support tickets with priority, replies and status — customer conversations live in CMS.</p></div>
@@ -289,7 +328,7 @@ loadHome();
 // If user arrived from an email verification link, finish sign-in on the login page
 if (location.hash.indexOf("access_token") >= 0) { window.location.href = "/login.html" + location.hash; }
 </script>
-<script src="/support.js?v=bms20"></script>
+<script src="/support.js?v=bms22"></script>
 <script>
 // PWA: register service worker + Install App button
 if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/sw.js").catch(function(){}); }
@@ -309,7 +348,7 @@ if (/iphone|ipad|ipod/i.test(navigator.userAgent) && !window.matchMedia("(displa
 }
 window.addEventListener("appinstalled", function(){ document.querySelectorAll("[data-install-btn]").forEach(function(b){ b.style.display = "none"; }); });
 </script>
-<script src="lang.js?v=bms20"></script>
-<p style="text-align:center;color:#555;font-weight:bold;padding:16px;">Business, On Your Command.</p><script src="/bms15.js?v=bms20"></script>
-<script src="/bms18.js?v=bms20"></script><script src="branleash-hub.js?v=bms20" defer></script></body>
+<script src="lang.js?v=bms22"></script>
+<p style="text-align:center;color:#555;font-weight:bold;padding:16px;">Business, On Your Command.</p><script src="/bms15.js?v=bms22"></script>
+<script src="/bms18.js?v=bms22"></script><script src="branleash-hub.js?v=bms22" defer></script></body>
 </html>

@@ -238,3 +238,10 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", shell);
   else shell();
 })();
+
+/* New services nav (added): links into sidebar, no duplicate. */
+(function(){function add(){var bar=document.querySelector('.sidebar');if(!bar)return;
+[["qr-menu.html", "\ud83c\udf7d QR Menu"], ["loyalty.html", "\u2b50 Loyalty"], ["esign.html", "\u270d E-Sign"]].forEach(function(l){if(bar.querySelector('a[href="/'+l[0]+'"]'))return;
+var a=document.createElement('a');a.href='/'+l[0];a.textContent=l[1];
+var sp=bar.querySelector('.spacer');if(sp)bar.insertBefore(a,sp);else bar.appendChild(a);});}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();})();
