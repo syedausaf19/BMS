@@ -474,7 +474,7 @@
       +'<div class="addrow"><button type="button" class="mainbtn" id="b18BackupGo">⬇️ Export full backup</button>'
       +'<input type="file" id="b18RestoreFile" accept=".json,application/json" aria-label="Restore backup JSON"></div><div id="b18RestoreBox"></div><p class="meta" id="b18BackupMsg"></p>';
     document.getElementById("b18BackupGo").onclick=function(){
-      var data={app:"BMS",version:"bms-v18",exported_at:new Date().toISOString(),keys:{}};
+      var data={app:"BMS",version:"bms-v19",exported_at:new Date().toISOString(),keys:{}};
       for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&/^(bms|lm_theme|lang)/.test(k))data.keys[k]=localStorage.getItem(k);}
       var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
       a.download="bms-backup-"+today()+".json";a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},2000);

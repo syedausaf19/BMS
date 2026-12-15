@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><script src="/theme.js?v=bms18"></script><link rel="manifest" href="/manifest.json?v=bmsv18"><link rel="icon" href="/favicon.ico?v=bmsv18" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v18"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v18"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v18">
+<head><script src="/theme.js?v=bms19"></script><link rel="manifest" href="/manifest.json?v=bmsv18"><link rel="icon" href="/favicon.ico?v=bmsv18" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v18"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v18"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v18">
 <meta charset="utf-8">
 <meta name="description" content="Branleash BMS — Business Management System by HiFive Matrix: HRMS, accounting, inventory, POS, booking, payroll, support and branches, in your own language.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#0a7d4f">
   
 <title>Integrations — BMS</title>
-<script src="/lang.js?v=bms18"></script>
+<script src="/lang.js?v=bms19"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   * { box-sizing: border-box; }
@@ -100,7 +100,7 @@ button:has(>img[src*="s2/favicons"]) img{width:20px!important;height:20px!import
 h1 img[src*="s2/favicons"],h3 img[src*="s2/favicons"],b img[src*="s2/favicons"]{vertical-align:-4px!important}
 label img[src*="s2/favicons"]{vertical-align:-3px!important}
 </style>
-<script src="/conn.js?v=bms18"></script><script src="/media.js?v=bms18"></script><script src="/world-channels.js?v=bms18"></script><script src="/bms.js?v=bms18"></script></head>
+<script src="/conn.js?v=bms19"></script><script src="/media.js?v=bms19"></script><script src="/world-channels.js?v=bms19"></script><script src="/bms.js?v=bms19"></script></head>
 <body>
 <div class="layout">
   <div class="sidebar">
@@ -143,9 +143,10 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
     <div class="panel">
       <h3>🔌 Your Connections</h3>
       <p class="meta" id="planLine">Loading your plan...</p>
-      <p class="meta">Connect your own AI and business tools here. Messaging channels live in SCMS, customer follow-up in CMS. Everything runs inside your business account only — your data never mixes with other businesses.</p>
+      <p class="meta">Connect your messaging channels, social accounts, your own AI and business tools here — everything from this one page. Everything runs inside your business account only — your data never mixes with other businesses.</p>
     </div>
 
+    <div class="panel" id="one-window-integrations" style="border:2px solid var(--brand,#0a7d4f);"><h3 data-i18n="ow_title">🌐 One Account — Integrate Once, Works Everywhere</h3><p class="meta" data-i18n="ow_body">You have one Branleash account for one business. Connect your channels and AI once — here, in Branleash AI, or in any Branleash software — and the same connection works in every software open on your account. Bought only this software? Connect everything from this page; nothing needs another software.</p><ul class="meta" style="line-height:1.8;padding-inline-start:20px;"><li data-i18n="ow_1">🔒 Locked paid features stay locked: a connection never unlocks a software or feature you have not subscribed to.</li><li data-i18n="ow_2">🛡️ Tokens and keys are encrypted on the server and never shown again. Disconnect anytime.</li><li data-i18n="ow_3">✅ Sending and spending always need your approval first.</li><li data-i18n="ow_4">🧭 No developer site, ID or secret is asked from you. The only exception is a bot token, pasted inside the guided steps (Telegram / Discord).</li><li data-i18n="ow_5">🏷️ Status is honest: Connected means live, Connect means ready to connect, Coming Soon / On Demand means not live yet.</li></ul><p class="meta" data-i18n="ow_ghl">🔗 GoHighLevel (GHL) is optional — Branleash works fully without it. Patient records, medical notes and prescriptions are never sent to GHL.</p></div>
     <div class="panel" id="blFolderPanel" style="border:2px solid var(--bms-button,#0a7d4f);">
       <h3 data-i18n="folder_title">📁 My Business Folder</h3>
       <p class="meta" data-i18n="folder_stay">Your files stay on your device.</p>
@@ -177,6 +178,109 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
     </div>
 
     <div class="panel">
+      <h3>💬 Messaging Channels</h3>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;">
+      <div class="logo-card" style="border:1px solid #e4e6eb;border-radius:12px;padding:18px;background:#f4f7f5;">
+        <img src="https://www.google.com/s2/favicons?domain=whatsapp.com&sz=128" alt="WhatsApp" width="48" height="48" style="border-radius:12px;">
+        <b style="font-size:17px;">WhatsApp</b> <span id="waBadge" style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:bold;background:#f4f7f5;color:#555;border:1px solid #999;">Not connected</span>
+        <p class="meta" style="margin:8px 0 12px;">Send campaigns and reply to customers from your own verified WhatsApp business number.</p>
+        <p class="meta" id="waStatus" style="margin:0 0 10px;"></p><button type="button" id="waBtn" onclick="connectWhatsApp()" style="width:auto;padding:11px 22px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Connect WhatsApp</button> <button type="button" id="waDisc" onclick="disconnectChannel('whatsapp')" style="display:none;width:auto;padding:11px 18px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Disconnect</button>
+      </div>
+      <div class="logo-card" style="border:1px solid #e4e6eb;border-radius:12px;padding:18px;background:#f4f7f5;">
+        <img src="https://www.google.com/s2/favicons?domain=messenger.com&sz=128" alt="Messenger" width="48" height="48" style="border-radius:12px;">
+        <div><b style="font-size:17px;">Messenger</b> <span id="msBadge" style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:bold;background:#f4f7f5;color:#555;border:1px solid #999;">Not connected</span></div>
+        <p class="meta" style="margin:8px 0 12px;">Reply to Facebook Page messages and comment-to-DM in the 24-hour window.</p>
+        <p class="meta" id="msStatus" style="margin:0 0 10px;"></p><button type="button" onclick="connectMetaPages()" style="width:auto;padding:11px 22px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Connect Messenger</button> <button type="button" id="msDisc" onclick="disconnectChannel('messenger')" style="display:none;width:auto;padding:11px 18px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Disconnect</button>
+      </div>
+      <div class="logo-card" style="border:1px solid #e4e6eb;border-radius:12px;padding:18px;background:#f4f7f5;">
+        <div style="font-size:30px;">✉️</div>
+        <b style="font-size:17px;">Email</b> <span id="emBadge" style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:bold;background:#f4f7f5;color:#555;border:1px solid #999;">Not connected</span>
+        <p class="meta" style="margin:8px 0 12px;">Send email campaigns from your business address with delivery tracking.</p>
+        <p class="meta" id="emStatus" style="margin:0 0 10px;"></p><button type="button" onclick="wizQuick('email')" style="width:auto;padding:11px 22px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Connect Email</button> <button type="button" id="emDisc" onclick="wizDisconnectChannel('email')" style="display:none;width:auto;padding:11px 18px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Disconnect</button>
+      </div>
+      <div class="logo-card" style="border:1px solid #e4e6eb;border-radius:12px;padding:18px;background:#f4f7f5;">
+        <div style="font-size:30px;">📱</div>
+        <b style="font-size:17px;">SMS</b> <span style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:bold;background:#fff3cd;color:#8a6d00;border:1px solid #f5a623;">Coming Soon / On Demand</span>
+        <p class="meta" style="margin:8px 0 12px;">Send SMS campaigns in your country with your own sender ID (mask).</p>
+        <button type="button" onclick="showInfo('sms')" style="width:auto;padding:11px 22px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Connect SMS</button>
+      </div>
+    </div>
+    </div>
+
+    <div class="panel">
+      <h3>📱 Social Media & Website</h3>
+      <p class="meta">Connect every social account and your own website here. Posts are planned in the Planner; comments and messages arrive in your Social Inbox.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;">
+      <div class="logo-card" style="border:1px solid #e4e6eb;border-radius:12px;padding:18px;background:#f4f7f5;">
+        <img src="https://www.google.com/s2/favicons?domain=facebook.com&sz=128" alt="Facebook" width="48" height="48" style="border-radius:12px;">
+        <b style="font-size:17px;">Facebook</b> <span id="fbBadge" style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;background:#eee;color:#555;">Not connected</span>
+        <p class="meta" style="margin:8px 0 12px;">Page posts, Messenger replies and comment-to-DM.</p>
+        <button type="button" onclick="connectMetaPages()" style="width:auto;padding:11px 22px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Connect Facebook</button> <button type="button" id="fbDisc" onclick="disconnectChannel('facebook')" style="display:none;width:auto;padding:11px 18px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Disconnect</button>
+      </div>
+      <div class="logo-card" style="border:1px solid #e4e6eb;border-radius:12px;padding:18px;background:#f4f7f5;">
+        <img src="https://www.google.com/s2/favicons?domain=instagram.com&sz=128" alt="Instagram" width="48" height="48" style="border-radius:12px;">
+        <b style="font-size:17px;">Instagram</b> <span id="igBadge" style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;background:#eee;color:#555;">Not connected</span>
+        <p class="meta" style="margin:8px 0 12px;">Posts, Reels, DM replies in the 24-hour window.</p>
+        <p class="meta" id="igStatus" style="margin:0 0 10px;"></p><button type="button" onclick="connectMetaPages()" style="width:auto;padding:11px 22px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Connect Instagram</button> <button type="button" id="igDisc" onclick="disconnectChannel('instagram')" style="display:none;width:auto;padding:11px 18px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Disconnect</button>
+      </div>
+      <div class="logo-card" style="border:1px solid #e4e6eb;border-radius:12px;padding:18px;background:#f4f7f5;">
+        <img src="https://www.google.com/s2/favicons?domain=tiktok.com&sz=128" alt="TikTok" width="48" height="48" style="border-radius:12px;">
+        <b style="font-size:17px;">TikTok</b> <span id="ttBadge" style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;background:#eee;color:#555;">Not connected</span>
+        <p class="meta" style="margin:8px 0 12px;">Video posting and results tracking.</p>
+        <p class="meta" id="ttStatus" style="margin:0 0 10px;"></p><button type="button" onclick="wizQuick('tiktok')" style="width:auto;padding:11px 22px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Connect TikTok</button> <button type="button" id="ttDisc" onclick="wizDisconnectChannel('tiktok')" style="display:none;width:auto;padding:11px 18px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Disconnect</button>
+      </div>
+      <div class="logo-card" style="border:1px solid #e4e6eb;border-radius:12px;padding:18px;background:#f4f7f5;">
+        <img src="https://www.google.com/s2/favicons?domain=linkedin.com&sz=128" alt="LinkedIn" width="48" height="48" style="border-radius:12px;">
+        <b style="font-size:17px;">LinkedIn</b> <span id="liBadge" style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:bold;background:#fff3cd;color:#8a6d00;border:1px solid #f5a623;">Coming Soon / On Demand</span>
+        <p class="meta" style="margin:8px 0 12px;">Company page posts and leads.</p>
+        <p class="meta" id="liStatus" style="margin:0 0 10px;"></p><button type="button" onclick="wizQuick('linkedin')" style="width:auto;padding:11px 22px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Connect LinkedIn</button> <button type="button" id="liDisc" onclick="wizDisconnectChannel('linkedin')" style="display:none;width:auto;padding:11px 18px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Disconnect</button>
+      </div>
+      <div class="logo-card" style="border:1px solid #e4e6eb;border-radius:12px;padding:18px;background:#f4f7f5;">
+        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=128" alt="X" width="48" height="48" style="border-radius:12px;">
+        <b style="font-size:17px;">X (Twitter)</b> <span id="xBadge" style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:bold;background:#fff3cd;color:#8a6d00;border:1px solid #f5a623;">Coming Soon / On Demand</span>
+        <p class="meta" style="margin:8px 0 12px;">Posts and mentions tracking.</p>
+        <button type="button" onclick="showInfo('social')" style="width:auto;padding:11px 22px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Connect X</button> <button type="button" id="xDisc" onclick="wizDisconnectChannel('x')" style="display:none;width:auto;padding:11px 18px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Disconnect</button>
+      </div>
+      <div class="logo-card" style="border:1px solid #e4e6eb;border-radius:12px;padding:18px;background:#f4f7f5;">
+        <img src="https://www.google.com/s2/favicons?domain=youtube.com&sz=128" alt="YouTube" width="48" height="48" style="border-radius:12px;">
+        <b style="font-size:17px;">YouTube</b> <span id="ytBadge" style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;background:#eee;color:#555;">Not connected</span>
+        <p class="meta" style="margin:8px 0 12px;">Video uploads and channel results.</p>
+        <p class="meta" id="ytStatus" style="margin:0 0 10px;"></p><button type="button" onclick="wizQuick('youtube')" style="width:auto;padding:11px 22px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Connect YouTube</button> <button type="button" id="ytDisc" onclick="wizDisconnectChannel('youtube')" style="display:none;width:auto;padding:11px 18px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Disconnect</button>
+      </div>
+      <div class="logo-card" style="border:1px solid #e4e6eb;border-radius:12px;padding:18px;background:#f4f7f5;">
+        <img src="https://www.google.com/s2/favicons?domain=pinterest.com&sz=128" alt="Pinterest" width="48" height="48" style="border-radius:12px;">
+        <b style="font-size:17px;">Pinterest</b> <span id="pinBadge" style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;background:#eee;color:#555;">Not connected</span>
+        <p class="meta" style="margin:8px 0 12px;">Pins that bring website traffic.</p>
+        <p class="meta" id="pinStatus" style="margin:0 0 10px;"></p><button type="button" onclick="wizQuick('pinterest')" style="width:auto;padding:11px 22px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Connect Pinterest</button> <button type="button" id="pinDisc" onclick="wizDisconnectChannel('pinterest')" style="display:none;width:auto;padding:11px 18px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Disconnect</button>
+      </div>
+      <div class="logo-card" style="border:1px solid #e4e6eb;border-radius:12px;padding:18px;background:#f4f7f5;">
+        <img src="https://www.google.com/s2/favicons?domain=threads.net&sz=128" alt="Threads" width="48" height="48" style="border-radius:12px;">
+        <b style="font-size:17px;">Threads</b> <span id="thBadge" style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;background:#eee;color:#555;">Not connected</span>
+        <p class="meta" style="margin:8px 0 12px;">Posts and replies.</p>
+        <button type="button" onclick="showInfo('social')" style="width:auto;padding:11px 22px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Connect Threads</button> <button type="button" id="thDisc" onclick="wizDisconnectChannel('threads')" style="display:none;width:auto;padding:11px 18px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Disconnect</button>
+      </div>
+      <div class="logo-card" style="border:1px solid #e4e6eb;border-radius:12px;padding:18px;background:#f4f7f5;">
+        <img src="https://www.google.com/s2/favicons?domain=telegram.org&sz=128" alt="Telegram" width="48" height="48" style="border-radius:12px;">
+        <b style="font-size:17px;">Telegram</b> <span id="tgBadge" style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;background:#eee;color:#555;">Not connected</span>
+        <p class="meta" style="margin:8px 0 12px;">Bot messages and channel broadcast to members.</p>
+        <button type="button" onclick="showInfo('social')" style="width:auto;padding:11px 22px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Connect Telegram</button> <button type="button" id="tgDisc" onclick="wizDisconnectChannel('telegram')" style="display:none;width:auto;padding:11px 18px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Disconnect</button>
+      </div>
+      <div class="logo-card" style="border:1px solid #e4e6eb;border-radius:12px;padding:18px;background:#f4f7f5;">
+        <img src="https://www.google.com/s2/favicons?domain=snapchat.com&sz=128" alt="Snapchat" width="48" height="48" style="border-radius:12px;">
+        <b style="font-size:17px;">Snapchat</b> <span id="scBadge" style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;background:#eee;color:#555;">Not connected</span>
+        <p class="meta" style="margin:8px 0 12px;">Tracking only.</p>
+        <button type="button" onclick="showInfo('social')" style="width:auto;padding:11px 22px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Connect Snapchat</button> <button type="button" id="scDisc" onclick="wizDisconnectChannel('snapchat')" style="display:none;width:auto;padding:11px 18px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Disconnect</button>
+      </div>
+      <div class="logo-card" style="border:1px solid #e4e6eb;border-radius:12px;padding:18px;background:#f4f7f5;">
+        <div style="font-size:30px;">🌐</div>
+        <b style="font-size:17px;">Your Website</b> <span style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;background:#eee;color:#555;">Not connected</span>
+        <p class="meta" style="margin:8px 0 12px;">Connect your own website — your AI can work on it through this software, and visitors can become contacts.</p>
+        <button type="button" onclick="showInfo('social')" style="width:auto;padding:11px 22px;border:none;border-radius:10px;color:white;font-weight:bold;cursor:pointer;">Connect Your Website</button>
+      </div>
+    </div>
+    </div>
+
+    <div class="panel">
       <h3>🏢 BMS Business Connections</h3>
       <p class="meta">These connect after company registration and approvals — honestly labelled, never fake-live. Your BMS work (POS, stock, accounts, payroll) runs normally today.</p>
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;">
@@ -187,7 +291,7 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
         <div class="logo-card" style="border:1px solid #e0e0e0;border-radius:12px;padding:18px;background:#fafafa;"><b style="font-size:17px;">🖐️ Biometric attendance</b> <span style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:bold;background:#fff3cd;color:#8a6d00;border:1px solid #f5a623;">Coming Soon</span><p class="meta" style="margin:8px 0 0;">Fingerprint/face devices for HRMS attendance. Manual attendance works today.</p></div>
         <div class="logo-card" style="border:1px solid #e0e0e0;border-radius:12px;padding:18px;background:#fafafa;"><b style="font-size:17px;">☁️ Cloud backup</b> <span style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:bold;background:#fff3cd;color:#8a6d00;border:1px solid #f5a623;">Coming Soon</span><p class="meta" style="margin:8px 0 0;">Optional, customer-paid backup of your business folder. Without backup, a lost device can mean lost local files — backup is your choice, price and approval shown before any charge.</p></div>
       </div>
-      <p class="meta" style="margin-top:12px;">📣 WhatsApp, email, SMS and social channels connect in <b>SCMS</b> — not here. Optional GoHighLevel (GHL) marketing sync also lives in SCMS; BMS accounts, stock and payroll records are never sent to GHL.</p>
+      <p class="meta" style="margin-top:12px;">📣 WhatsApp, email, SMS and social channels connect below on this page. GoHighLevel (GHL) is optional marketing sync only; BMS accounts, stock and payroll records — and patient records, medical notes and prescriptions — are never sent to GHL.</p>
     </div>
 
     <div class="panel">
@@ -393,6 +497,11 @@ async function logout(){
   window.location.href = "/index.html";
 }
 const INFO = {
+  whatsapp: ["🟢 Connect WhatsApp", "WhatsApp sending activates after Meta business verification of your own business number (usually 2–7 days). Once verified, your number connects here and campaigns send from your number, with replies in your Inbox.", ""],
+  messenger: ["💬 Connect Messenger", "Messenger activates at the Meta integration step: your Facebook Page connects through Meta (one approval), then Page messages and comment-to-DM replies arrive in your Social Inbox inside the 24-hour window. No bulk DM ever.", ""],
+  email: ["✉️ Connect Email", "Email sending activates after the email service setup. Once connected, campaigns send from your business address with delivery tracking.", ""],
+  sms: ["📱 Connect SMS", "SMS activates after the SMS aggregator setup for your country, including your sender ID (mask) registration. Rates are shown before every send — you only pay for messages sent.", ""],
+  social: ["📱 Connect Social Account", "Social connections activate in the connection phase: Facebook and Instagram connect together through Meta (one approval), Telegram connects with your bot token, and the other platforms follow by demand. No bulk DM ever — replies happen inside each platform's allowed window, and every comment or message lands in your Social Inbox.", '<a href="/social_inbox.html" style="display:inline-block;padding:12px 24px;border-radius:10px;background:var(--cms-primary);color:#fff;font-weight:bold;text-decoration:none;">Open Planner</a>'],
   ai: ["🤖 Connect Your AI", "Connect Your AI is a Pro feature. Your AI drafts BMS work — sales, stock, payroll and reports — and you approve every send and spend. No password is shared with us.", '<a href="/subscription.html" style="display:inline-block;padding:12px 24px;border-radius:10px;background:var(--bms-button,#0a7d4f);color:#fff;font-weight:bold;text-decoration:none;">View Pro Plan</a>']
 };
 function showInfo(k){
@@ -414,7 +523,7 @@ function closeInfo(){ document.getElementById("infoModal").style.display = "none
     }
     const el = document.getElementById("planLine");
     if (biz && biz.length){
-      const b = biz.find(x => x.id === localStorage.getItem("lm_business_id")) || biz[0]; window._bizId = b.id;
+      const b = biz.find(x => x.id === localStorage.getItem("lm_business_id")) || biz[0]; window._bizId = b.id; if (typeof loadChannelStatus === "function") loadChannelStatus();
       const tier = (b.plan_tier || "base").toUpperCase();
       el.innerText = b.plan === "trial"
         ? "🎁 You are on the 14-day free trial (" + tier + " plan selected). All features are open during the trial."
@@ -425,7 +534,7 @@ function closeInfo(){ document.getElementById("infoModal").style.display = "none
   }catch(e){}
 })();
 </script>
-<script src="/support.js?v=bms18"></script>
+<script src="/support.js?v=bms19"></script>
 <script>
 // PWA: register service worker + Install App button
 if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/sw.js").catch(function(){}); }
@@ -547,8 +656,8 @@ async function aiRefresh(){
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function(){ aiRefresh(); });
 else { aiRefresh(); }
 </script>
-<script src="/bms15.js?v=bms18"></script>
-<script src="/bms18.js?v=bms18"></script><script src="branleash-hub.js?v=bms18" defer></script><script>
+<script src="/bms15.js?v=bms19"></script>
+<script src="/bms18.js?v=bms19"></script><script src="branleash-hub.js?v=bms19" defer></script><script>
 // Manage With Your Own AI — API key (integration-ready; server storage at integration step)
 function lmKeyStatus(){
   const el = document.getElementById("apiKeyStatus");
@@ -620,6 +729,241 @@ async function revokeApiKey(){
   say("🚫 API key revoked on the server. Generate a new one anytime.");
   lmKeyStatus();
 }
+let _metaCfg = null, _fbReady = null, _waSession = {};
+var _wizChannel = "";
+var _wizPopup = null;
+function esc(ev){ if (ev.key === "Escape"){ ov.remove(); document.removeEventListener("keydown", esc); } }
+function setBadge(id, connected, label){
+  const el = document.getElementById(id); if (!el) return;
+  el.innerText = label || (connected ? "Connected" : "Not connected");
+  el.style.background = connected ? "#e8f6ef" : "#f5f5f5";
+  el.style.color = connected ? "#0a7d4f" : "#666";
+  el.style.border = "1px solid " + (connected ? "#0a7d4f" : "#999");
+}
+async function loadChannelStatus(_retry){
+  try {
+    // Wait for the business id (set by the async IIFE on this page) — up to 5s.
+    for (var _i = 0; _i < 20 && !window._bizId; _i++) await new Promise(function(r){ setTimeout(r, 250); });
+    const out = await metaConnectCall({ action: "status" });
+    const by = {}; (out.connections||[]).forEach(c => by[c.channel] = c);
+    const wa = by.whatsapp;
+    setBadge("waBadge", !!wa && wa.status === "connected", wa ? (wa.status === "needs_pin" ? "PIN needed" : "Connected") : null);
+    document.getElementById("waStatus").innerText = wa
+      ? ((wa.display_name ? wa.display_name + " " : "") + (wa.display_number || "")).trim() : "";
+    document.getElementById("waDisc").style.display = wa ? "" : "none";
+    const ms = by.messenger;
+    setBadge("msBadge", !!ms); setBadge("fbBadge", !!ms);
+    document.getElementById("msStatus").innerText = ms ? (ms.display_name || "") : "";
+    document.getElementById("msDisc").style.display = ms ? "" : "none";
+    var fbD = document.getElementById("fbDisc"); if (fbD) fbD.style.display = ms ? "" : "none";
+    const ig = by.instagram;
+    setBadge("igBadge", !!ig);
+    document.getElementById("igStatus").innerText = ig ? (ig.display_name || "") : "";
+    document.getElementById("igDisc").style.display = ig ? "" : "none";
+  } catch(e){
+    if (!_retry) { setTimeout(function(){ loadChannelStatus(true); }, 3000); return; }
+    say("❌ Could not load connection status: " + (e.message || e));
+  }
+  wizRefresh();
+}
+async function metaConfig(){
+  if (_metaCfg) return _metaCfg;
+  const { data } = await sb.from("settings").select("key,value").in("key", ["meta_app_id","meta_config_id"]);
+  const m = {}; (data||[]).forEach(r => m[r.key] = (r.value||"").trim());
+  _metaCfg = { appId: m.meta_app_id || "", configId: m.meta_config_id || "" };
+  return _metaCfg;
+}
+function loadFbSdk(appId){
+  if (_fbReady) return _fbReady;
+  _fbReady = new Promise((resolve, reject) => {
+    window.fbAsyncInit = function(){
+      FB.init({ appId: appId, autoLogAppEvents: true, xfbml: false, version: "v22.0" });
+      resolve();
+    };
+    const sc = document.createElement("script");
+    sc.src = "https://connect.facebook.net/en_US/sdk.js";
+    sc.async = true; sc.defer = true; sc.crossOrigin = "anonymous";
+    sc.onerror = () => reject(new Error("Facebook SDK could not load. Check your connection and try again."));
+    document.head.appendChild(sc);
+  });
+  return _fbReady;
+}
+async function metaConnectCall(payload){
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) throw new Error("Please log in again.");
+  if (!window._bizId) throw new Error("Complete your business setup (KYC) first.");
+  const res = await fetch(URL_ + "/functions/v1/meta-connect", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Authorization": "Bearer " + session.access_token, "apikey": KEY_ },
+    body: JSON.stringify(Object.assign({ business_id: window._bizId }, payload))
+  });
+  const out = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(out.error || ("Connection failed (" + res.status + ")"));
+  return out;
+}
+async function connectWhatsApp(){
+  try {
+    const cfg = await metaConfig();
+    if (!cfg.appId || !cfg.configId){
+      say("WhatsApp connection is being set up by the owner (Meta configuration pending). Please try again soon.");
+      return;
+    }
+    say("Opening Meta Embedded Signup...");
+    await loadFbSdk(cfg.appId);
+    _waSession = {};
+    FB.login(function(response){
+      (async function(){
+        try {
+          const code = response && response.authResponse && response.authResponse.code;
+          if (!code){ say("WhatsApp signup was cancelled or not completed."); return; }
+          // Session info (waba/phone ids) arrives via postMessage; wait briefly for it.
+          for (let i = 0; i < 20 && !_waSession.waba_id; i++) await new Promise(r => setTimeout(r, 250));
+          if (!_waSession.waba_id || !_waSession.phone_number_id){
+            say("Meta did not return your WhatsApp account details. Please try Connect WhatsApp again.");
+            return;
+          }
+          say("Connecting your WhatsApp number...");
+          let out = await metaConnectCall({ action: "connect_whatsapp", code: code,
+            waba_id: _waSession.waba_id, phone_number_id: _waSession.phone_number_id });
+          if (out.needs_pin){
+            const pin = prompt("Set a 6-digit PIN for your WhatsApp number (you will need it if you reconnect):");
+            if (pin) out = await metaConnectCall({ action: "register_phone", pin: pin });
+          }
+          say("✅ WhatsApp connected" + (out.display_number ? ": " + out.display_number : "") +
+            ". Real customer sending opens after Meta business verification and App Review.");
+          loadChannelStatus();
+        } catch(e){ say("❌ " + e.message); }
+      })();
+    }, {
+      config_id: cfg.configId,
+      response_type: "code",
+      override_default_response_type: true,
+      extras: { setup: {}, sessionInfoVersion: "3" }
+    });
+  } catch(e){ say("❌ " + e.message); }
+}
+async function connectMetaPages(){
+  try {
+    const cfg = await metaConfig();
+    if (!cfg.appId){
+      say("Messenger/Instagram connection is being set up by the owner (Meta configuration pending). Please try again soon.");
+      return;
+    }
+    say("Opening Facebook login...");
+    await loadFbSdk(cfg.appId);
+    FB.login(function(response){
+      (async function(){
+        try {
+          const code = response && response.authResponse && response.authResponse.code;
+          if (!code){ say("Facebook login was cancelled or not completed."); return; }
+          say("Connecting your Facebook Page...");
+          const out = await metaConnectCall({ action: "connect_meta_pages", code: code });
+          say("✅ Connected: " + (out.page_name || "Facebook Page") +
+            (out.instagram ? " + Instagram " + out.instagram : " (no Instagram account linked to this Page)") +
+            ". Live customer messages open after Meta App Review.");
+          loadChannelStatus();
+        } catch(e){ say("❌ " + e.message); }
+      })();
+    }, {
+      config_id: cfg.configId || undefined,
+      response_type: "code",
+      override_default_response_type: true,
+      scope: "pages_show_list,pages_messaging,pages_manage_metadata,instagram_basic,instagram_manage_messages,business_management"
+    });
+  } catch(e){ say("❌ " + e.message); }
+}
+async function disconnectChannel(channel){
+  if (!confirm("Disconnect this channel? Campaigns will stop sending from it.")) return;
+  try {
+    // Facebook and Messenger share one Page connection row ("messenger") in meta-connect.
+    var real = channel === "facebook" ? "messenger" : channel;
+    await metaConnectCall({ action: "disconnect", channel: real });
+    say("Disconnected.");
+    loadChannelStatus();
+  } catch(e){ say("❌ " + e.message); }
+}
+function wizQuick(ch){
+  /* v84: no wizard panel any more — the channel card connects directly. */
+  _wizChannel = ch;
+  wizConnect();
+}
+async function oauthCall(payload){
+  var s = await sb.auth.getSession();
+  if (!s.data.session) throw new Error("Please log in again.");
+  if (!window._bizId) throw new Error("Complete your business setup (KYC) first.");
+  var res = await fetch(URL_ + "/functions/v1/oauth-connect", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Authorization": "Bearer " + s.data.session.access_token, "apikey": KEY_ },
+    body: JSON.stringify(Object.assign({ business_id: window._bizId }, payload))
+  });
+  var out = await res.json().catch(function(){ return {}; });
+  if (!res.ok) throw new Error(out.error || ("Connection failed (" + res.status + ")"));
+  return out;
+}
+async function wizConnect(){
+  if (!_wizChannel){ say(wizT("wiz_choose") || "Choose a channel first."); return; }
+  var ch = _wizChannel;
+  try {
+    if (ch === "sms"){ showInfo("sms"); return; }
+    if (ch === "whatsapp"){ await connectWhatsApp(); return; }
+    if (WIZ_META[ch]){ await connectMetaPages(); return; }
+    if (WIZ_OAUTH[ch]){
+      say(wizT("wiz_connecting") || "Connecting…");
+      var out = await oauthCall({ action: "start", channel: ch });
+      if (out.review_pending){
+        say(wizT("wiz_review") || "Review pending — this connect opens for everyone after the platform approves our app.");
+      }
+      _wizPopup = window.open(out.auth_url, "branleash_oauth", "width=560,height=680");
+      if (!_wizPopup){ say("Please allow popups for this site, then tap Connect again."); return; }
+      say(wizT("wiz_connecting") || "Connecting…");
+      return;
+    }
+  } catch(e){ say("❌ " + e.message); }
+}
+async function wizRefresh(_retry){
+  try {
+    // Wait for the business id (set by the async IIFE on this page) — up to 5s.
+    for (var _i = 0; _i < 20 && !window._bizId; _i++) await new Promise(function(r){ setTimeout(r, 250); });
+    var out = await oauthCall({ action: "status" });
+    var by = {}; (out.connections || []).forEach(function(c){ by[c.channel] = c; });
+    var map = { tiktok: ["ttBadge","ttStatus","ttDisc"], youtube: ["ytBadge","ytStatus","ytDisc"], linkedin: ["liBadge","liStatus","liDisc"], pinterest: ["pinBadge","pinStatus","pinDisc"], email: ["emBadge","emStatus","emDisc"], x: ["xBadge",null,"xDisc"], threads: ["thBadge",null,"thDisc"], telegram: ["tgBadge",null,"tgDisc"], snapchat: ["scBadge",null,"scDisc"] };
+    Object.keys(map).forEach(function(ch){
+      var c = by[ch];
+      var d = document.getElementById(map[ch][2]);
+      if (d) d.style.display = c ? "" : "none";
+      if (!c) return;
+      var b = document.getElementById(map[ch][0]);
+      if (b){ b.innerText = "Connected"; b.style.background = "#e8f6ef"; b.style.color = "#0a7d4f"; b.style.border = "1px solid #0a7d4f"; }
+      var s = document.getElementById(map[ch][1]);
+      if (s) s.innerText = c.display_name || "";
+    });
+  } catch(e){
+    if (!_retry) { setTimeout(function(){ wizRefresh(true); }, 3000); return; }
+    say("❌ Could not load connection status: " + (e.message || e));
+  }
+}
+async function wizDisconnectChannel(ch){
+  if (!confirm("Disconnect this channel? Campaigns will stop sending from it.")) return;
+  try {
+    if (WIZ_META[ch]){ await disconnectChannel(ch); }
+    else { await oauthCall({ action: "disconnect", channel: ch }); say("Disconnected."); }
+    wizRefresh();
+  } catch(e){ say("❌ " + e.message); }
+}
+function handleOAuthReturn(){
+  try {
+    var q = new URLSearchParams(window.location.search);
+    var o = q.get("oauth"); if (!o) return;
+    var ch = q.get("channel") || "Channel";
+    var pretty = ch.charAt(0).toUpperCase() + ch.slice(1);
+    if (o === "ok") { say("✅ " + pretty + " Done — connected!"); wizRefresh(); loadChannelStatus(); }
+    else { say("❌ " + (q.get("msg") || "Connection failed. Please try again.")); }
+    q.delete("oauth"); q.delete("channel"); q.delete("msg");
+    var rest = q.toString();
+    history.replaceState(null, "", window.location.pathname + (rest ? "?" + rest : ""));
+  } catch(e){ /* best-effort */ }
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function(){ handleOAuthReturn(); wizRefresh(); }); else { handleOAuthReturn(); wizRefresh(); }
 lmKeyStatus();
 </script>
 </body>
