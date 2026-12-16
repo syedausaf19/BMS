@@ -67,7 +67,7 @@
     panel("bms15LicenceCard",
       "<h3>🎫 Licence &amp; White-Label</h3><p>" + line + "</p>" +
       '<p class="meta">🤖 Branleash AI is complementary with every software — no separate AI subscription. ' +
-      "Real payment + server enforcement: coming soon (company → bank → payment). No card is charged today.</p>" +
+      "Card payment: Coming Soon. No card is charged today.</p>" +
       '<p><a class="mainbtn" style="display:inline-block;text-decoration:none;padding:11px 20px" href="/licence.html">🎫 Open Licence &amp; White-Label centre</a></p>');
   }
 

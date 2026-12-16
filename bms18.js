@@ -572,14 +572,13 @@
       "<h3>🚀 "+esc(tr("Start here — setup checklist","یہاں سے شروع کریں","यहाँ से शुरू करें","ابدأ من هنا"))+" ("+done+"/"+checks.length+")</h3>"
       +checks.map(function(c){return'<p>'+(c[1]?"✅":"⬜")+' <a href="/'+c[2]+'">'+esc(c[0])+"</a></p>";}).join("")
       +'<p class="meta">Press <b>Ctrl+K</b> anywhere to search pages and records. Branleash AI is complementary with every licence — no separate AI subscription.</p>'
-      +"<h4>🔌 Coming soon — exact owner steps</h4>"
-      +"<p>1️⃣ Register company (HiFive Matrix) → 2️⃣ Open business bank account → 3️⃣ Connect payment processor (Visa/Mastercard) → 4️⃣ Meta business verification for WhatsApp/social sending via SCMS → 5️⃣ FBR / bank feed / barcode / card terminal / biometric hardware approvals → 6️⃣ Server licence lock + cloud sync + tested server backup → 7️⃣ One real shop pilot 2–4 weeks → 8️⃣ ISO 27001 / SOC 2 path. Until then checkout is test-mode and these stay labelled Coming Soon — nothing is faked as paid or live.</p>");
+      +"<p class=\"meta\">🔌 Coming Soon: card payment, WhatsApp/social sending, FBR e-invoicing, bank feeds and hardware devices. Anything not connected yet is labelled Coming Soon — never shown as live, and no card is charged today.</p>");
   }
   function licence18(){
     var clients=get("bms18_agency_clients",[]);
     panel("bms18Licence",
       "<h3>🏷️ "+esc(tr("Agency clients &amp; white-label switcher","ایجنسی کلائنٹس","एजेंसी ग्राहक","عملاء الوكالة"))+"</h3>"
-      +'<p class="meta">Agency white-label: each client sees your name, logo and colour — not Branleash. Switch client here to preview their brand on this device. Custom domain/email + auto-billing: Coming Soon (company → bank → payment connection). Prices are owner-set in owner settings, never hard-coded.</p>'
+      +'<p class="meta">Agency white-label: each client sees your name, logo and colour — not Branleash. Switch client here to preview their brand on this device. Custom domain/email + auto-billing: Coming Soon. The full price is always shown before you pay.</p>'
       +'<div class="addrow"><input id="b18ClientName" placeholder="Client business name"><input id="b18ClientBrand" placeholder="Brand name they see">'
       +'<input id="b18ClientColor" type="color" value="#0a7d4f" aria-label="Client brand colour"><button type="button" class="tab" id="b18ClientAdd">➕ Add client</button></div>'
       +'<div id="b18ClientList"></div><p class="meta" id="b18ClientMsg"></p>');

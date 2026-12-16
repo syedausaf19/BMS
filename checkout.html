@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><script src="/theme.js?v=bms24"></script><link rel="manifest" href="/manifest.json?v=bmsv24"><link rel="icon" href="/favicon.ico?v=bmsv24" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v24"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v24"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v24">
+<head><script src="/theme.js?v=bms26"></script><link rel="manifest" href="/manifest.json?v=bmsv26"><link rel="icon" href="/favicon.ico?v=bmsv26" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v24"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v24"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v24">
 <meta charset="UTF-8">
 <meta name="description" content="Branleash BMS — Business Management System by HiFive Matrix: HRMS, accounting, inventory, POS, booking, payroll, support and branches, in your own language.">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#0a7d4f">
   
 <title>Checkout — BMS</title>
-<script src="/lang.js?v=bms24"></script>
+<script src="/lang.js?v=bms26"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
@@ -80,7 +80,7 @@ button:has(>img[src*="s2/favicons"]) img{width:20px!important;height:20px!import
 h1 img[src*="s2/favicons"],h3 img[src*="s2/favicons"],b img[src*="s2/favicons"]{vertical-align:-4px!important}
 label img[src*="s2/favicons"]{vertical-align:-3px!important}
 </style>
-<script src="/conn.js?v=bms24"></script><script src="/media.js?v=bms24"></script><script src="/world-channels.js?v=bms24"></script><script src="/bms.js?v=bms24"></script></head>
+<script src="/conn.js?v=bms26"></script><script src="/media.js?v=bms26"></script><script src="/world-channels.js?v=bms26"></script><script src="/bms.js?v=bms26"></script></head>
 <body>
 <div class="layout">
   <div class="sidebar">
@@ -135,7 +135,7 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
       <div class="row total"><span>Total due today</span><span>$0.00</span></div>
       <div class="note">
         🎁 <b>14-day free trial</b> — try BMS modules with limited features.<br>
-        💳 No card is charged today. Real card payment starts after the payment processor is connected .<br>
+        💳 No card is charged today. Card payment is Coming Soon .<br>
         💰 After trial, subscription is prepaid — full calculation is shown above and nothing is charged without your approval.
       </div>
       <br>
@@ -161,7 +161,7 @@ const KEY_ = "sb_publishable_X6wRW5Z4zvMg-bndKplOcA_s9CcRtIa"; // publishable ke
 const sb = (typeof supabase !== "undefined" && KEY_) ? supabase.createClient(URL_, KEY_) : null;
 
 const TIER_NAMES = { base: 'Base', advance: 'Advance', pro: 'Pro' };
-let prices = { base: null, advance: null, pro: null }; /* owner-set BMS package prices only */
+let prices = { base: 72, advance: 149, pro: 199 }; /* default package prices; a saved owner price overrides */
 let discount = 20;
 let promoOn = false, promoPct = 0, promoCode = '', couponApplied = false;
 let tier = 'base';
@@ -173,9 +173,9 @@ async function loadAll() {
   if (!session) { document.getElementById('msg').textContent = 'Please Sign In first to checkout.'; return; }
   const { data: s } = await sb.from('settings').select('key,value');
   (s || []).forEach(r => {
-    if (r.key === 'bms_pkg_base_price') prices.base = parseFloat(r.value) || null;
-    if (r.key === 'bms_pkg_advance_price') prices.advance = parseFloat(r.value) || null;
-    if (r.key === 'bms_pkg_pro_price') prices.pro = parseFloat(r.value) || null;
+    if (r.key === 'bms_pkg_base_price') prices.base = parseFloat(r.value) || 72;
+    if (r.key === 'bms_pkg_advance_price') prices.advance = parseFloat(r.value) || 149;
+    if (r.key === 'bms_pkg_pro_price') prices.pro = parseFloat(r.value) || 199;
     if (r.key === 'yearly_discount_percent') discount = Math.max(0, Math.min(90, parseFloat(r.value) || 20));
     if (r.key === 'promo_active') promoOn = (r.value === 'on');
     if (r.key === 'promo_discount_percent') promoPct = Math.max(0, Math.min(90, parseFloat(r.value) || 0));
@@ -250,7 +250,7 @@ async function confirmOrder() {
       _confirming = false; if (_btn) _btn.disabled = false; loadOrders(); return;
     }
     if (_pre) {
-      msg.textContent = 'Your 14-day BMS trial for this business is already used, so a new trial cannot start. Real card payment starts after the payment processor is connected  — please contact support to continue.';
+      msg.textContent = 'Your 14-day BMS trial for this business is already used, so a new trial cannot start. Card payment is Coming Soon  — please contact support to continue.';
       _confirming = false; if (_btn) _btn.disabled = false; loadOrders(); return;
     }
   } catch (_e) { /* table not connected yet: fall through to trial order (fail-soft) */ }
@@ -272,7 +272,7 @@ async function confirmOrder() {
       expires_at: new Date(_now.getTime() + 14 * 24 * 60 * 60 * 1000).toISOString(),
       updated_at: _now.toISOString()
     }, { onConflict: 'business_id,app' });
-    if (_subErr) console.warn('[Branleash] BMS subscription row not saved — run branleash-link-subscription-v1.sql once in Supabase.', _subErr);
+    if (_subErr) console.warn('[Branleash] BMS subscription row not saved.', _subErr);
   } catch (_e) { console.warn('[Branleash] BMS subscription row not saved (fail-soft, order still confirmed).', _e); }
   msg.textContent = '✅ Order confirmed! ' + (TIER_NAMES[tier] || 'Base') + ' (' + billing + ') — 14-day trial started.';
   loadOrders();
@@ -291,7 +291,7 @@ async function loadOrders() {
 
 loadAll();
 </script>
-<script src="/support.js?v=bms24"></script>
+<script src="/support.js?v=bms26"></script>
 <script>
 // PWA: register service worker + Install App button
 if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/sw.js").catch(function(){}); }
@@ -309,9 +309,9 @@ window.addEventListener("appinstalled", function(){ document.querySelectorAll("[
 <script>
 (function(){try{var a=document.querySelector('.sidebar a.active');if(a&&window.innerWidth<=760){a.scrollIntoView({block:'nearest',inline:'center'});}}catch(e){}})();
 </script>
-<script src="/bms15.js?v=bms24"></script>
-<script src="/bms18.js?v=bms24"></script><script src="branleash-hub.js?v=bms24" defer></script><script>
+<script src="/bms15.js?v=bms26"></script>
+<script src="/bms18.js?v=bms26"></script><script src="branleash-hub.js?v=bms26" defer></script><script>
 async function logout(){ await sb.auth.signOut(); window.location.href = "/index.html"; }
 </script>
-</body>
+<script src="/pro.js?v=bms26"></script></body>
 </html>

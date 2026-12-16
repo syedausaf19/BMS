@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><script src="/theme.js?v=bms24"></script><link rel="manifest" href="/manifest.json?v=bmsv24"><link rel="icon" href="/favicon.ico?v=bmsv24" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v24"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v24"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v24">
+<head><script src="/theme.js?v=bms26"></script><link rel="manifest" href="/manifest.json?v=bmsv26"><link rel="icon" href="/favicon.ico?v=bmsv26" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v24"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v24"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v24">
 <meta charset="utf-8">
 <meta name="description" content="Branleash BMS — Business Management System by HiFive Matrix: HRMS, accounting, inventory, POS, booking, payroll, support and branches, in your own language.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -91,7 +91,7 @@ button:has(>img[src*="s2/favicons"]) img{width:20px!important;height:20px!import
 h1 img[src*="s2/favicons"],h3 img[src*="s2/favicons"],b img[src*="s2/favicons"]{vertical-align:-4px!important}
 label img[src*="s2/favicons"]{vertical-align:-3px!important}
 </style>
-<script src="/conn.js?v=bms24"></script><script src="/media.js?v=bms24"></script><script src="/world-channels.js?v=bms24"></script><script src="/bms.js?v=bms24"></script></head>
+<script src="/conn.js?v=bms26"></script><script src="/media.js?v=bms26"></script><script src="/world-channels.js?v=bms26"></script><script src="/bms.js?v=bms26"></script></head>
 <body><div data-identity-banner style="background:#0b3d5c;color:#fff;padding:10px 16px;font:600 15px system-ui,sans-serif;text-align:center" data-i18n="bms_identity_banner">🏢 BMS = inside your business: 🧑‍💼 staff · 🧮 accounts · 📦 stock · 🛒 POS · 📅 bookings &nbsp;|&nbsp; 🤝 Customer follow-up &amp; pipeline = CMS</div>
 
 <div class="topbar">
@@ -233,7 +233,7 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
   <h2>Simple Pricing</h2>
   <p class="sub">One clear price. No hidden charges. Package prices are shown on the Plans page.</p>
   <div class="pricebox">
-    <div class="bigprice" id="priceText">See Plans</div>
+    <div class="bigprice" id="priceText"><span style="display:block;font-size:30px;line-height:1.5">Base $72<span style="font-size:16px;">/month</span></span><span style="display:block;font-size:30px;line-height:1.5">Advance $149<span style="font-size:16px;">/month</span></span><span style="display:block;font-size:30px;line-height:1.5">Pro $199<span style="font-size:16px;">/month</span></span></div>
     <p>Yearly plan available with discount</p>
     <ul>
       <li>✅ Inventory, sales & invoices</li>
@@ -270,7 +270,7 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
   <h2>Frequently Asked Questions</h2>
   <p class="sub">Quick answers to common questions.</p>
   <details><summary>How much does it cost?</summary><p>Package prices are shown on the Plans page. You always see the full calculation before any charge, and nothing is charged without your approval.</p></details>
-  <details><summary>How does the free trial work?</summary><p>14 days with limited features. No card is charged today — real card payment starts after the payment processor is connected.</p></details>
+  <details><summary>How does the free trial work?</summary><p>14 days with limited features. No card is charged today — card payment is Coming Soon.</p></details>
   <details><summary>Where do customer follow-ups live?</summary><p>In CMS (Customer Management). BMS runs the inside of your business — staff, stock, accounts, POS and bookings — so the same work is never done in two places.</p></details>
   <details><summary>Where do campaigns and social posting live?</summary><p>In SCMS (Social &amp; Marketing). Content creation lives in SCCMS. BMS links with all of them through the Branleash Hub — one account, one business.</p></details>
   <details><summary>Can I cancel anytime?</summary><p>Yes. Pause or cancel anytime and pay only for the usage you actually used.</p></details>
@@ -310,8 +310,8 @@ async function loadHome(){
     const _map = {}; (data || []).forEach(r => _map[r.key] = r.value);
     let _hidden = []; try { _hidden = JSON.parse(_map["hidden_items"] || "[]"); } catch(e) {}
     const _packs = [["Base","bms_pkg_base_price"],["Advance","bms_pkg_advance_price"],["Pro","bms_pkg_pro_price"]];
-    const _shown = _packs.filter(p => !_hidden.includes(p[0].toLowerCase()) && parseFloat(_map[p[1]]) > 0);
-    if (_shown.length) document.getElementById("priceText").innerHTML = _shown.map(p => '<span style="display:block;font-size:30px;line-height:1.5">' + p[0] + " $" + String(parseFloat(_map[p[1]])).replace(/[^0-9.]/g,"") + '<span style="font-size:16px;">/month</span></span>').join("");
+    const _shown = _packs.filter(p => !_hidden.includes(p[0].toLowerCase())).map(p => [p[0], parseFloat(_map[p[1]]) > 0 ? _map[p[1]] : ({Base:72,Advance:149,Pro:199}[p[0]])]);
+    if (_shown.length) document.getElementById("priceText").innerHTML = _shown.map(p => '<span style="display:block;font-size:30px;line-height:1.5">' + p[0] + " $" + String(parseFloat(p[1])).replace(/[^0-9.]/g,"") + '<span style="font-size:16px;">/month</span></span>').join("");
   } catch(e) {}
   try {
     const { data: reviews } = await sb.from("reviews").select("*").eq("approved", true).order("created_at", { ascending:false }).limit(6);
@@ -327,7 +327,7 @@ loadHome();
 // If user arrived from an email verification link, finish sign-in on the login page
 if (location.hash.indexOf("access_token") >= 0) { window.location.href = "/login.html" + location.hash; }
 </script>
-<script src="/support.js?v=bms24"></script>
+<script src="/support.js?v=bms26"></script>
 <script>
 // PWA: register service worker + Install App button
 if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/sw.js").catch(function(){}); }
@@ -347,7 +347,7 @@ if (/iphone|ipad|ipod/i.test(navigator.userAgent) && !window.matchMedia("(displa
 }
 window.addEventListener("appinstalled", function(){ document.querySelectorAll("[data-install-btn]").forEach(function(b){ b.style.display = "none"; }); });
 </script>
-<script src="lang.js?v=bms24"></script>
-<p style="text-align:center;color:#555;font-weight:bold;padding:16px;">Business, On Your Command.</p><script src="/bms15.js?v=bms24"></script>
-<script src="/bms18.js?v=bms24"></script><script src="branleash-hub.js?v=bms24" defer></script></body>
+<script src="lang.js?v=bms26"></script>
+<p style="text-align:center;color:#555;font-weight:bold;padding:16px;">Business, On Your Command.</p><script src="/bms15.js?v=bms26"></script>
+<script src="/bms18.js?v=bms26"></script><script src="branleash-hub.js?v=bms26" defer></script><script src="/pro.js?v=bms26"></script></body>
 </html>

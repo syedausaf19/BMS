@@ -89,7 +89,7 @@
       "<p>Total debits <b>" + M(totD) + "</b> = Total credits <b>" + M(totD) + "</b> ✅ balanced</p>" +
       '<div class="addrow"><button type="button" class="tab" id="b17JournalCsv">⬇️ Export journal (CSV)</button></div>' +
       "<h3>🧾 Tax summary (GST / VAT / Sales Tax collected)</h3>" +
-      '<p class="meta">Tax you collected on invoices, month by month — for your FBR / tax filing preparation. Direct FBR e-invoicing: Coming Soon (company registration + FBR approval).</p>' +
+      '<p class="meta">Tax you collected on invoices, month by month — for your FBR / tax filing preparation. Direct FBR e-invoicing: Coming Soon.</p>' +
       tbl(["Month", "Sales", "Tax collected"], taxBody, "No taxed sales yet.") +
       "<h3>🏦 Bank reconciliation (manual, today)</h3>" +
       '<p class="meta">Step 1: download your bank statement CSV. Step 2: choose it here. Step 3: BMS matches amounts against your invoices/expenses and shows matched vs unmatched. Automatic bank feed: Coming Soon.</p>' +

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://knobvpnvbvdgogkmldby.supabase.co" crossorigin><script src="/theme.js?v=bms24"></script><link rel="manifest" href="/manifest.json?v=bmsv24"><link rel="icon" href="/favicon.ico?v=bmsv24" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v24"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v24"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v24">
+<html lang="en"><head><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://knobvpnvbvdgogkmldby.supabase.co" crossorigin><script src="/theme.js?v=bms26"></script><link rel="manifest" href="/manifest.json?v=bmsv26"><link rel="icon" href="/favicon.ico?v=bmsv26" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v24"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v24"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v24">
 <meta charset="utf-8"><meta name="description" content="Branleash BMS — Business Management System by HiFive Matrix: HRMS, accounting, inventory, POS, booking, payroll, support and branches, in your own language.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0a7d4f">
@@ -22,7 +22,7 @@
 input,select,textarea{font-family:Arial,sans-serif}
 @media(max-width:760px){.sidebar{position:fixed;bottom:0;left:0;right:0;width:auto;flex-direction:row;overflow-x:auto;padding:8px;z-index:50}
 .sidebar .brand,.sidebar .brandsub,.logout{display:none}.sidebar a{white-space:nowrap;padding:9px 11px}
-.main{padding:16px 14px 90px}}</style><script src="/conn.js?v=bms24"></script><script src="/media.js?v=bms24"></script><script src="/world-channels.js?v=bms24"></script><script src="/bms.js?v=bms24"></script></head>
+.main{padding:16px 14px 90px}}</style><script src="/conn.js?v=bms26"></script><script src="/media.js?v=bms26"></script><script src="/world-channels.js?v=bms26"></script><script src="/bms.js?v=bms26"></script></head>
 <body><div class="layout"><div class="sidebar">
 <div class="brand">🌿 Branleash</div>
 <div class="brandsub">BMS · Business Management<br>Business, On Your Command.</div>
@@ -73,26 +73,26 @@ input,select,textarea{font-family:Arial,sans-serif}
 <p><span class="pricebadge">Price: shown before checkout</span></p></label>
 <label class="card" style="cursor:pointer"><input type="radio" name="licType" value="agency">
 <h4>🎨 Agency White-Label</h4><p class="meta">Sell under <b>your own brand</b> to your clients. You pay a licence fee; your clients see your name, logo and colour — not Branleash.</p>
-<p><span class="pricebadge">Licence fee: set by owner in Branleash</span></p></label>
+<p><span class="pricebadge">Licence fee: shown before checkout</span></p></label>
 </div>
 
 <div id="licTierBox" style="display:none"><h4>🏢 Agency client tier</h4>
 <div class="addrow"><select id="licTier" aria-label="Agency tier">
-<option value="starter">Agency Starter — up to 10 clients (owner-set placeholder)</option>
-<option value="growth">Agency Growth — up to 25 clients (owner-set placeholder)</option>
-<option value="pro">Agency Pro — up to 100 clients (owner-set placeholder)</option>
+<option value="starter">Agency Starter — up to 10 clients </option>
+<option value="growth">Agency Growth — up to 25 clients </option>
+<option value="pro">Agency Pro — up to 100 clients </option>
 </select></div>
-<p class="meta">Client limits above are owner-set placeholders and can be changed by the owner in the Branleash — they are not hard-coded prices or final commercial terms.</p></div>
+<p class="meta">Client limits above are shown in full before you pay and can change for future purchases.</p></div>
 
 <h4>🗓️ Period &amp; calculation</h4>
 <div class="addrow"><select id="licPeriod" aria-label="Billing period">
-<option value="monthly">Monthly</option><option value="yearly">Yearly (owner-set discount in Branleash)</option>
+<option value="monthly">Monthly</option><option value="yearly">Yearly (discount shown before you pay)</option>
 </select>
 <input id="licBiz" placeholder="Business / agency name"></div>
 <div id="licCalc" style="line-height:2"></div>
 <label class="meta" style="display:block;margin:10px 0"><input type="checkbox" id="licApprove">
-✅ I have seen the full calculation above and I approve. I understand checkout is <b>no-charge today</b> today — no card is charged,
-and real payment + server enforcement start in the coming soon.</label>
+✅ I have seen the full calculation above and I approve. I understand checkout is <b>no-charge today</b> — no card is charged,
+and card payment is Coming Soon.</label>
 <p><button type="button" class="mainbtn" id="licTrial">🎁 Start 14-day free trial</button>
 <button type="button" class="mainbtn" id="licConfirm" disabled>✅ Confirm licence (no-charge today)</button></p>
 <p class="meta" id="licMsg"></p></div>
@@ -167,8 +167,8 @@ function renderCurrent(){
   if(!lic||!lic.id){el.innerHTML="🎫 No licence chosen on this device yet. Choose a licence type below — the calculation is shown before you approve anything.";return;}
   var clients=lsGet("bms15_clients",[]);
   el.innerHTML="🎫 Licence ID: <b>"+esc(lic.id)+"</b><br>🧭 Type: <b>"+esc(lic.typeLabel||TYPES[lic.type]||lic.type)+"</b>"+
-   (lic.tierLabel?" · "+esc(lic.tierLabel)+" (up to "+esc(lic.clientLimit)+" clients, owner-set placeholder)":"")+
-   "<br>📌 Status: <b>"+esc(licStatus(lic))+"</b>"+(lic.testMode?' <span class="soon">Test mode — real payment: coming soon</span>':"")+
+   (lic.tierLabel?" · "+esc(lic.tierLabel)+" (up to "+esc(lic.clientLimit)+" clients)":"")+
+   "<br>📌 Status: <b>"+esc(licStatus(lic))+"</b>"+(lic.testMode?' <span class="soon">Card payment: Coming Soon</span>':"")+
    "<br>🗓️ Start: <b>"+esc(lic.start||"—")+"</b> · Expiry: <b>"+esc(lic.expiry||"—")+"</b> · Period: "+esc(lic.period||"—")+
    "<br>🏢 Business / agency: <b>"+esc(lic.business||"—")+"</b> · 👥 Team: <b>Unlimited</b>"+
    (lic.type==="agency"?"<br>🔀 Clients on this device: <b>"+clients.length+" / "+esc(lic.clientLimit)+"</b>":"")+
@@ -179,11 +179,11 @@ function renderCalc(){
   document.getElementById("licTierBox").style.display=type==="agency"?"":"none";
   document.getElementById("licCalc").innerHTML=
    "🧮 <b>Full calculation before approval</b><br>Licence: <b>"+esc(TYPES[type])+"</b>"+
-   (type==="agency"?"<br>Tier: <b>"+esc(tier.label)+"</b> — up to <b>"+tier.limit+" clients</b> (owner-set placeholder)":"")+
+   (type==="agency"?"<br>Tier: <b>"+esc(tier.label)+"</b> — up to <b>"+tier.limit+" clients</b> ":"")+
    "<br>Period: <b>"+esc(period)+"</b> · 👥 Team: <b>Unlimited, included</b>"+
    "<br>🤖 Branleash AI: <b>Included (complementary)</b> — no separate AI subscription"+
    "<br>💳 Licence price: <b>shown on the Plans page</b> — can change anytime in the software"+
-   "<br>🧪 Due today (no-charge today): <b>0 charged</b> — no card is charged until the payment processor is connected"+
+   "<br>🧪 Due today (no-charge today): <b>0 charged</b> — no card is charged today"+
    "<br><span class=\"meta\">One subscription = one business"+(type==="agency"?" (agency licence covers your client tier above)":"")+". Change or cancel anytime after real billing connects.</span>";
 }
 document.querySelectorAll('input[name="licType"]').forEach(function(r){r.onchange=renderCalc;});
@@ -216,7 +216,7 @@ document.getElementById("licConfirm").onclick=async function(){
   var ok=await BMS.confirmCalc("🎫 Confirm licence — calculation",
     "Licence: <b>"+esc(TYPES[type])+"</b> · Period: <b>"+esc(period)+"</b>"+
     "<br>Price: <b>set by owner in Branleash</b><br>Due today (no-charge today): <b>0 charged</b>"+
-    "<br>Real payment + server enforcement: coming soon (company → bank → payment).","Confirm (no-charge today)");
+    "<br>Card payment: Coming Soon.","Confirm (no-charge today)");
   if(!ok)return;
   var lic=saveLicence("Active",addMonths(BMS.today(),period==="yearly"?12:1),period);
   document.getElementById("licMsg").textContent="✅ Licence saved (no-charge today): "+lic.id+" · "+lic.typeLabel+" · until "+lic.expiry+". No card was charged.";
@@ -271,7 +271,7 @@ function renderClients(){
   var lic=lsGet("bms15_licence",null);
   var limit=lic&&lic.type==="agency"?lic.clientLimit:0;
   document.getElementById("clList").innerHTML=list.length
-   ?'<p class="meta">'+list.length+" client(s)"+(limit?" · tier limit "+limit+" (owner-set placeholder)":"")+"</p>"+
+   ?'<p class="meta">'+list.length+" client(s)"+(limit?" · tier limit "+limit+" ":"")+"</p>"+
     list.map(function(c,i){
       return '<div class="card" style="margin:8px 0;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center">'+
        "<span>🏢 <b>"+esc(c.name)+"</b>"+(c.city?' <span class="meta">· '+esc(c.city)+"</span>":"")+
@@ -299,7 +299,7 @@ document.getElementById("clAdd").onclick=function(){
     document.getElementById("clMsg").textContent="⚠️ This client is already in your list.";return;}
   var lic=lsGet("bms15_licence",null);
   if(lic&&lic.type==="agency"&&lic.clientLimit&&list.length>=lic.clientLimit){
-    document.getElementById("clMsg").textContent="🔒 Client limit reached for your tier ("+lic.clientLimit+", owner-set placeholder). Choose a higher tier above.";return;}
+    document.getElementById("clMsg").textContent="🔒 Client limit reached for your tier ("+lic.clientLimit+"). Choose a higher tier above.";return;}
   list.push({name:name,city:val("clCity").trim(),added:BMS.today()});
   lsSet("bms15_clients",list);
   document.getElementById("clName").value="";document.getElementById("clCity").value="";
@@ -310,5 +310,5 @@ renderCurrent();renderCalc();loadWl();renderClients();
 
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(function(){});}</script>
-<script src="/lang.js?v=bms24"></script><script src="/support.js?v=bms24"></script><script src="/bms15.js?v=bms24"></script>
-<script src="/bms18.js?v=bms24"></script><script src="branleash-hub.js?v=bms24" defer></script></body></html>
+<script src="/lang.js?v=bms26"></script><script src="/support.js?v=bms26"></script><script src="/bms15.js?v=bms26"></script>
+<script src="/bms18.js?v=bms26"></script><script src="branleash-hub.js?v=bms26" defer></script><script src="/pro.js?v=bms26"></script></body></html>
