@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://knobvpnvbvdgogkmldby.supabase.co" crossorigin><script src="/theme.js?v=bms26"></script><link rel="manifest" href="/manifest.json?v=bmsv26"><link rel="icon" href="/favicon.ico?v=bmsv26" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v24"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v24"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v24"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://knobvpnvbvdgogkmldby.supabase.co" crossorigin><script src="/theme.js?v=bms27"></script><link rel="manifest" href="/manifest.json?v=bmsv27"><link rel="icon" href="/favicon.ico?v=bmsv27" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v24"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v24"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v24"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Branleash Hub — All Softwares Linked</title>
 <style>body{font-family:system-ui;margin:0;background:var(--bms-bg1,#f2f7f4);color:#14201a}main{max-width:980px;margin:auto;padding:22px}
 .hero{background:linear-gradient(135deg,var(--bms-button,#0a7d4f),#0b4f3a);color:#fff;border-radius:20px;padding:26px} .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin:16px 0}
@@ -28,7 +28,7 @@ button{background:var(--bms-button,#0a7d4f);color:#fff;border:0;border-radius:11
 <section class="panel"><h2>Handoffs for my business</h2><button type="button" id="load">Load handoffs</button>
 <div id="list"><p><small>Sign in with your Branleash account, then load. Handoffs appear here after sign-in.</small></p></div></section>
 </main>
-<script src="/bms18.js?v=bms26"></script><script src="branleash-hub.js?v=bms26"></script>
+<script src="/bms18.js?v=bms27"></script><script src="branleash-hub.js?v=bms27"></script>
 <script>
 var $=function(id){return document.getElementById(id)};var esc=function(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");};
 $("send").onclick=async function(){var btn=this;if(btn.disabled)return;btn.disabled=true;try{if(!$("ok").checked)throw new Error("Tick approval first.");if(!$("title").value.trim())throw new Error("Write a title.");$("msg").textContent="Sending…";await BranleashHub.send($("to").value,$("title").value.trim(),$("detail").value.trim());$("msg").textContent="✅ Handoff sent to "+$("to").value+". Open that software → Hub to see it.";load();}catch(e){$("msg").textContent="⚠ "+e.message;}finally{btn.disabled=false;}};
@@ -37,4 +37,4 @@ $("list").innerHTML=rows.map(function(r){return '<div class="row"><b>'+esc(r.fro
 document.querySelectorAll("#list button").forEach(function(b){b.onclick=async function(){if(b.disabled)return;b.disabled=true;try{await BranleashHub.setStatus(b.dataset.id,b.dataset.s);load();}catch(e){b.disabled=false;$("list").insertAdjacentHTML("afterbegin","<p>⚠ "+esc(e.message)+"</p>");}};});
 }catch(e){$("list").innerHTML="⚠ "+esc(e.message);}}
 $("load").onclick=load;
-</script><script>if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(function(){});}</script><script src="/lang.js?v=bms26"></script><script src="/pro.js?v=bms26"></script></body></html>
+</script><script>if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(function(){});}</script><script src="/lang.js?v=bms27"></script><script src="/pro.js?v=bms27"></script></body></html>

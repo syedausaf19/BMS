@@ -57,8 +57,8 @@ function draw(){$('docs').innerHTML=docs.map(function(d,i){return '<div class="i
 function signDoc(){if(!$('dt').value.trim()||!$('sn').value.trim()){msg('Title / Signer name');return}
 docs.push({title:$('dt').value.trim(),doc:$('dc').value,signer:$('sn').value.trim(),date:new Date().toISOString(),sig:pad.toDataURL()});
 save('bl_esign',docs);draw();msg('Saved.')}
-function dlDoc(i){var d=docs[i];download('signed-document.html','<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+esc(d.title)+'</title></head><body style="font-family:Arial;padding:32px"><h1>'+esc(d.title)+'</h1><p>'+esc(d.doc)+'</p><p><b>'+esc(d.signer)+'</b> · '+esc(d.date)+'</p><img src="'+d.sig+'" style="max-width:320px"><script src="/pro.js?v=bms26"></script></body></html>')}
+function dlDoc(i){var d=docs[i];download('signed-document.html','<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+esc(d.title)+'</title></head><body style="font-family:Arial;padding:32px"><h1>'+esc(d.title)+'</h1><p>'+esc(d.doc)+'</p><p><b>'+esc(d.signer)+'</b> · '+esc(d.date)+'</p><img src="'+d.sig+'" style="max-width:320px"><script src="/pro.js?v=bms27"></script></body></html>')}
 function delDoc(i){docs.splice(i,1);save('bl_esign',docs);draw()}
 draw();
 
-</script><script src="/lang.js?v=bms26"></script><script src="/theme.js?v=bms26"></script><script src="branleash-hub.js?v=bms26"></script></body></html>
+</script><script src="/lang.js?v=bms27"></script><script src="/theme.js?v=bms27"></script><script src="branleash-hub.js?v=bms27"></script></body></html>
