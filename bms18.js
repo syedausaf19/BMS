@@ -637,7 +637,7 @@
    mode used to inherit near-white body text onto pale yellow/green), muted
    text is readable in both themes, checklist links stay clearly visible. */
 (function(){try{
-  var dark=false; try{dark=localStorage.getItem("lm_dark")==="1";}catch(e){}
+  var dark=document.documentElement.dataset.theme==="dark";
   var css=[
     '[style*="#fff3cd"],[style*="#fff8e1"]{color:#4a3800!important}',
     '[style*="#fff3cd"] a,[style*="#fff8e1"] a{color:#7a4d00!important;text-decoration:underline}',

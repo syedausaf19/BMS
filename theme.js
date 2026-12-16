@@ -1,4 +1,4 @@
-/* Branleash BMS v16 — ONE shared theme for EVERY page.
+/* Branleash BMS v31 — ONE shared theme for EVERY page.
    Loaded synchronously as the first script in <head> on all 42 pages, so the
    owner-selected theme is applied before first paint (no flash, no page left
    on the old colours). Source of truth: localStorage "lm_theme" (same key as
@@ -8,6 +8,18 @@
    dark-on-light, never hard-fixed. */
 (function () {
   "use strict";
+  /* v30 contrast: adopt the theme on EVERY page before first paint.
+     Explicit choice wins (lm_dark 1=dark, 0=light); with no choice the
+     device light/dark preference is adopted. audit-fix.css keys its
+     dark surfaces off html[data-theme="dark"]; dark surface = white
+     text, light surface = dark text, never mixed. */
+  try {
+    var __lmDark = localStorage.getItem("lm_dark");
+    var __dark = __lmDark === "1" ? true : __lmDark === "0" ? false
+      : !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    document.documentElement.dataset.theme = __dark ? "dark" : "light";
+    document.documentElement.classList.toggle("bms-dark", __dark);
+  } catch (e) { document.documentElement.dataset.theme = "light"; }
   var DEF = { color: "#0a7d4f", sidebar: "#0a7d4f", button: "#0a7d4f", heading: "#0a7d4f", bg1: "#f2f7f4", bg2: "#f2f7f4", card: "#ffffff", style: "matte" };
   function lum(h) {
     try {
@@ -18,8 +30,41 @@
       return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
     } catch (e) { return 0; }
   }
-  function on(h) { return lum(h) > 0.20 ? "#1a1a1a" : "#ffffff"; }        /* text ON a coloured surface */
-  function ink(h) { return lum(h) > 0.18 ? "#065f3c" : h; }               /* coloured text on a light surface */
+  function rgb(h) {
+    h = String(h).replace("#", "");
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    return [parseInt(h.substr(0, 2), 16) || 0, parseInt(h.substr(2, 2), 16) || 0,
+            parseInt(h.substr(4, 2), 16) || 0];
+  }
+  function hex(c) {
+    return "#" + c.map(function (v) {
+      return Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0");
+    }).join("");
+  }
+  function shade(h, f) { return hex(rgb(h).map(function (v) { return v * (1 - f); })); }
+  function tint(h, f) { return hex(rgb(h).map(function (v) { return v + (255 - v) * f; })); }
+  /* Gradient ends that keep the picked text colour at 4.5:1 on BOTH ends:
+     white text -> darken both ends; dark text -> lighten the deep end. */
+  function grad(h) {
+    return on(h) === "#ffffff"
+      ? { deep: shade(h, 0.38), end: shade(h, 0.15) }
+      : { deep: tint(h, 0.28), end: h };
+  }
+  function contrast(a, b) {
+    var la = lum(a), lb = lum(b);
+    return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+  }
+  /* v31: text ON an owner colour is whichever of white / near-black gives
+     the higher WCAG contrast — a light owner colour gets dark text, a dark
+     one white text, never a fixed guess. */
+  function on(h) { return contrast(h, "#ffffff") >= contrast(h, "#14201a") ? "#ffffff" : "#14201a"; }
+  /* v31: owner colour as text on a light surface keeps its own hue and is
+     darkened only until it reaches 4.5:1 on white (no green fallback). */
+  function ink(h) {
+    var c = h, i = 0;
+    while (contrast(c, "#ffffff") < 4.5 && i < 16) { c = shade(c, 0.14); i++; }
+    return c;
+  }
   function valid(h) { return /^#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$/.test(String(h || "")); }
   function pick(t, k) { return valid(t && t[k]) ? t[k] : DEF[k]; }
 
@@ -29,14 +74,20 @@
     var bodyInk = lum(bg1) > 0.25 ? "#1c2b24" : "#f2f7f4";
     var cardInk = lum(card) > 0.25 ? "#1c2b24" : "#f2f7f4";
     var muted = lum(card) > 0.25 ? "#5a6b62" : "#c9d8cf";
-    var s = ":root{--bms-color:" + c + ";--bms-sidebar:" + side + ";--bms-button:" + btn + ";--bms-heading:" + head + ";--bms-bg1:" + bg1 + ";--bms-bg2:" + bg2 + ";--bms-card:" + card + ";--bms-on-button:" + on(btn) + ";--bms-on-sidebar:" + on(side) + "}"
+    var s = ":root{--bms-color:" + c + ";--bms-sidebar:" + side + ";--bms-button:" + btn + ";--bms-heading:" + head + ";--bms-bg1:" + bg1 + ";--bms-bg2:" + bg2 + ";--bms-card:" + card + ";--bms-on-button:" + on(btn) + ";--bms-on-sidebar:" + on(side)
+      + ";--bms-sidebar-deep:" + grad(side).deep + ";--bms-sidebar-end:" + grad(side).end
+      + ";--bms-color-deep:" + grad(c).deep + ";--bms-color-end:" + grad(c).end
+      + ";--bms-on-color:" + on(c) + ";--bms-heading-ink:" + ink(head)
+      + ";--bms-button-ink:" + ink(btn) + ";--bms-sidebar-ink:" + ink(side)
+      + ";--bms-card-ink:" + cardInk + ";--bms-body-ink:" + bodyInk
+      + ";--bms-muted-ink:" + muted + "}"
       /* page background + base text, every page incl. stubs/hub/bio/status/terms */
       + "body{background:linear-gradient(135deg," + bg1 + "," + bg2 + " 60%," + bg1 + ")!important;color:" + bodyInk + "!important}"
       /* sidebar */
-      + ".sidebar{background:" + side + "!important;color:" + on(side) + "!important}"
+      + ".sidebar{background:linear-gradient(180deg," + grad(side).deep + "," + grad(side).end + ")!important;color:" + on(side) + "!important}"
       + ".sidebar a,.sidebar .brand,.sidebar .brandsub{color:" + on(side) + "!important}"
       + ".sidebar a:hover{background:rgba(127,127,127,.25)!important}"
-      + ".sidebar a.active{background:" + card + "!important;color:" + ink(side) + "!important}"
+      + ".sidebar a.active,.sidebar a.on{background:" + card + "!important;color:" + ink(side) + "!important}"
       + ".logout{background:transparent!important;color:" + on(side) + "!important;border-color:" + on(side) + "!important}"
       /* topbar: public pages keep their coloured bar; app pages (inside .layout) stay transparent like Licence */
       + ".topbar{background:" + side + "!important;color:" + on(side) + "!important}"
@@ -52,7 +103,7 @@
       + ".card,.panel,.stat,.campaign,.modal,.logo-card,#bhPanel,.sb-panel,#bhLock>div,#bmsCalcWrap>div{background:" + card + "!important;color:" + cardInk + "!important}"
       + ".card h1,.card h2,.card h3,.card h4,.panel h1,.panel h2,.panel h3,.modal h3{color:" + ink(head) + "!important}"
       + ".stat{border-top:4px solid " + btn + "!important}.stat b{color:" + ink(btn) + "!important}.stat span,.meta,small{color:" + muted + "!important}"
-      + ".hero,.cta{background:linear-gradient(135deg," + c + "," + side + ")!important;color:" + on(c) + "!important}"
+      + ".hero,.cta{background:linear-gradient(135deg," + grad(c).deep + "," + grad(side).end + ")!important;color:" + on(c) + "!important}"
       + ".hero h1,.hero h2,.hero h3,.cta h1,.cta h2,.cta h3,.hero p,.cta p{color:" + on(c) + "!important}"
       /* primary buttons (blanket, then secondary/semantic overrides below) */
       + "button,.btn,.mainbtn,.cmdbtn,.actions a,.linkbtn,.svc a.btn,.btn.green,.stepnum,#bhBtn,.sb-btn,.sb-head,.sb-user{background:" + btn + "!important;color:" + on(btn) + "!important;border-color:" + btn + "!important}"
@@ -144,7 +195,7 @@
 (function () {
   "use strict";
   try {
-    if (localStorage.getItem("lm_dark") === "1") {
+    if (document.documentElement.dataset.theme === "dark") {
       var dst = document.createElement("style"); dst.id = "bms-dark";
       dst.textContent = "body{background:#12181a!important;color:#e8ecec!important}.panel,.card,.stat,.svc,.plan,.biz,.order,.cartrow,.review,.modal,.logo-card{background:#1c2426!important;color:#e8ecec!important;border-color:#33403f!important}input,select,textarea{background:#232d2f!important;color:#e8ecec!important;border-color:#3a4744!important}p,span,li,td,th,label{color:inherit}.empty,.meta{color:#9fb3ae!important}.tab,.tabs button,.styleBtn{background:#1c2426!important}";
       (document.head || document.documentElement).appendChild(dst);
@@ -257,7 +308,7 @@ if(typeof window.setLang!=="function"){window.setLang=function(l){try{localStora
 function signedIn(){try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&/^sb-.*-auth-token$/.test(k)){var v=localStorage.getItem(k)||"";if(v.indexOf("access_token")>-1)return true;}}}catch(e){}return false;}
 function css(){
  if(document.getElementById("bl-click-fix"))return;
- var dark=false;try{dark=localStorage.getItem("lm_dark")==="1";}catch(e){}
+ var dark=document.documentElement.dataset.theme==="dark";
  var ink=dark?"#eef4f0":"#14201a",muted=dark?"#c9d8cf":"#43564c",card=dark?"#1c2426":"#ffffff";
  var s=document.createElement("style");s.id="bl-click-fix";
  s.textContent=[
@@ -266,27 +317,27 @@ function css(){
   (dark?"body{background:#12181a!important;color:#eef4f0!important}":"body{color:#14201a!important}"),
   ".wrap,.box{color:"+ink+"!important}",
  /* public header: dark bar, white text, wraps instead of overflowing */
- "body>.topbar{background:linear-gradient(90deg,#043d27,#0a7d4f)!important;color:#fff!important;flex-wrap:wrap!important;max-width:100vw;box-sizing:border-box}",
- "body>.topbar a,body>.topbar .logo,body>.topbar>div:first-child{color:#fff!important}",
+ "body>.topbar{background:linear-gradient(90deg,var(--bms-sidebar-deep,#043d27),var(--bms-sidebar-end,#065f3c))!important;color:var(--bms-on-sidebar,#fff)!important;flex-wrap:wrap!important;max-width:100vw;box-sizing:border-box}",
+ "body>.topbar a,body>.topbar .logo,body>.topbar>div:first-child{color:var(--bms-on-sidebar,#fff)!important}",
  "body>.topbar nav{display:flex;flex-wrap:wrap;gap:2px 4px;justify-content:center;min-width:0}",
  "body>.topbar select{background:#fff!important;color:#14201a!important;max-width:170px}",
  /* inner header: transparent, dark heading (never white-on-white) */
  ".layout .topbar,.main>.topbar{background:transparent!important;color:"+ink+"!important;box-shadow:none!important;flex-wrap:wrap!important}",
- ".layout .topbar h1,.layout .topbar h2,.layout .topbar h3,.main>h1,.main h1{color:"+(dark?"#eef4f0":"#065f3c")+"!important}",
+ ".layout .topbar h1,.layout .topbar h2,.layout .topbar h3,.main>h1,.main h1{color:"+(dark?"#eef4f0":"var(--bms-heading-ink,#065f3c)")+"!important}",
  ".layout .topbar select,.main select{background:"+card+"!important;color:"+ink+"!important}",
  /* main column + cards: readable text on their own surface */
  ".main{background:transparent!important;color:"+ink+"!important;min-width:0}",
  ".panel,.card,.stat,.campaign,.review,.pricebox,.svc,.plan,.details,details{background:"+card+"!important;color:"+ink+"!important}",
  ".panel p,.panel li,.card p,.card li,.stat span,.meta,.sub,.empty{color:"+muted+"!important}",
- "h1,h2,h3,h4,summary{color:"+(dark?"#eef4f0":"#065f3c")+"!important}",
-  "body>.topbar h1,body>.topbar h2,body>.topbar h3,.sidebar h1,.sidebar h2,.sidebar h3,.bl-public-bar h1,.bl-public-bar h2{color:#fff!important}",
-  ".hero,.cta{background:linear-gradient(135deg,#043d27,#065f3c)!important;color:#fff!important}",
-  ".price,.bigprice,.plan-price,.stat b{color:"+(dark?"#7ee2b8":"#065f3c")+"!important}",
- ".hero h1,.hero h2,.hero p,.cta h1,.cta h2,.cta p,.video h3,.video p{color:#fff!important}",
- /* sidebar: always dark surface with white text */
- ".sidebar{background:linear-gradient(180deg,#043d27,#065f3c)!important;color:#fff!important}",
- ".sidebar a,.sidebar .brand,.sidebar .brandsub,.sidebar .logout{color:#fff!important}",
- ".sidebar a.active{background:#fff!important;color:#065f3c!important}",
+ "h1,h2,h3,h4,summary{color:"+(dark?"#eef4f0":"var(--bms-heading-ink,#065f3c)")+"!important}",
+  "body>.topbar h1,body>.topbar h2,body>.topbar h3,.sidebar h1,.sidebar h2,.sidebar h3,.bl-public-bar h1,.bl-public-bar h2{color:var(--bms-on-sidebar,#fff)!important}",
+  ".hero,.cta{background:linear-gradient(135deg,var(--bms-color-deep,#043d27),var(--bms-color-end,#065f3c))!important;color:var(--bms-on-color,#fff)!important}",
+  ".price,.bigprice,.plan-price,.stat b{color:"+(dark?"#7ee2b8":"var(--bms-heading-ink,#065f3c)")+"!important}",
+ ".hero h1,.hero h2,.hero p,.cta h1,.cta h2,.cta p,.video h3,.video p{color:var(--bms-on-color,#fff)!important}",
+ /* v31 sidebar: owner colour surface, contrast-picked text (never hard green) */
+ ".sidebar{background:linear-gradient(180deg,var(--bms-sidebar-deep,#043d27),var(--bms-sidebar-end,#065f3c))!important;color:var(--bms-on-sidebar,#fff)!important}",
+ ".sidebar a,.sidebar .brand,.sidebar .brandsub,.sidebar .logout{color:var(--bms-on-sidebar,#fff)!important}",
+ ".sidebar a.active,.sidebar a.on{background:var(--bms-card,#fff)!important;color:var(--bms-sidebar-ink,#065f3c)!important}",
  /* floating stack: support 18, hub 76, guide bar clear of both */
  "#bhBtn{bottom:76px!important;right:14px!important;z-index:99998!important}",
  "#bhPanel{bottom:126px!important;right:14px!important;max-height:calc(100dvh - 150px);overflow:auto}",
@@ -297,8 +348,8 @@ function css(){
   "html[dir=rtl] .sb-btn,html[dir=rtl] .sb-panel{right:auto!important;left:18px!important}",
   "html[dir=rtl] #lmGuideBar{left:196px!important;right:16px!important}",
  "@media(max-width:760px){body{padding-bottom:300px!important}.sb-btn{bottom:92px!important}.sb-panel{bottom:208px!important;max-height:calc(100dvh - 228px)}#bhBtn{bottom:158px!important}#bhPanel{bottom:208px!important;max-height:calc(100dvh - 228px)}#lmGuideBar{bottom:216px!important;left:3vw!important;right:3vw!important;max-width:94vw!important;justify-content:center}#blTranslateBtn{bottom:92px!important;left:14px!important;right:auto!important;max-width:calc(100vw - 110px)!important}body>.topbar{padding:12px!important}body>.topbar nav{order:3;flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none}body>.topbar nav a{flex:0 0 auto}}",
- ".bl-public-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:linear-gradient(90deg,#043d27,#0a7d4f);color:#fff;padding:12px 16px;border-radius:14px;margin:0 0 18px}",
- ".bl-public-bar a{color:#fff!important;text-decoration:none;font-weight:700;padding:8px 10px}",
+ ".bl-public-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:linear-gradient(90deg,var(--bms-sidebar-deep,#043d27),var(--bms-sidebar-end,#065f3c));color:var(--bms-on-sidebar,#fff);padding:12px 16px;border-radius:14px;margin:0 0 18px}",
+ ".bl-public-bar a{color:var(--bms-on-sidebar,#fff)!important;text-decoration:none;font-weight:700;padding:8px 10px}",
  ".bl-public-bar select{background:#fff!important;color:#14201a!important;padding:9px;border-radius:8px;border:0;max-width:170px}"
  ].join("\n");
  (document.head||document.documentElement).appendChild(s);

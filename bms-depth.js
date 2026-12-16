@@ -1,4 +1,4 @@
-/* BMS depth engine v29 — real double-entry and module checks in the browser.
+/* BMS depth engine v31 — real double-entry and module checks in the browser.
    Every invoice, expense, approved payroll run and manual journal is turned
    into balanced debit/credit lines; trial balance, profit & loss and balance
    sheet are calculated from those lines, never typed by hand. Sample rows are
@@ -500,6 +500,100 @@
       by[k].net = r2(by[k].inQty - by[k].outQty); return by[k]; });
   }
 
+
+  /* ---------- v31: remaining modules ---------- */
+  function customerCheck(invoices, leads, deals, today) {
+    var by = {}, sales = 0;
+    (invoices || []).forEach(function (r) {
+      var k = String(r.customer_name || "").trim().toLowerCase() || "walk-in";
+      by[k] = by[k] || { name: r.customer_name || "Walk-in", invoices: 0, sales: 0, owing: 0 };
+      by[k].invoices++; by[k].sales = r2(by[k].sales + num(r.total));
+      by[k].owing = r2(by[k].owing + Math.max(0, num(r.total) - num(r.paid_amount)));
+      sales += num(r.total);
+    });
+    var list = Object.keys(by).map(function (k) { return by[k]; })
+      .sort(function (a, b) { return b.sales - a.sales; });
+    var open = (deals || []).filter(function (d) {
+      return !/won|lost|closed/i.test(d.stage || ""); });
+    var won = (deals || []).filter(function (d) { return /won/i.test(d.stage || ""); });
+    var due = (leads || []).concat(deals || []).filter(function (r) {
+      return r.followup_date && today && r.followup_date <= today &&
+        !/won|lost|closed|done/i.test(r.stage || r.status || ""); });
+    return { customers: list.length,
+      repeat: list.filter(function (c) { return c.invoices > 1; }).length,
+      top: list[0] || null,
+      avgInvoice: (invoices || []).length ? r2(sales / invoices.length) : 0,
+      owing: r2(list.reduce(function (a, c) { return a + c.owing; }, 0)),
+      leads: (leads || []).length, pipeline: r2(open.reduce(function (a, d) {
+        return a + num(d.value); }, 0)),
+      openDeals: open.length, followupsDue: due.length,
+      conversion: pct(won.length, (deals || []).length) };
+  }
+  function supplierCheck(purchases, today) {
+    var by = {}, billed = 0, paid = 0;
+    (purchases || []).forEach(function (r) {
+      var k = String(r.supplier_name || "").trim() || "—";
+      by[k] = by[k] || { name: k, bills: 0, billed: 0, owing: 0 };
+      by[k].bills++; by[k].billed = r2(by[k].billed + num(r.total));
+      by[k].owing = r2(by[k].owing + Math.max(0, num(r.total) - num(r.paid_amount)));
+      billed += num(r.total); paid += num(r.paid_amount);
+    });
+    var list = Object.keys(by).map(function (k) { return by[k]; })
+      .sort(function (a, b) { return b.owing - a.owing; });
+    var ap = agedPayables(purchases || [], today);
+    return { suppliers: list.length, bills: (purchases || []).length,
+      billed: r2(billed), paid: r2(paid), owing: ap.total,
+      over90: ap.over90, paidPct: pct(paid, billed), topOwing: list[0] || null };
+  }
+  function teamCheck(employees, attendance, leave, payroll, today) {
+    var active = (employees || []).filter(function (e) {
+      return !/inactive|left|resigned/i.test(e.status || ""); });
+    var dept = {};
+    active.forEach(function (e) {
+      var d = e.department || "—"; dept[d] = (dept[d] || 0) + 1; });
+    var todayAtt = (attendance || []).filter(function (a) { return a.att_date === today; });
+    var present = todayAtt.filter(function (a) { return /present|late/i.test(a.status || ""); });
+    var months = {};
+    (payroll || []).forEach(function (p) {
+      if (p.month) months[p.month] = r2((months[p.month] || 0) + payrollCost(p)); });
+    var latest = Object.keys(months).sort().pop() || "";
+    return { staff: active.length, departments: dept,
+      salaryBill: r2(active.reduce(function (a, e) {
+        return a + num(e.monthly_salary); }, 0)),
+      presentToday: present.length, markedToday: todayAtt.length,
+      attendancePct: pct(present.length, todayAtt.length),
+      leavePending: (leave || []).filter(function (l) {
+        return /pending/i.test(l.status || ""); }).length,
+      latestPayrollMonth: latest, latestPayrollCost: latest ? months[latest] : 0 };
+  }
+  function approvalCheck(reminders, leave, payroll) {
+    var unpaid = (payroll || []).filter(function (p) { return !/paid/i.test(p.status || ""); });
+    return {
+      remindersPending: (reminders || []).filter(function (r) {
+        return r.status === "pending"; }).length,
+      remindersApproved: (reminders || []).filter(function (r) {
+        return r.status === "approved"; }).length,
+      remindersSent: (reminders || []).filter(function (r) {
+        return r.status === "sent"; }).length,
+      leavePending: (leave || []).filter(function (l) {
+        return /pending/i.test(l.status || ""); }).length,
+      payrollUnpaid: unpaid.length,
+      payrollUnpaidAmount: r2(unpaid.reduce(function (a, p) {
+        return a + num(p.net_pay); }, 0)) };
+  }
+  function dashboardCheck(o) {
+    o = o || {};
+    var attention = [];
+    if (num(o.overdueReceivables) > 0) attention.push("receivables");
+    if (num(o.lowStock) > 0) attention.push("low-stock");
+    if (num(o.openTickets) > 0) attention.push("tickets");
+    if (num(o.leavePending) > 0) attention.push("leave");
+    if (num(o.netProfit) < 0) attention.push("loss");
+    return { attention: attention, attentionCount: attention.length,
+      netMargin: pct(num(o.netProfit), num(o.sales)),
+      collectionPct: pct(num(o.collected), num(o.billed)) };
+  }
+
   var API = { num: num, r2: r2, pct: pct, accountType: accountType,
     validateJournal: validateJournal, invoiceNet: invoiceNet,
     journalForInvoice: journalForInvoice, journalForExpense: journalForExpense,
@@ -514,7 +608,10 @@
     posDayClose: posDayClose, posSplitFromInvoices: posSplitFromInvoices,
     leaveBalance: leaveBalance, attendanceRate: attendanceRate,
     bookingCheck: bookingCheck, supportCheck: supportCheck, SLA_HOURS: SLA_HOURS,
-    ratios: ratios, branchStockMoves: branchStockMoves };
+    ratios: ratios, branchStockMoves: branchStockMoves,
+    customerCheck: customerCheck, supplierCheck: supplierCheck,
+    teamCheck: teamCheck, approvalCheck: approvalCheck,
+    dashboardCheck: dashboardCheck };
   if (typeof module !== "undefined" && module.exports) module.exports = API;
   root.BMSDepth = API;
 
@@ -545,6 +642,22 @@
       var key = (r.invoice_no || "") + "|" + (r.supplier_name || "");
       if (seen[key]) return false; seen[key] = 1; return true;
     });
+  }
+  function localRows(suffix) {
+    var out = [], seen = {};
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.slice(-(suffix.length + 1)) === "_" + suffix) {
+          var arr = JSON.parse(localStorage.getItem(k) || "[]");
+          if (Array.isArray(arr)) arr.forEach(function (r) {
+            var key = String((r && r.id) || JSON.stringify(r));
+            if (!seen[key]) { seen[key] = 1; out.push(r); }
+          });
+        }
+      }
+    } catch (e) {}
+    return out;
   }
   function sampleTag(isSample) {
     return isSample ? ' <span class="soon">' + esc(T("bms_sample_label", "Sample data")) + "</span>" : "";
@@ -976,12 +1089,115 @@
     wireFbr(sec, inv.rows[0]);
   }
 
+
+  function dashboardPanel() {
+    var b = books(), today = BMS.today();
+    var ar = agedReceivables(b.data.invoices, today);
+    var pr = rows("products"), tk = rows("tickets"), bk = rows("bookings"),
+        lv = rows("leave");
+    var low = pr.rows.filter(function (p) {
+      return !p.is_service && num(p.stock_qty) <= num(p.reorder_level); }).length;
+    var sup = supportCheck(tk.rows);
+    var billed = b.data.invoices.reduce(function (a, r) { return a + num(r.total); }, 0);
+    var collected = b.data.invoices.reduce(function (a, r) {
+      return a + num(r.paid_amount); }, 0);
+    var chk = dashboardCheck({ overdueReceivables: ar.over90 + ar.d61_90,
+      lowStock: low, openTickets: sup.open,
+      leavePending: lv.rows.filter(function (l) {
+        return /pending/i.test(l.status || ""); }).length,
+      netProfit: b.pl.netProfit, sales: b.pl.sales,
+      collected: collected, billed: billed });
+    var todayBk = bk.rows.filter(function (x) { return x.appt_date === today; }).length;
+    panel("bms_depth_check", "Professional check — today",
+      '<p class="meta">' + esc(T("bms_depth_note",
+        "From the same double-entry books as Accounting. Nothing here is typed by hand.")) +
+        sampleTag(b.sample) + "</p>" +
+      kv(esc(T("bms_net_profit", "Net profit")) + " · " + chk.netMargin + "%",
+         M(b.pl.netProfit)) +
+      kv(esc(T("bms_to_receive", "Money to receive")), M(ar.total) +
+         " · 61+ " + M(r2(ar.d61_90 + ar.over90))) +
+      kv(esc(T("bms_collection", "Collected")), chk.collectionPct + "%") +
+      kv(esc(T("bms_low_stock", "Low stock")), String(low)) +
+      kv(esc(T("bms_bookings_today", "Bookings today")), String(todayBk)) +
+      kv(esc(T("bms_open_tickets", "Open tickets")), String(sup.open) +
+         (sup.breached ? " · SLA " + sup.breached : "")) +
+      kv(esc(T("bms_attention", "Needs attention")), String(chk.attentionCount)));
+  }
+  function teamPanel() {
+    var emp = rows("employees"), att = rows("attendance"),
+        lv = rows("leave"), pay = rows("payroll");
+    var c = teamCheck(emp.rows, att.rows, lv.rows, pay.rows, BMS.today());
+    var dept = Object.keys(c.departments).map(function (d) {
+      return esc(d) + " " + c.departments[d]; }).join(" · ");
+    panel("bms_depth_check", "Professional check — team",
+      '<p class="meta">' + esc(T("bms_depth_note",
+        "Staff, attendance and payroll cost from your own records.")) +
+        sampleTag(emp.sample) + "</p>" +
+      kv(esc(T("bms_staff", "Staff")), String(c.staff) + (dept ? " · " + dept : "")) +
+      kv(esc(T("bms_salary_bill", "Monthly salary bill")), M(c.salaryBill)) +
+      kv(esc(T("bms_attendance_today", "Present today")),
+         c.presentToday + " / " + c.markedToday + " · " + c.attendancePct + "%") +
+      kv(esc(T("bms_leave_pending", "Leave waiting")), String(c.leavePending)) +
+      kv(esc(T("bms_payroll", "Payroll")) + (c.latestPayrollMonth ?
+         " · " + esc(c.latestPayrollMonth) : ""), M(c.latestPayrollCost)));
+  }
+  function contactsPanel() {
+    var pur = purchases(), inv = rows("invoices");
+    var c = supplierCheck(pur, BMS.today());
+    var cust = customerCheck(inv.rows, [], [], BMS.today());
+    panel("bms_depth_check", "Professional check — suppliers & customers",
+      '<p class="meta">' + esc(T("bms_depth_note",
+        "Payables ageing from purchase bills; customer balance from invoices.")) +
+        sampleTag(inv.sample) + "</p>" +
+      kv(esc(T("bms_suppliers", "Suppliers")), String(c.suppliers) +
+         " · " + c.bills) +
+      kv(esc(T("bms_to_pay", "Money to pay")), M(c.owing) + " · 90+ " + M(c.over90)) +
+      kv(esc(T("bms_paid", "Paid")), c.paidPct + "% · " + M(c.paid)) +
+      (c.topOwing && c.topOwing.owing > 0 ?
+        kv(esc(c.topOwing.name), M(c.topOwing.owing)) : "") +
+      kv(esc(T("bms_to_receive", "Money to receive")), M(cust.owing)));
+  }
+  function customersPanel() {
+    var inv = rows("invoices"), ld = rows("leads"), dl = rows("deals");
+    var c = customerCheck(inv.rows, ld.rows, dl.rows, BMS.today());
+    panel("bms_depth_check", "Professional check — customers",
+      '<p class="meta">' + esc(T("bms_depth_note",
+        "Repeat customers, pipeline and follow-ups from your records.")) +
+        sampleTag(inv.sample) + "</p>" +
+      kv(esc(T("bms_customers", "Customers")), String(c.customers) +
+         " · " + esc(T("bms_repeat", "Repeat")) + " " + c.repeat) +
+      (c.top ? kv(esc(c.top.name), M(c.top.sales)) : "") +
+      kv(esc(T("bms_avg_invoice", "Average invoice")), M(c.avgInvoice)) +
+      kv(esc(T("bms_to_receive", "Money to receive")), M(c.owing)) +
+      kv(esc(T("bms_pipeline", "Open pipeline")), M(c.pipeline) +
+         " · " + c.openDeals) +
+      kv(esc(T("bms_followups_due", "Follow-ups due")), String(c.followupsDue)) +
+      kv(esc(T("bms_conversion", "Deal conversion")), c.conversion + "%"));
+  }
+  function approvalsPanel() {
+    var rem = localRows("bms_reminders"), lv = rows("leave"), pay = rows("payroll");
+    var c = approvalCheck(rem, lv.rows, pay.rows);
+    panel("bms_depth_check", "Professional check — approvals",
+      '<p class="meta">' + esc(T("bms_depth_note",
+        "Nothing is sent or paid without approval — this is what is waiting.")) +
+        sampleTag(lv.sample || pay.sample) + "</p>" +
+      kv(esc(T("bms_reminders_pending", "Reminders waiting")),
+         String(c.remindersPending)) +
+      kv(esc(T("bms_approved", "Approved")), String(c.remindersApproved) +
+         " · " + esc(T("bms_sent", "Sent")) + " " + c.remindersSent) +
+      kv(esc(T("bms_leave_pending", "Leave waiting")), String(c.leavePending)) +
+      kv(esc(T("bms_payroll_unpaid", "Payroll not paid")),
+         c.payrollUnpaid + " · " + M(c.payrollUnpaidAmount)));
+  }
+
   var page = (location.pathname.split("/").pop() || "").toLowerCase();
   var builders = { "accounting.html": accountingPanel, "payroll.html": payrollPanel,
     "inventory.html": inventoryPanel, "pos.html": posPanel, "hrms.html": hrmsPanel,
     "booking.html": bookingPanel, "support-desk.html": supportPanel,
     "reports.html": reportsPanel, "branches.html": branchesPanel,
-    "campaigns.html": campaignsPanel };
+    "campaigns.html": campaignsPanel, "dashboard.html": dashboardPanel,
+    "team.html": teamPanel, "contacts.html": contactsPanel,
+    "post-crm.html": customersPanel, "approvals.html": approvalsPanel };
   function init() {
     if (!builders[page] || document.getElementById("bms-depth")) return;
     try { builders[page](); } catch (e) { if (window.console) console.warn(e); }

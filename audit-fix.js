@@ -293,49 +293,98 @@
     }
   }
 
-  /* ---- (4) Contrast guard for inline white/grey text ---- */
-  function parseRgb(s) {
+  /* ---- (4) Contrast guard: dark surface -> white text, light -> dark ----
+     v30 root-cause fix: the sidebar/hero/topbar backgrounds are dark
+     GRADIENTS, so backgroundColor reads transparent. The old guard walked
+     up to the light page background, judged white sidebar links
+     "white-on-light" and forced them black on dark green (invisible).
+     Now every layer is read: gradient stops are the real background,
+     translucent layers are composited over them, and text is only
+     recoloured when its worst-case ratio against the actual surface
+     fails WCAG 4.5:1. Elements over photos are left alone (unknown bg). */
+  function parseRgba(s) {
     var m = String(s || "").match(/rgba?\(([^)]+)\)/);
     if (!m) return null;
     var p = m[1].split(",").map(function (x) { return parseFloat(x); });
-    if (p.length > 3 && p[3] === 0) return null;
-    return p.slice(0, 3);
+    if (p.length < 3 || p.slice(0, 3).some(isNaN)) return null;
+    return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1];
   }
   function lum(rgb) {
-    var f = rgb.map(function (v) {
+    var f = rgb.slice(0, 3).map(function (v) {
       v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
     });
     return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2];
   }
-  function effectiveBg(el) {
-    var cur = el;
+  function ratio(a, b) {
+    var x = lum(a), y = lum(b);
+    return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+  }
+  /* Real background candidates behind el, or null when unknowable (photo). */
+  function bgCandidates(el, cache) {
+    var layers = [], cur = el;
     while (cur && cur !== document.documentElement) {
-      var bg = parseRgb(getComputedStyle(cur).backgroundColor);
-      if (bg) return bg;
+      var cs = cache.get(cur);
+      if (!cs) { cs = getComputedStyle(cur); cache.set(cur, cs); }
+      var img = cs.backgroundImage || "none";
+      if (/url\(/i.test(img)) return null; /* photo: never guess */
+      if (/gradient/i.test(img)) {
+        var stops = (img.match(/rgba?\([^)]+\)/g) || [])
+          .map(parseRgba).filter(function (c) { return c && c[3] > 0; });
+        if (stops.length) return composite(layers, stops);
+      }
+      var bg = parseRgba(cs.backgroundColor);
+      if (bg && bg[3] >= 1) return composite(layers, [bg]);
+      if (bg && bg[3] > 0) layers.push(bg);
       cur = cur.parentElement;
     }
-    return [242, 247, 244];
+    var dark = document.documentElement.dataset.theme === "dark";
+    return composite(layers, [dark ? [18, 24, 26, 1] : [242, 247, 244, 1]]);
   }
-  var contrastRuns = 0;
-  function fixContrast() {
-    if (!document.body || contrastRuns >= 4) return;
-    contrastRuns++;
-    var els = document.querySelectorAll(
-      ".main h1,.main h2,.main h3,.main h4,.main p,.main li,.main label,.main small,.main span," +
-      "main h1,main h2,main h3,main h4,main p,main li,main label,main small,main span," +
-      ".panel h3,.panel p,.panel small,.card h3,.card p,.card span,.hero p,.hero h1,.sidebar a,.sidebar span");
-    var count = 0;
-    els.forEach(function (el) {
-      if (count > 2500 || el.closest("button,.btn,.actions a,svg")) return;
-      if (!(el.textContent || "").trim()) return;
-      var fg = parseRgb(getComputedStyle(el).color);
-      if (!fg) return;
-      var bg = effectiveBg(el);
-      var ratio = (Math.max(lum(fg), lum(bg)) + 0.05) / (Math.min(lum(fg), lum(bg)) + 0.05);
-      if (ratio < 3.2) {
-        el.style.setProperty("color", lum(bg) > 0.35 ? "#14201a" : "#ffffff", "important");
-        count++;
+  function composite(layers, bases) {
+    return bases.map(function (base) {
+      var out = base.slice(0, 3);
+      for (var i = layers.length - 1; i >= 0; i--) {
+        var a = layers[i][3];
+        out = out.map(function (v, j) { return layers[i][j] * a + v * (1 - a); });
       }
+      return out;
+    });
+  }
+  function hasDirectText(el) {
+    for (var i = 0; i < el.childNodes.length; i++) {
+      var n = el.childNodes[i];
+      if (n.nodeType === 3 && n.nodeValue.trim()) return true;
+    }
+    return false;
+  }
+  var TEXT_SEL = "h1,h2,h3,h4,h5,h6,p,li,a,span,small,label,td,th,dt,dd," +
+    "button,.btn,summary,strong,b,em,.brand,.brandsub,div";
+  function fixContrast() {
+    if (!document.body) return;
+    var cache = new Map(), count = 0;
+    document.querySelectorAll(TEXT_SEL).forEach(function (el) {
+      if (count > 4000) return;
+      if (el.closest("svg,script,style,textarea,select,[hidden]")) return;
+      if (el.disabled) return;
+      if (!hasDirectText(el)) return;
+      /* Re-judge from the stylesheet colour, not our own earlier fix,
+         so a theme change can undo a now-wrong forced colour. */
+      if (el.dataset.afContrast) {
+        el.style.removeProperty("color");
+        delete el.dataset.afContrast;
+      }
+      var fg = parseRgba(getComputedStyle(el).color);
+      if (!fg || fg[3] === 0) return;
+      var bases = bgCandidates(el, cache);
+      if (!bases || !bases.length) return;
+      var worst = Math.min.apply(null, bases.map(function (b) { return ratio(fg, b); }));
+      if (worst >= 4.5) return;
+      var white = [255, 255, 255], ink = [20, 32, 26];
+      var wWorst = Math.min.apply(null, bases.map(function (b) { return ratio(white, b); }));
+      var iWorst = Math.min.apply(null, bases.map(function (b) { return ratio(ink, b); }));
+      el.style.setProperty("color", wWorst >= iWorst ? "#ffffff" : "#14201a", "important");
+      el.dataset.afContrast = "1";
+      count++;
     });
   }
 
@@ -349,6 +398,7 @@
       fixHubLinks();
       replaceEmojiIcons(document.body);
       fixPricing();
+      fixContrast();
     } catch (e) { /* presentation only: never break the page */ }
     busy = false;
   }
@@ -370,6 +420,18 @@
       }).observe(document.body, { childList: true, subtree: true });
     }
   }
+  try {
+    var mq = window.matchMedia("(prefers-color-scheme: dark)");
+    var onScheme = function () {
+      var choice = null;
+      try { choice = localStorage.getItem("lm_dark"); } catch (e) {}
+      if (choice === "1" || choice === "0") return;
+      document.documentElement.dataset.theme = mq.matches ? "dark" : "light";
+      schedule();
+    };
+    if (mq.addEventListener) mq.addEventListener("change", onScheme);
+    else if (mq.addListener) mq.addListener(onScheme);
+  } catch (e) {}
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", start);
   } else { start(); }
