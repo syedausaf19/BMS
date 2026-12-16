@@ -85,7 +85,7 @@
   }
   window.wwInfo = function(){
     var t = "Coming Soon / On Demand";
-    var m = "This channel opens in the connection phase. No bulk DM ever — opt-in only, warm-up first, daily cap below the platform limit.";
+    var m = "This channel opens in the coming soon. No bulk DM ever — opt-in only, warm-up first, daily cap below the platform limit.";
     if (window.say) { try{ say(m); }catch(e){} }
     var d=document.createElement("div");
     d.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;";

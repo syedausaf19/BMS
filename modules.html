@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://knobvpnvbvdgogkmldby.supabase.co" crossorigin><script src="/theme.js?v=bms23"></script><link rel="manifest" href="/manifest.json?v=bmsv23"><link rel="icon" href="/favicon.ico?v=bmsv23" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v23"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v23"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v23">
+<html lang="en"><head><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://knobvpnvbvdgogkmldby.supabase.co" crossorigin><script src="/theme.js?v=bms24"></script><link rel="manifest" href="/manifest.json?v=bmsv24"><link rel="icon" href="/favicon.ico?v=bmsv24" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v24"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v24"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v24">
 <meta charset="utf-8"><meta name="description" content="Branleash BMS — Business Management System by HiFive Matrix: HRMS, accounting, inventory, POS, booking, payroll, support and branches, in your own language.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0a7d4f">
@@ -22,7 +22,7 @@
 input,select,textarea{font-family:Arial,sans-serif}
 @media(max-width:760px){.sidebar{position:fixed;bottom:0;left:0;right:0;width:auto;flex-direction:row;overflow-x:auto;padding:8px;z-index:50}
 .sidebar .brand,.sidebar .brandsub,.logout{display:none}.sidebar a{white-space:nowrap;padding:9px 11px}
-.main{padding:16px 14px 90px}}</style><script src="/conn.js?v=bms23"></script><script src="/media.js?v=bms23"></script><script src="/world-channels.js?v=bms23"></script><script src="/bms.js?v=bms23"></script></head>
+.main{padding:16px 14px 90px}}</style><script src="/conn.js?v=bms24"></script><script src="/media.js?v=bms24"></script><script src="/world-channels.js?v=bms24"></script><script src="/bms.js?v=bms24"></script></head>
 <body><div data-identity-banner style="background:#0b3d5c;color:#fff;padding:10px 16px;font:600 15px system-ui,sans-serif;text-align:center" data-i18n="bms_identity_banner">🏢 BMS = inside your business: 🧑‍💼 staff · 🧮 accounts · 📦 stock · 🛒 POS · 📅 bookings &nbsp;|&nbsp; 🤝 Customer follow-up &amp; pipeline = CMS</div><div class="layout"><div class="sidebar">
 <div class="brand">🌿 Branleash</div>
 <div class="brandsub">BMS · Business Management<br>Business, On Your Command.</div>
@@ -60,15 +60,15 @@ input,select,textarea{font-family:Arial,sans-serif}
 <div class="panel"><h3 data-i18n="bms_select_business">What type of business do you run?</h3>
 <p class="meta" data-i18n="bms_segment_hint">Your segment decides which modules, words and reports you see. Change it anytime.</p>
 <div class="cards" id="segCards"></div></div>
-<p style="color:#555" data-i18n="bms_modules_hint">Turn modules on or off for your segment. Prices are set by the owner in the Owner Panel — never fixed in the software.</p>
+<p style="color:#555" data-i18n="bms_modules_hint">Turn modules on or off for your segment. Prices are shown on the Plans page — can change anytime.</p>
 <div class="cards" id="modCards"></div>
 <div class="panel"><h3 data-i18n="bms_bundle">Bundle price</h3><div id="bundleBox" style="font-size:15px;line-height:1.9"></div>
-<p class="meta" data-i18n="bms_bundle_hint">Bundle discount is set by the owner in the Owner Panel. Nothing is charged without your approval.</p>
+<p class="meta" data-i18n="bms_bundle_hint">Bundle discount is shown on the Plans page. Nothing is charged without your approval.</p>
 <p><button type="button" class="mainbtn" id="approveBtn">✅ <span data-i18n="bms_calculation">Calculation</span> + <span data-i18n="bms_approve">Approve</span></button>
 <a href="/checkout.html" style="color:var(--bms-button,#0a7d4f);font-weight:bold;margin-inline-start:10px">🛒 Checkout</a></p>
 <p class="meta" id="modMsg"></p></div>
 
-<div class="panel"><h3>🔌 <span data-i18n="bms_connection_phase">Connection phase</span></h3>
+<div class="panel"><h3>🔌 <span data-i18n="bms_connection_phase">Coming soon</span></h3>
 <p class="meta" data-i18n="bms_connection_hint">These connect after company registration and provider approval. Nothing here is charged or sent until you approve it.</p>
 <p style="line-height:2.2"><span class="badge badge-soon">🧾 <span data-i18n="bms_fbr">FBR e-invoicing (Pakistan)</span> · <span data-i18n="bms_coming_soon">Coming Soon</span></span>
 <span class="badge badge-soon">🏦 <span data-i18n="bms_bank_feeds">Bank feeds</span> · <span data-i18n="bms_coming_soon">Coming Soon</span></span>
@@ -109,7 +109,7 @@ async function render(){
   if(["free","premium","credits","coming_soon"].indexOf(badge)<0)badge=(prices[m.slug]===0?"free":(prices[m.slug]!==null?"premium":""));
   var badgeHtml=badge?'<span class="badge badge-'+(badge==="coming_soon"?"soon":badge)+'" data-i18n="'+(badge==="coming_soon"?"bms_coming_soon":"bms_badge_"+badge)+'">'+(badge==="coming_soon"?"Coming Soon":badge.charAt(0).toUpperCase()+badge.slice(1))+'</span> ':"";
   return '<div class="card"><div style="font-size:28px">'+m.icon+'</div><h4>'+esc(m.name)+'</h4><p class="meta">'+esc(m.desc)+'</p>'
-   +'<p>'+badgeHtml+(prices[m.slug]===null?'<span class="soon" data-i18n="bms_price_owner">Price set by the owner in the Owner Panel</span>'
+   +'<p>'+badgeHtml+(prices[m.slug]===null?'<span class="soon" data-i18n="bms_price_owner">Price shown on the Plans page</span>'
      :'<span class="pricebadge">$'+prices[m.slug]+'<span data-i18n="bms_per_month">/ month</span></span>')+'</p>'
    +'<button type="button" class="tab'+(on?" on":"")+'" onclick="toggleMod(\''+m.slug+'\')">'+(on?"✅ ":"⬜ ")
    +'<span data-i18n="'+(on?"bms_enabled":"bms_disabled")+'">'+(on?"Enabled":"Disabled")+'</span></button> '
@@ -122,7 +122,7 @@ async function render(){
  document.getElementById("bundleBox").innerHTML=
   sel.length+" modules · "+known.length+" priced<br>"
   +(known.length?("Total: <b>$"+sum+"</b>/mo"+(disc?(" · -"+disc+"% → <b>$"+bundleTotal+"</b>/mo"):""))
-   :'<span data-i18n="bms_price_owner">Price set by the owner in the Owner Panel</span>');
+   :'<span data-i18n="bms_price_owner">Price shown on the Plans page</span>');
  BMS.applyLang();
 }
 function pickSeg(s){seg=s;localStorage.setItem("bms4_segment",s);off=null;render();}
@@ -145,6 +145,6 @@ render();
 
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(function(){});}</script>
-<script src="/lang.js?v=bms23"></script><script src="/support.js?v=bms23"></script>
-<script src="/bms15.js?v=bms23"></script>
-<script src="/bms18.js?v=bms23"></script><script src="branleash-hub.js?v=bms23" defer></script></body></html>
+<script src="/lang.js?v=bms24"></script><script src="/support.js?v=bms24"></script>
+<script src="/bms15.js?v=bms24"></script>
+<script src="/bms18.js?v=bms24"></script><script src="branleash-hub.js?v=bms24" defer></script></body></html>

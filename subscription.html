@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><script src="/theme.js?v=bms23"></script><link rel="manifest" href="/manifest.json?v=bmsv23"><link rel="icon" href="/favicon.ico?v=bmsv23" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v23"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v23"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v23">
+<head><script src="/theme.js?v=bms24"></script><link rel="manifest" href="/manifest.json?v=bmsv24"><link rel="icon" href="/favicon.ico?v=bmsv24" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v24"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v24"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v24">
 <meta charset="UTF-8">
 <meta name="description" content="Branleash BMS — Business Management System by HiFive Matrix: HRMS, accounting, inventory, POS, booking, payroll, support and branches, in your own language.">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -89,7 +89,7 @@ button:has(>img[src*="s2/favicons"]) img{width:20px!important;height:20px!import
 h1 img[src*="s2/favicons"],h3 img[src*="s2/favicons"],b img[src*="s2/favicons"]{vertical-align:-4px!important}
 label img[src*="s2/favicons"]{vertical-align:-3px!important}
 </style>
-<script src="/conn.js?v=bms23"></script><script src="/media.js?v=bms23"></script><script src="/world-channels.js?v=bms23"></script><script src="/bms.js?v=bms23"></script></head>
+<script src="/conn.js?v=bms24"></script><script src="/media.js?v=bms24"></script><script src="/world-channels.js?v=bms24"></script><script src="/bms.js?v=bms24"></script></head>
 <body>
 <div class="topbar">
   <b>🏢 BMS · Business Management</b>
@@ -111,7 +111,7 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
     <!-- BASE -->
     <div class="card">
       <h2>Base</h2>
-      <div class="price">$<span id="priceBase">—</span><span id="perBase">/mo</span></div>
+      <div class="price"><span id="dollarBase">$</span><span id="priceBase">—</span><span id="perBase">/mo</span></div>
       <div class="per" id="perBaseNote">billed monthly</div>
       <p class="desc">For small businesses running sales, stock and accounts in one place.</p>
       <ul id="featsBase">
@@ -133,7 +133,7 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
     <div class="card pop">
       <div class="badge">⭐ MOST POPULAR</div>
       <h2>Advance</h2>
-      <div class="price">$<span id="priceAdvance">—</span><span id="perAdvance">/mo</span></div>
+      <div class="price"><span id="dollarAdvance">$</span><span id="priceAdvance">—</span><span id="perAdvance">/mo</span></div>
       <div class="per" id="perAdvanceNote">billed monthly</div>
       <p class="desc">For growing businesses that need counter sales, staff and branches.</p>
       <ul id="featsAdvance">
@@ -153,7 +153,7 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
     <!-- PRO -->
     <div class="card">
       <h2>Pro</h2>
-      <div class="price">$<span id="pricePro">—</span><span id="perPro">/mo</span></div>
+      <div class="price"><span id="dollarPro">$</span><span id="pricePro">—</span><span id="perPro">/mo</span></div>
       <div class="per" id="perProNote">billed monthly</div>
       <p class="desc">For businesses that want full command, advanced reports and integrations.</p>
       <ul id="featsPro">
@@ -161,7 +161,7 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
         <li>🤖 Full AI Command Center (voice &amp; text)</li>
         <li>🌅 Morning review &amp; advanced reports</li>
         <li>Accounting: journal, trial balance, tax summary</li>
-        <li>API + Webhooks (connection phase)</li>
+        <li>API + Webhooks </li>
         <li>Unlimited team users in every package</li>
         <li>Priority support</li>
       </ul>
@@ -170,14 +170,14 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
   </div>
 
 <div style="background:#fff;border-radius:14px;padding:20px;margin:18px 0;"><h3 style="margin-top:0;" data-i18n="bms_packages">🏢 BMS Packages</h3>
-  <p style="color:#666;" data-i18n="bms_package_hint">Package prices are set by the owner in Owner Panel — never fixed in the software.</p>
+  <p style="color:#666;" data-i18n="bms_package_hint">Package prices are shown on the Plans page — can change anytime.</p>
   <div id="bmsPlans" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;"></div>
   <p style="color:#888;font-size:13px;" data-i18n="bms_trial_note">14-day free trial. No card is charged today — real card payment starts after the payment processor is connected.</p></div>
 <div id="offerBanner" style="display:none;background:#fdecea;border:1px solid #e67e22;border-radius:10px;padding:12px 16px;margin:14px 0;font-weight:700;text-align:center;"></div>
   <div style="background:#fff;border-radius:14px;padding:20px;margin:18px 0;"><h3 style="margin-top:0;">📊 Compare Plans</h3><div id="compareBox" style="overflow-x:auto;"></div></div>
   <div class="trial">
     <b>🎁 14-Day Free Trial on every plan</b><br>
-    Limited features in trial · No card charged today (payment processor: connection phase).<br>
+    Limited features in trial · No card charged today (payment processor: coming soon).<br>
     After trial, your selected plan starts. Cancel anytime.
   </div>
 
@@ -185,7 +185,7 @@ label img[src*="s2/favicons"]{vertical-align:-3px!important}
 
   <div class="reviews">
     <h2>⭐ What Our Customers Say</h2>
-    <div id="reviewsList"><p style="text-align:center;color:#888">Loading reviews…</p></div>
+    <div id="reviewsList" style="display:none"></div>
   </div>
 </div>
 
@@ -194,7 +194,7 @@ const URL_ = "https://knobvpnvbvdgogkmldby.supabase.co";
 const KEY_ = "sb_publishable_X6wRW5Z4zvMg-bndKplOcA_s9CcRtIa"; // publishable key (same as Branleash/SCCMS) — RLS protects data
 const sb = (typeof supabase !== "undefined" && KEY_) ? supabase.createClient(URL_, KEY_) : null;
 
-let prices = { base: null, advance: null, pro: null }; /* BMS package prices are owner-set (bms_pkg_*_price) — never hard-coded */
+let prices = { base: null, advance: null, pro: null }; /* BMS package prices are owner-set (bms_pkg_*_price) — can change anytime */
 let discount = 20;
 let promoOn = false, promoText = '', promoPct = 0, promoCode = '';
 let billing = 'monthly';
@@ -283,16 +283,16 @@ function renderPrices() {
   ['base','advance','pro'].forEach(t => {
     const cap = t.charAt(0).toUpperCase() + t.slice(1);
     if (prices[t] === null) {
-      document.getElementById('price' + cap).textContent = '—';
+      document.getElementById('price' + cap).textContent = 'Owner-set'; document.getElementById('dollar' + cap).style.display='none';
       document.getElementById('per' + cap).textContent = '';
-      document.getElementById('per' + cap + 'Note').textContent = 'Price set by the owner in the Owner Panel';
+      document.getElementById('per' + cap + 'Note').textContent = 'Price shown on the Plans page';
     } else if (billing === 'monthly') {
-      document.getElementById('price' + cap).textContent = prices[t];
+      document.getElementById('dollar' + cap).style.display=''; document.getElementById('price' + cap).textContent = prices[t];
       document.getElementById('per' + cap).textContent = '/mo';
       document.getElementById('per' + cap + 'Note').textContent = 'billed monthly';
     } else {
       const yearly = Math.round(prices[t] * 12 * (1 - discount / 100));
-      document.getElementById('price' + cap).textContent = yearly;
+      document.getElementById('dollar' + cap).style.display=''; document.getElementById('price' + cap).textContent = yearly;
       document.getElementById('per' + cap).textContent = '/yr';
       document.getElementById('per' + cap + 'Note').textContent = '$' + Math.round(yearly / 12) + '/mo equivalent · save ' + discount + '%';
     }
@@ -327,7 +327,7 @@ async function loadReviews() {
   const { data, error } = await sb.from('reviews')
     .select('rating,review_text').eq('approved', true)
     .order('created_at', { ascending: false }).limit(6);
-  if (error || !data || !data.length) { box.innerHTML = '<p style="text-align:center;color:#888">No reviews yet — be the first to share yours after you start!</p>'; return; }
+  if (error || !data || !data.length) { box.style.display='none'; var h=box.previousElementSibling; if(h&&/What Our Customers Say/.test(h.textContent))h.style.display='none'; return; } box.style.display='';
   box.innerHTML = data.map(r => { const rating = Math.max(0, Math.min(5, Math.round(parseFloat(r.rating) || 0)));
     return '<div class="rev"><div class="stars">' + '★'.repeat(rating) + '☆'.repeat(5 - rating) +
     '</div><div>' + esc(r.review_text || '') + '</div></div>'; }).join('');
@@ -336,7 +336,7 @@ async function loadReviews() {
 loadPrices();
 loadReviews();
 </script>
-<script src="/support.js?v=bms23"></script>
+<script src="/support.js?v=bms24"></script>
 <script>
 // PWA: register service worker + Install App button
 if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/sw.js").catch(function(){}); }
@@ -351,8 +351,8 @@ async function installApp(){
 }
 window.addEventListener("appinstalled", function(){ document.querySelectorAll("[data-install-btn]").forEach(function(b){ b.style.display = "none"; }); });
 </script>
-<script src="lang.js?v=bms23"></script>
+<script src="lang.js?v=bms24"></script>
 <script>function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}</script>
-<script src="/bms15.js?v=bms23"></script>
-<script src="/bms18.js?v=bms23"></script><script src="branleash-hub.js?v=bms23" defer></script></body>
+<script src="/bms15.js?v=bms24"></script>
+<script src="/bms18.js?v=bms24"></script><script src="branleash-hub.js?v=bms24" defer></script></body>
 </html>

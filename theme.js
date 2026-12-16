@@ -245,3 +245,87 @@
 var a=document.createElement('a');a.href='/'+l[0];a.textContent=l[1];
 var sp=bar.querySelector('.spacer');if(sp)bar.insertBefore(a,sp);else bar.appendChild(a);});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();})();
+
+/* Click-test fix layer: contrast, header fit, language selector on every
+   page, logged-out sidebar hidden, floating buttons never overlap. */
+(function(){
+"use strict";
+var LANGS=[["en","English"],["ur","اردو (Urdu)"],["ar","العربية (Arabic)"],["fa","فارسی (Persian)"],["hi","हिन्दी (Hindi)"],["bn","বাংলা (Bengali)"],["es","Español"],["fr","Français"],["pt","Português"],["tr","Türkçe"],["id","Bahasa Indonesia"],["zh","中文 (Mandarin)"],["ru","Русский"],["de","Deutsch"],["ja","日本語"]];
+if(typeof window.setLang!=="function"){window.setLang=function(l){try{localStorage.setItem("lang",l);}catch(e){}location.reload();};}
+function signedIn(){try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&/^sb-.*-auth-token$/.test(k)){var v=localStorage.getItem(k)||"";if(v.indexOf("access_token")>-1)return true;}}}catch(e){}return false;}
+function css(){
+ if(document.getElementById("bl-click-fix"))return;
+ var dark=false;try{dark=localStorage.getItem("lm_dark")==="1";}catch(e){}
+ var ink=dark?"#eef4f0":"#14201a",muted=dark?"#c9d8cf":"#43564c",card=dark?"#1c2426":"#ffffff";
+ var s=document.createElement("style");s.id="bl-click-fix";
+ s.textContent=[
+ "html{scroll-padding-top:110px} [id]{scroll-margin-top:110px}",
+ "html,body{overflow-x:clip} body{padding-bottom:104px}",
+ /* public header: dark bar, white text, wraps instead of overflowing */
+ "body>.topbar{background:linear-gradient(90deg,#043d27,#0a7d4f)!important;color:#fff!important;flex-wrap:wrap!important;max-width:100vw;box-sizing:border-box}",
+ "body>.topbar a,body>.topbar .logo,body>.topbar>div:first-child{color:#fff!important}",
+ "body>.topbar nav{display:flex;flex-wrap:wrap;gap:2px 4px;justify-content:center;min-width:0}",
+ "body>.topbar select{background:#fff!important;color:#14201a!important;max-width:170px}",
+ /* inner header: transparent, dark heading (never white-on-white) */
+ ".layout .topbar,.main>.topbar{background:transparent!important;color:"+ink+"!important;box-shadow:none!important;flex-wrap:wrap!important}",
+ ".layout .topbar h1,.layout .topbar h2,.layout .topbar h3,.main>h1,.main h1{color:"+(dark?"#eef4f0":"#065f3c")+"!important}",
+ ".layout .topbar select,.main select{background:"+card+"!important;color:"+ink+"!important}",
+ /* main column + cards: readable text on their own surface */
+ ".main{background:transparent!important;color:"+ink+"!important;min-width:0}",
+ ".panel,.card,.stat,.campaign,.review,.pricebox,.svc,.plan,.details,details{background:"+card+"!important;color:"+ink+"!important}",
+ ".panel p,.panel li,.card p,.card li,.stat span,.meta,.sub,.empty{color:"+muted+"!important}",
+ ".panel h2,.panel h3,.panel h4,.card h2,.card h3,.section h2{color:"+(dark?"#eef4f0":"#065f3c")+"!important}",
+ ".hero h1,.hero h2,.hero p,.cta h1,.cta h2,.cta p,.video h3,.video p{color:#fff!important}",
+ /* sidebar: always dark surface with white text */
+ ".sidebar{background:linear-gradient(180deg,#043d27,#065f3c)!important;color:#fff!important}",
+ ".sidebar a,.sidebar .brand,.sidebar .brandsub,.sidebar .logout{color:#fff!important}",
+ ".sidebar a.active{background:#fff!important;color:#065f3c!important}",
+ /* floating stack: support 18, hub 76, guide bar clear of both */
+ "#bhBtn{bottom:76px!important;right:14px!important;z-index:99998!important}",
+ "#bhPanel{bottom:126px!important;right:14px!important;max-height:calc(100dvh - 150px);overflow:auto}",
+ ".sb-btn{bottom:18px!important;right:18px!important;z-index:99997!important}",
+ ".sb-panel{bottom:86px!important;right:18px!important;z-index:99999!important}",
+ "#lmGuideBar{max-width:min(680px,calc(100vw - 370px))!important;z-index:99990!important}",
+ "html[dir=rtl] #bhBtn,html[dir=rtl] #bhPanel{right:auto!important;left:14px!important}",
+ "@media(max-width:760px){#lmGuideBar{bottom:152px!important;max-width:94vw!important}body>.topbar{padding:12px!important}body>.topbar nav{order:3;flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none}body>.topbar nav a{flex:0 0 auto}}",
+ ".bl-public-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:linear-gradient(90deg,#043d27,#0a7d4f);color:#fff;padding:12px 16px;border-radius:14px;margin:0 0 18px}",
+ ".bl-public-bar a{color:#fff!important;text-decoration:none;font-weight:700;padding:8px 10px}",
+ ".bl-public-bar select{background:#fff!important;color:#14201a!important;padding:9px;border-radius:8px;border:0;max-width:170px}"
+ ].join("\n");
+ (document.head||document.documentElement).appendChild(s);
+}
+function makeSelect(){
+ var sel=document.createElement("select");sel.id="langSelect";sel.setAttribute("aria-label","Language");
+ sel.style.cssText="padding:10px;border:1px solid #c9dcd1;border-radius:8px;font-size:15px;background:#fff;color:#14201a;max-width:180px";
+ sel.innerHTML=LANGS.map(function(x){return '<option value="'+x[0]+'">'+x[1]+"</option>";}).join("");
+ try{sel.value=localStorage.getItem("lang")||"en";}catch(e){}
+ sel.onchange=function(){window.setLang(sel.value);};
+ return sel;
+}
+function run(){
+ css();
+ var logged=signedIn();
+ var sidebar=document.querySelector(".sidebar");
+ var main=document.querySelector(".main");
+ if(sidebar&&!logged){
+   sidebar.style.display="none";
+   if(main&&!document.querySelector(".bl-public-bar")){
+     var bar=document.createElement("div");bar.className="bl-public-bar";
+     bar.innerHTML='<a href="/index.html" style="font-size:18px">Branleash</a><span><a href="/index.html">Home</a><a href="/subscription.html">Pricing</a><a href="/guide.html">User Guide</a><a href="/faq.html">FAQs</a><a href="/login.html">Sign In</a><a href="/login.html">Start Free Trial</a></span>';
+     main.insertBefore(bar,main.firstChild);
+   }
+ }
+ /* language selector: sync existing, inject where missing */
+ var existing=document.getElementById("langSelect")||document.getElementById("homeLang")||document.getElementById("lang");
+ if(existing){try{existing.value=localStorage.getItem("lang")||"en";}catch(e){}}
+ else{
+   var host=document.querySelector(".bl-public-bar")||document.querySelector(".layout .topbar")||document.querySelector("body>.topbar")||document.querySelector(".main")||document.body;
+   if(host)host.appendChild(makeSelect());
+ }
+ /* empty reviews/video placeholders never show as fake content */
+ document.querySelectorAll("#reviews,.section#reviews").forEach(function(sec){
+   if(/will appear here soon/i.test(sec.textContent))sec.style.display="none";
+ });
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);else run();
+})();

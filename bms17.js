@@ -92,7 +92,7 @@
       '<p class="meta">Tax you collected on invoices, month by month — for your FBR / tax filing preparation. Direct FBR e-invoicing: Coming Soon (company registration + FBR approval).</p>' +
       tbl(["Month", "Sales", "Tax collected"], taxBody, "No taxed sales yet.") +
       "<h3>🏦 Bank reconciliation (manual, today)</h3>" +
-      '<p class="meta">Step 1: download your bank statement CSV. Step 2: choose it here. Step 3: BMS matches amounts against your invoices/expenses and shows matched vs unmatched. Automatic bank feed: Coming Soon (connection phase).</p>' +
+      '<p class="meta">Step 1: download your bank statement CSV. Step 2: choose it here. Step 3: BMS matches amounts against your invoices/expenses and shows matched vs unmatched. Automatic bank feed: Coming Soon.</p>' +
       '<div class="addrow"><input id="b17BankFile" type="file" accept=".csv,text/csv" aria-label="Bank statement CSV"></div>' +
       '<div id="b17BankBox"></div>' +
       "<h3>🌍 Multi-currency converter</h3>" +
@@ -242,7 +242,7 @@
     var emps = real("employees");
     panel("bms17Shifts",
       "<h3>🕐 Shift roster</h3>" +
-      '<p class="meta">Who works which shift, which day. Biometric attendance device: Coming Soon (connection phase) — attendance marking above works today.</p>' +
+      '<p class="meta">Who works which shift, which day. Biometric attendance device: Coming Soon — attendance marking above works today.</p>' +
       '<div class="addrow"><select id="b17ShEmp">' + emps.map(function (e) { return "<option>" + esc(e.full_name) + "</option>"; }).join("") + "</select>" +
       '<input id="b17ShDate" type="date" value="' + today() + '">' +
       '<select id="b17ShShift"><option>Morning</option><option>Evening</option><option>Night</option><option>Off</option></select>' +

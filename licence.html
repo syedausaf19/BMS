@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://knobvpnvbvdgogkmldby.supabase.co" crossorigin><script src="/theme.js?v=bms23"></script><link rel="manifest" href="/manifest.json?v=bmsv23"><link rel="icon" href="/favicon.ico?v=bmsv23" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v23"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v23"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v23">
+<html lang="en"><head><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://knobvpnvbvdgogkmldby.supabase.co" crossorigin><script src="/theme.js?v=bms24"></script><link rel="manifest" href="/manifest.json?v=bmsv24"><link rel="icon" href="/favicon.ico?v=bmsv24" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v24"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v24"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v24">
 <meta charset="utf-8"><meta name="description" content="Branleash BMS — Business Management System by HiFive Matrix: HRMS, accounting, inventory, POS, booking, payroll, support and branches, in your own language.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0a7d4f">
@@ -22,7 +22,7 @@
 input,select,textarea{font-family:Arial,sans-serif}
 @media(max-width:760px){.sidebar{position:fixed;bottom:0;left:0;right:0;width:auto;flex-direction:row;overflow-x:auto;padding:8px;z-index:50}
 .sidebar .brand,.sidebar .brandsub,.logout{display:none}.sidebar a{white-space:nowrap;padding:9px 11px}
-.main{padding:16px 14px 90px}}</style><script src="/conn.js?v=bms23"></script><script src="/media.js?v=bms23"></script><script src="/world-channels.js?v=bms23"></script><script src="/bms.js?v=bms23"></script></head>
+.main{padding:16px 14px 90px}}</style><script src="/conn.js?v=bms24"></script><script src="/media.js?v=bms24"></script><script src="/world-channels.js?v=bms24"></script><script src="/bms.js?v=bms24"></script></head>
 <body><div class="layout"><div class="sidebar">
 <div class="brand">🌿 Branleash</div>
 <div class="brandsub">BMS · Business Management<br>Business, On Your Command.</div>
@@ -60,20 +60,20 @@ input,select,textarea{font-family:Arial,sans-serif}
 🤖 <b>Branleash AI is complementary</b> with every software, pack, trial and free service — no separate AI subscription; it works only on your open softwares and features.</p>
 
 <div class="panel"><h3>🎫 Your licence</h3><div id="licCurrent" style="line-height:2">Loading…</div>
-<p class="meta">Licence record is stored on this device today. Server licence enforcement connects in the connection phase
-(company registration → bank → payment processor). Until then this page is honest test mode — no card is charged and nothing is faked as paid.</p></div>
+<p class="meta">Licence record is stored on this device today. Server licence enforcement connects in the coming soon
+(company registration → bank → payment processor). Until then this page is no card is charged today.</p></div>
 
 <div class="panel"><h3>🧭 Choose licence type</h3>
 <div class="cards" id="licTypes">
 <label class="card" style="cursor:pointer"><input type="radio" name="licType" value="direct" checked>
 <h4>🏢 Direct Single Software</h4><p class="meta">One software (BMS) for one business. Other Branleash softwares stay Locked + Subscribe until you add them.</p>
-<p><span class="pricebadge">Price: set by owner in Owner Panel</span></p></label>
+<p><span class="pricebadge">Price: shown before checkout</span></p></label>
 <label class="card" style="cursor:pointer"><input type="radio" name="licType" value="pack">
 <h4>📦 Branleash Pack (all 5)</h4><p class="meta">SCMS + SCCMS + GADMS + BMS + CMS under one licence. One click, one subscription, five-softwares pack — Branleash AI complementary on the open softwares.</p>
-<p><span class="pricebadge">Price: set by owner in Owner Panel</span></p></label>
+<p><span class="pricebadge">Price: shown before checkout</span></p></label>
 <label class="card" style="cursor:pointer"><input type="radio" name="licType" value="agency">
 <h4>🎨 Agency White-Label</h4><p class="meta">Sell under <b>your own brand</b> to your clients. You pay a licence fee; your clients see your name, logo and colour — not Branleash.</p>
-<p><span class="pricebadge">Licence fee: set by owner in Owner Panel</span></p></label>
+<p><span class="pricebadge">Licence fee: set by owner in Branleash</span></p></label>
 </div>
 
 <div id="licTierBox" style="display:none"><h4>🏢 Agency client tier</h4>
@@ -82,19 +82,19 @@ input,select,textarea{font-family:Arial,sans-serif}
 <option value="growth">Agency Growth — up to 25 clients (owner-set placeholder)</option>
 <option value="pro">Agency Pro — up to 100 clients (owner-set placeholder)</option>
 </select></div>
-<p class="meta">Client limits above are owner-set placeholders and can be changed by the owner in the Owner Panel — they are not hard-coded prices or final commercial terms.</p></div>
+<p class="meta">Client limits above are owner-set placeholders and can be changed by the owner in the Branleash — they are not hard-coded prices or final commercial terms.</p></div>
 
 <h4>🗓️ Period &amp; calculation</h4>
 <div class="addrow"><select id="licPeriod" aria-label="Billing period">
-<option value="monthly">Monthly</option><option value="yearly">Yearly (owner-set discount in Owner Panel)</option>
+<option value="monthly">Monthly</option><option value="yearly">Yearly (owner-set discount in Branleash)</option>
 </select>
 <input id="licBiz" placeholder="Business / agency name"></div>
 <div id="licCalc" style="line-height:2"></div>
 <label class="meta" style="display:block;margin:10px 0"><input type="checkbox" id="licApprove">
-✅ I have seen the full calculation above and I approve. I understand checkout is <b>test mode</b> today — no card is charged,
-and real payment + server enforcement start in the connection phase.</label>
+✅ I have seen the full calculation above and I approve. I understand checkout is <b>no-charge today</b> today — no card is charged,
+and real payment + server enforcement start in the coming soon.</label>
 <p><button type="button" class="mainbtn" id="licTrial">🎁 Start 14-day free trial</button>
-<button type="button" class="mainbtn" id="licConfirm" disabled>✅ Confirm licence (test mode)</button></p>
+<button type="button" class="mainbtn" id="licConfirm" disabled>✅ Confirm licence (no-charge today)</button></p>
 <p class="meta" id="licMsg"></p></div>
 
 <div class="panel"><h3>🤝 Reseller or 🎨 White-Label — the difference</h3>
@@ -107,7 +107,7 @@ and real payment + server enforcement start in the connection phase.</label>
 
 <div class="panel"><h3>🎨 White-label settings</h3>
 <p class="meta">Saved on this device and applied to the sidebar, headings and buttons here and across BMS pages on this device.
-Server-side branding for your clients' logins connects in the connection phase.</p>
+Server-side branding for your clients' logins connects in the coming soon.</p>
 <div class="addrow"><input id="wlBrand" placeholder="Agency brand name">
 <input id="wlTagline" placeholder="Tagline (optional)">
 <input id="wlInitials" placeholder="Logo initials (e.g. AB)" maxlength="3"></div>
@@ -123,7 +123,7 @@ Server-side branding for your clients' logins connects in the connection phase.<
 <span class="meta">Both connect after company registration, domain and email setup — they are not live today.</span></p></div>
 
 <div class="panel"><h3>🔀 Client switcher (agency)</h3>
-<p class="meta">Your client list on this device. Switching sets the active client label here; full separate client workspaces with server isolation connect in the connection phase.</p>
+<p class="meta">Your client list on this device. Switching sets the active client label here; full separate client workspaces with server isolation connect in the coming soon.</p>
 <div class="addrow"><input id="clName" placeholder="Client business name">
 <input id="clCity" placeholder="City (optional)">
 <button type="button" class="mainbtn" id="clAdd">➕ Add client</button></div>
@@ -168,7 +168,7 @@ function renderCurrent(){
   var clients=lsGet("bms15_clients",[]);
   el.innerHTML="🎫 Licence ID: <b>"+esc(lic.id)+"</b><br>🧭 Type: <b>"+esc(lic.typeLabel||TYPES[lic.type]||lic.type)+"</b>"+
    (lic.tierLabel?" · "+esc(lic.tierLabel)+" (up to "+esc(lic.clientLimit)+" clients, owner-set placeholder)":"")+
-   "<br>📌 Status: <b>"+esc(licStatus(lic))+"</b>"+(lic.testMode?' <span class="soon">Test mode — real payment: connection phase</span>':"")+
+   "<br>📌 Status: <b>"+esc(licStatus(lic))+"</b>"+(lic.testMode?' <span class="soon">Test mode — real payment: coming soon</span>':"")+
    "<br>🗓️ Start: <b>"+esc(lic.start||"—")+"</b> · Expiry: <b>"+esc(lic.expiry||"—")+"</b> · Period: "+esc(lic.period||"—")+
    "<br>🏢 Business / agency: <b>"+esc(lic.business||"—")+"</b> · 👥 Team: <b>Unlimited</b>"+
    (lic.type==="agency"?"<br>🔀 Clients on this device: <b>"+clients.length+" / "+esc(lic.clientLimit)+"</b>":"")+
@@ -182,8 +182,8 @@ function renderCalc(){
    (type==="agency"?"<br>Tier: <b>"+esc(tier.label)+"</b> — up to <b>"+tier.limit+" clients</b> (owner-set placeholder)":"")+
    "<br>Period: <b>"+esc(period)+"</b> · 👥 Team: <b>Unlimited, included</b>"+
    "<br>🤖 Branleash AI: <b>Included (complementary)</b> — no separate AI subscription"+
-   "<br>💳 Licence price: <b>set by the owner in the Owner Panel</b> — never hard-coded in the software"+
-   "<br>🧪 Due today (test mode): <b>0 charged</b> — no card is charged until the payment processor is connected"+
+   "<br>💳 Licence price: <b>shown on the Plans page</b> — can change anytime in the software"+
+   "<br>🧪 Due today (no-charge today): <b>0 charged</b> — no card is charged until the payment processor is connected"+
    "<br><span class=\"meta\">One subscription = one business"+(type==="agency"?" (agency licence covers your client tier above)":"")+". Change or cancel anytime after real billing connects.</span>";
 }
 document.querySelectorAll('input[name="licType"]').forEach(function(r){r.onchange=renderCalc;});
@@ -203,7 +203,7 @@ document.getElementById("licTrial").onclick=async function(){
   if(lsGet("bms15_trial_used",false)){document.getElementById("licMsg").textContent="⚠️ Free trial is once per business and has already been used on this device.";return;}
   var type=licType();
   var ok=await BMS.confirmCalc("🎁 14-day free trial — calculation",
-    "Licence: <b>"+esc(TYPES[type])+"</b><br>Trial: <b>14 days, limited features</b><br>Charged today: <b>0</b> — no card charged in test mode"+
+    "Licence: <b>"+esc(TYPES[type])+"</b><br>Trial: <b>14 days, limited features</b><br>Charged today: <b>0</b> — no card charged in no-charge today"+
     "<br>👥 Team: <b>Unlimited</b> · 🤖 Branleash AI complementary, included<br>Trial is <b>once per business</b>.","Start trial");
   if(!ok)return;
   lsSet("bms15_trial_used",true);
@@ -215,11 +215,11 @@ document.getElementById("licConfirm").onclick=async function(){
   var type=licType(),period=val("licPeriod");
   var ok=await BMS.confirmCalc("🎫 Confirm licence — calculation",
     "Licence: <b>"+esc(TYPES[type])+"</b> · Period: <b>"+esc(period)+"</b>"+
-    "<br>Price: <b>set by owner in Owner Panel</b><br>Due today (test mode): <b>0 charged</b>"+
-    "<br>Real payment + server enforcement: connection phase (company → bank → payment).","Confirm (test mode)");
+    "<br>Price: <b>set by owner in Branleash</b><br>Due today (no-charge today): <b>0 charged</b>"+
+    "<br>Real payment + server enforcement: coming soon (company → bank → payment).","Confirm (no-charge today)");
   if(!ok)return;
   var lic=saveLicence("Active",addMonths(BMS.today(),period==="yearly"?12:1),period);
-  document.getElementById("licMsg").textContent="✅ Licence saved (test mode): "+lic.id+" · "+lic.typeLabel+" · until "+lic.expiry+". No card was charged.";
+  document.getElementById("licMsg").textContent="✅ Licence saved (no-charge today): "+lic.id+" · "+lic.typeLabel+" · until "+lic.expiry+". No card was charged.";
 };
 /* White-label */
 function wlPreview(){
@@ -283,7 +283,7 @@ function renderClients(){
   document.querySelectorAll("[data-clswitch]").forEach(function(b){b.onclick=function(){
     var c=lsGet("bms15_clients",[])[parseInt(b.getAttribute("data-clswitch"),10)];if(!c)return;
     lsSet("bms15_active_client",c.name);
-    document.getElementById("clMsg").textContent="🔀 Active client: "+c.name+" (label on this device; server workspace isolation: connection phase).";
+    document.getElementById("clMsg").textContent="🔀 Active client: "+c.name+" (label on this device; server workspace isolation: coming soon).";
     renderClients();};});
   document.querySelectorAll("[data-cldel]").forEach(function(b){b.onclick=function(){
     var list2=lsGet("bms15_clients",[]);var c=list2[parseInt(b.getAttribute("data-cldel"),10)];
@@ -310,5 +310,5 @@ renderCurrent();renderCalc();loadWl();renderClients();
 
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(function(){});}</script>
-<script src="/lang.js?v=bms23"></script><script src="/support.js?v=bms23"></script><script src="/bms15.js?v=bms23"></script>
-<script src="/bms18.js?v=bms23"></script><script src="branleash-hub.js?v=bms23" defer></script></body></html>
+<script src="/lang.js?v=bms24"></script><script src="/support.js?v=bms24"></script><script src="/bms15.js?v=bms24"></script>
+<script src="/bms18.js?v=bms24"></script><script src="branleash-hub.js?v=bms24" defer></script></body></html>

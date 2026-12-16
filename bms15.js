@@ -1,7 +1,7 @@
 /* BMS v15 enhancements — Branleash (head brand) · HiFive Matrix.
    Licence & white-label helpers + professional gaps that work in the browser
    today on the same bms4_* records (no new SQL, no record breakage: new
-   fields default empty). Prices are owner-set in the separate Owner Panel,
+   fields default empty). Prices are owner-set in the separate owner settings,
    never hard-coded here. Real payment, server licence enforcement, custom
    domain/email and server columns for new fields are connection-phase and
    labelled as such. Nothing spends/charges without calculation + approval.
@@ -63,11 +63,11 @@
     var line = lic && lic.id
       ? "🎫 <b>" + esc(lic.id) + "</b> · " + esc(lic.typeLabel || lic.type || "") + " · " + esc(lic.status || "") +
         (lic.expiry ? " · until " + esc(lic.expiry) : "") + " · 👥 Unlimited team"
-      : "🎫 No licence chosen on this device yet. Direct Single Software, Branleash Pack (all 5), or Agency White-Label — prices are set by the owner in the Owner Panel.";
+      : "🎫 No licence chosen on this device yet. Direct Single Software, Branleash Pack (all 5), or Agency White-Label — prices are shown before checkout.";
     panel("bms15LicenceCard",
       "<h3>🎫 Licence &amp; White-Label</h3><p>" + line + "</p>" +
       '<p class="meta">🤖 Branleash AI is complementary with every software — no separate AI subscription. ' +
-      "Real payment + server enforcement: connection phase (company → bank → payment). Checkout is test mode; no card is charged.</p>" +
+      "Real payment + server enforcement: coming soon (company → bank → payment). No card is charged today.</p>" +
       '<p><a class="mainbtn" style="display:inline-block;text-decoration:none;padding:11px 20px" href="/licence.html">🎫 Open Licence &amp; White-Label centre</a></p>');
   }
 
@@ -105,7 +105,7 @@
   function inventory15() {
     var p = panel("bms15Inventory",
       "<h3>🏷️ Batch, expiry &amp; branch</h3>" +
-      '<p class="meta">For pharmacy, food and dated stock. Saved on the product record on this device; server columns connect in the connection phase.</p>' +
+      '<p class="meta">For pharmacy, food and dated stock. Saved on the product record on this device; server columns connect in the coming soon.</p>' +
       '<div class="addrow"><select id="b15PrSel" aria-label="Product"></select>' +
       '<input id="b15Batch" placeholder="Batch / lot no."><input id="b15Expiry" type="date" aria-label="Expiry date">' +
       '<select id="b15PrBranch" aria-label="Branch"></select>' +
@@ -485,7 +485,7 @@
     }
     panel("bms15Accounting",
       "<h3>⚖️ Balance sheet (derived from your records)</h3>" +
-      '<p class="meta">Honest derived view from invoices, expenses, payroll and stock on this device — not an audited statement. Bank reconciliation: Coming Soon (connection phase).</p>' +
+      '<p class="meta">Honest derived view from invoices, expenses, payroll and stock on this device — not an audited statement. Bank reconciliation: Coming Soon.</p>' +
       '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px">' +
       '<div><h4>Assets</h4><table class="tbl"><tbody>' +
       line("💵 Cash & bank (received − expenses − payroll)", cash) + line("📒 Money to receive", receivable) +
@@ -522,7 +522,7 @@
       "<h3>💾 Full backup &amp; restore</h3>" +
       '<p class="meta">Export every BMS record on this device as one JSON file (products, invoices, payroll, licence, white-label and more). ' +
       "Sign-in tokens are never included. Restore replaces BMS records on this device only after you see the calculation and approve. " +
-      "Cloud backup: Coming Soon (connection phase) — keep your backup file safe; lost file = lost backup.</p>" +
+      "Cloud backup: Coming Soon — keep your backup file safe; lost file = lost backup.</p>" +
       '<div class="addrow"><button type="button" class="mainbtn" id="b15BkExport">⬇️ Export full backup (JSON)</button>' +
       '<input id="b15BkFile" type="file" accept=".json,application/json" aria-label="Restore backup file"></div>' +
       '<p class="meta" id="b15BkMsg"></p>');

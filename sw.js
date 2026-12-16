@@ -1,8 +1,8 @@
-// BMS service worker v23: versioned static assets (js/css with ?v=, images,
+// BMS service worker v24: versioned static assets (js/css with ?v=, images,
 // fonts) cache-first so repeat browsing does not wait on the network; HTML and
 // everything else network-first with cache fallback. Old caches are deleted on
 // activate and open pages reload once so the new version is what the customer sees.
-const CACHE = "bms-v23";
+const CACHE = "bms-v24";
 self.addEventListener("install", (e) => { self.skipWaiting(); });
 self.addEventListener("activate", (e) => {
   e.waitUntil(caches.keys().then((keys) => {
