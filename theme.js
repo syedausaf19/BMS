@@ -45,10 +45,18 @@
   function tint(h, f) { return hex(rgb(h).map(function (v) { return v + (255 - v) * f; })); }
   /* Gradient ends that keep the picked text colour at 4.5:1 on BOTH ends:
      white text -> darken both ends; dark text -> lighten the deep end. */
+  /* v33 root-cause fix (owner screenshot: black text on teal/green):
+     a mid-tone owner colour used to pick near-black text, then the
+     gradient deepened under it and the text vanished. Coloured surfaces
+     are now ALWAYS deepened until white text passes 5:1 on both
+     gradient ends, and text on them is always white. */
+  function deepForWhite(h, target) {
+    var c = h, i = 0;
+    while (contrast(c, "#ffffff") < (target || 5) && i < 24) { c = shade(c, 0.12); i++; }
+    return c;
+  }
   function grad(h) {
-    return on(h) === "#ffffff"
-      ? { deep: shade(h, 0.38), end: shade(h, 0.15) }
-      : { deep: tint(h, 0.28), end: h };
+    return { deep: deepForWhite(shade(h, 0.30), 7), end: deepForWhite(h, 5) };
   }
   function contrast(a, b) {
     var la = lum(a), lb = lum(b);
@@ -57,7 +65,7 @@
   /* v31: text ON an owner colour is whichever of white / near-black gives
      the higher WCAG contrast — a light owner colour gets dark text, a dark
      one white text, never a fixed guess. */
-  function on(h) { return contrast(h, "#ffffff") >= contrast(h, "#14201a") ? "#ffffff" : "#14201a"; }
+  function on(h) { return "#ffffff"; } /* surfaces are deepened first (grad/deepForWhite) */
   /* v31: owner colour as text on a light surface keeps its own hue and is
      darkened only until it reaches 4.5:1 on white (no green fallback). */
   function ink(h) {
@@ -69,7 +77,7 @@
   function pick(t, k) { return valid(t && t[k]) ? t[k] : DEF[k]; }
 
   function css(t) {
-    var c = pick(t, "color"), side = pick(t, "sidebar"), btn = pick(t, "button"), head = pick(t, "heading");
+    var c = pick(t, "color"), side = pick(t, "sidebar"), btnRaw = pick(t, "button"), btn = deepForWhite(btnRaw, 5), head = pick(t, "heading");
     var bg1 = pick(t, "bg1"), bg2 = pick(t, "bg2"), card = pick(t, "card");
     var bodyInk = lum(bg1) > 0.25 ? "#1c2b24" : "#f2f7f4";
     var cardInk = lum(card) > 0.25 ? "#1c2b24" : "#f2f7f4";
@@ -90,7 +98,7 @@
       + ".sidebar a.active,.sidebar a.on{background:" + card + "!important;color:" + ink(side) + "!important}"
       + ".logout{background:transparent!important;color:" + on(side) + "!important;border-color:" + on(side) + "!important}"
       /* topbar: public pages keep their coloured bar; app pages (inside .layout) stay transparent like Licence */
-      + ".topbar{background:" + side + "!important;color:" + on(side) + "!important}"
+      + ".topbar{background:" + grad(side).end + "!important;color:" + on(side) + "!important}"
       + ".topbar a,.topbar h1,.topbar h2,.topbar h3{color:" + on(side) + "!important}"
       + ".layout .topbar{background:transparent!important;color:" + bodyInk + "!important}"
       + ".layout .topbar a{color:" + ink(btn) + "!important}"
@@ -103,7 +111,7 @@
       + ".card,.panel,.stat,.campaign,.modal,.logo-card,#bhPanel,.sb-panel,#bhLock>div,#bmsCalcWrap>div{background:" + card + "!important;color:" + cardInk + "!important}"
       + ".card h1,.card h2,.card h3,.card h4,.panel h1,.panel h2,.panel h3,.modal h3{color:" + ink(head) + "!important}"
       + ".stat{border-top:4px solid " + btn + "!important}.stat b{color:" + ink(btn) + "!important}.stat span,.meta,small{color:" + muted + "!important}"
-      + ".hero,.cta{background:linear-gradient(135deg," + grad(c).deep + "," + grad(side).end + ")!important;color:" + on(c) + "!important}"
+      + ".hero,.cta{background:linear-gradient(135deg," + grad(c).deep + "," + grad(c).end + ")!important;color:" + on(c) + "!important}"
       + ".hero h1,.hero h2,.hero h3,.cta h1,.cta h2,.cta h3,.hero p,.cta p{color:" + on(c) + "!important}"
       /* primary buttons (blanket, then secondary/semantic overrides below) */
       + "button,.btn,.mainbtn,.cmdbtn,.actions a,.linkbtn,.svc a.btn,.btn.green,.stepnum,#bhBtn,.sb-btn,.sb-head,.sb-user{background:" + btn + "!important;color:" + on(btn) + "!important;border-color:" + btn + "!important}"
@@ -209,7 +217,7 @@
     if (document.getElementById("lmSearch")) return;
     var ov = document.createElement("div"); ov.id = "lmSearch";
     ov.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10000;display:flex;align-items:flex-start;justify-content:center;padding:60px 16px";
-    ov.innerHTML = '<div style="background:var(--bms-card,#fff);border-radius:14px;max-width:480px;width:100%;padding:16px;color:inherit"><input id="lmSearchIn" placeholder="🔍 Search a tab or feature..." style="width:100%;padding:12px;border:1px solid #ccc;border-radius:10px;font-size:16px;box-sizing:border-box"><div id="lmSearchList" style="margin-top:10px;max-height:320px;overflow:auto"></div></div>';
+    ov.innerHTML = '<div style="background:var(--bms-card,#fff);border-radius:14px;max-width:480px;width:100%;padding:16px;color:inherit"><input id="lmSearchIn" placeholder="Search a tab or feature..." style="width:100%;padding:12px;border:1px solid #ccc;border-radius:10px;font-size:16px;box-sizing:border-box"><div id="lmSearchList" style="margin-top:10px;max-height:320px;overflow:auto"></div></div>';
     document.body.appendChild(ov);
     function render(q) {
       document.getElementById("lmSearchList").innerHTML = TABS.filter(function (t) { return t[0].toLowerCase().indexOf(q.toLowerCase()) >= 0; })

@@ -404,3 +404,110 @@ html[data-theme="dark"] body [id^="price"],html[data-theme="dark"] body [id^="ho
   html body{padding-bottom:0;background:#ffffff !important;color:#14201a !important}
   html body .panel,html body .card{box-shadow:none;border:1px solid #cfded4;break-inside:avoid}
 }
+
+/* ================= v33 audit fix =================
+   Owner screenshot root cause: mid-tone owner colour picked black text,
+   then gradient deepened under it (black-on-teal / black-on-green), and
+   the login primary button could render light-on-light, worst when
+   disabled (opacity). Fix is structural, not a recolour guess:
+   coloured surfaces are deep, text on them is white, primary buttons
+   are deep with white text in EVERY state incl. disabled. */
+html body .sidebar,html body .pro-rail{
+  background:linear-gradient(180deg,#043d27,#065f3c) !important;color:#ffffff !important;
+}
+html body .hero,html body .cta{
+  background:linear-gradient(135deg,#043d27,#065f3c) !important;color:#ffffff !important;
+}
+html body body>.topbar,html body .bl-public-bar,html body .footer{
+  background:#065f3c !important;color:#ffffff !important;
+}
+html body .footer{background:#043d27 !important}
+html body .sidebar *,html body .pro-rail *,html body .hero *,html body .cta *,
+html body body>.topbar *,html body .bl-public-bar *,html body .footer *{
+  color:#ffffff !important;
+}
+html body .sidebar small,html body .hero small,html body .footer small,
+html body .sidebar .brandsub{color:#d9eee2 !important;opacity:1 !important}
+html body .sidebar a.active,html body .sidebar a.on,
+html body .pro-rail a.active,html body .pro-rail a.on{
+  background:#ffffff !important;color:#043d27 !important;
+}
+html body .sidebar a.active *,html body .sidebar a.on *,
+html body .pro-rail a.active *,html body .pro-rail a.on *{color:#043d27 !important}
+html body .sidebar a:hover,html body .pro-rail a:hover{
+  background:rgba(255,255,255,.18) !important;color:#ffffff !important;
+}
+html body .sidebar a.active:hover,html body .pro-rail a.active:hover{background:#ffffff !important}
+/* Sidebar group labels (inserted by audit-fix.js) */
+html body .af-nav-group{
+  color:#a8d8bf !important;font-size:11px;font-weight:800;letter-spacing:.12em;
+  text-transform:uppercase;padding:14px 12px 4px;margin:0;
+}
+@media (max-width:820px){html body .af-nav-group{display:none !important}}
+/* Primary buttons: visible in every state, incl. login + disabled */
+html body button,html body .btn,html body .mainbtn,html body button.main,
+html body .cmdbtn,html body .actions a,html body input[type="submit"],
+html body #loginBtn,html body #createBtn,html body #resetBtn,
+html body #contBtn,html body #kycBtn,html body #bhBtn{
+  background:#065f3c !important;color:#ffffff !important;
+  border:2px solid #043d27 !important;opacity:1 !important;
+  font-weight:700;min-height:44px;
+}
+html body button:hover,html body .btn:hover,html body button.main:hover,
+html body .mainbtn:hover,html body .actions a:hover{background:#043d27 !important;color:#ffffff !important}
+html body button:disabled,html body .btn:disabled,html body button.main:disabled,
+html body .mainbtn:disabled,html body input[type="submit"]:disabled{
+  background:#4a5d52 !important;color:#ffffff !important;
+  border:2px solid #33463b !important;opacity:1 !important;cursor:not-allowed !important;
+}
+/* Secondary / ghost / white / outline stay distinct and readable */
+html body button.secondary,html body .btn.secondary,html body .btn.ghost,
+html body .btn.white,html body .tab,html body .tabs button,
+html body .toggle button,html body .styleBtn,html body .gbtn{
+  background:#ffffff !important;color:#043d27 !important;border:2px solid #065f3c !important;opacity:1 !important;
+}
+html body .tab.on,html body .tabs button.active,html body .toggle button.on,
+html body .styleBtn.on{background:#065f3c !important;color:#ffffff !important}
+html body .btn.outline,html body .hero .btn.outline,html body .cta .btn.outline,
+html body .topbar .btn.outline,html body .sidebar .logout{
+  background:transparent !important;color:#ffffff !important;border:2px solid #ffffff !important;opacity:1 !important;
+}
+html body .hero .btn.white,html body .cta .btn.white,html body .topbar .btn.white{
+  background:#ffffff !important;color:#043d27 !important;border:2px solid #ffffff !important;
+}
+html body .danger,html body .rejectbtn{background:#ffffff !important;color:#b71c1c !important;border:2px solid #b71c1c !important}
+/* No hue/colour animation anywhere */
+html body *,html body *::before,html body *::after{
+  animation:none !important;animation-name:none !important;filter:none !important;
+}
+/* Icons: one SVG set, sized in chrome + module cards */
+html body .icon .af-ic,html body .bms-seg-icon .af-ic{width:34px;height:34px;color:#065f3c}
+html body .card .af-ic{color:#065f3c}
+html body .sidebar .af-ic,html body .pro-rail .af-ic,html body .hero .af-ic,
+html body .topbar .af-ic{color:#ffffff !important}
+html body .sidebar a.active .af-ic,html body .pro-rail a.active .af-ic{color:#043d27 !important}
+/* Pricing: scrolls, never clipped, totals plain */
+html{scroll-padding-top:84px}
+html body #pricing,html body .plans,html body .pricing,html body .price-grid{
+  scroll-margin-top:84px;overflow:visible !important;height:auto !important;max-height:none !important;
+}
+html body .price,html body .bigprice{color:#043d27 !important}
+html[data-theme="dark"] body .price,html[data-theme="dark"] body .bigprice{color:#7ee2b8 !important}
+html[data-theme="dark"] body button.secondary,html[data-theme="dark"] body .btn.white,
+html[data-theme="dark"] body .tab,html[data-theme="dark"] body .tabs button{
+  background:#1c2426 !important;color:#7ee2b8 !important;border-color:#2e7d5b !important;
+}
+/* Urdu Nastaliq: no heading clipping, RTL punctuation */
+html[lang="ur"] body,html.af-ur body{line-height:2.05 !important;overflow-x:clip}
+html[lang="ur"] body h1,html[lang="ur"] body h2,html[lang="ur"] body h3,
+html[lang="ur"] body h4,html.af-ur body h1,html.af-ur body h2,
+html.af-ur body h3,html.af-ur body h4{
+  line-height:1.95 !important;padding-block:.18em !important;overflow:visible !important;
+}
+html[lang="ur"] body button,html[lang="ur"] body .btn,html[lang="ur"] body a,
+html.af-ur body button,html.af-ur body .btn,html.af-ur body a{line-height:1.95 !important}
+html[dir="rtl"] body .af-nav-group{text-align:start;letter-spacing:0}
+html body .topbar select,html body .hero select,html body .sidebar select{
+  background:#ffffff !important;color:#14201a !important;border:2px solid #043d27 !important;
+}
+html body .topbar option,html body .hero option,html body .sidebar option{color:#14201a !important;background:#ffffff !important}

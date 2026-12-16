@@ -49,7 +49,7 @@
     "Social & Marketing": "سوشل اور مارکیٹنگ", "Content Creation": "مواد سازی",
     "Customer Management": "کسٹمر انتظام",
     "Included with every software": "ہر سافٹ ویئر کے ساتھ شامل",
-    "Included with every software — works only on your open softwares":
+    "Included with every software — works only on your open software":
       "ہر سافٹ ویئر کے ساتھ شامل — صرف آپ کے کھلے سافٹ ویئرز پر کام کرتا ہے",
     "Data flow & handoffs": "ڈیٹا کا بہاؤ اور حوالگی",
     "Prices are owner-adjustable and may change anytime.":
@@ -65,7 +65,27 @@
     "Payroll": "تنخواہیں", "Branches": "شاخیں", "Modules": "ماڈیولز",
     "Menu": "مینو", "More": "مزید", "Create": "بنائیں", "Add": "شامل کریں",
     "Back": "واپس", "Next": "اگلا", "Close": "بند کریں", "Loading…": "لوڈ ہو رہا ہے…",
-    "Coming Soon": "جلد آ رہا ہے", "Page Guide": "صفحہ رہنما", "Next step:": "اگلا مرحلہ:"
+    "Coming Soon": "جلد آ رہا ہے", "Page Guide": "صفحہ رہنما", "Next step:": "اگلا مرحلہ:",
+    "Modules": "ماڈیولز", "Features": "خصوصیات", "Services": "خدمات",
+    "How it works": "یہ کیسے کام کرتا ہے", "See Modules": "ماڈیولز دیکھیں",
+    "See How It Works": "دیکھیں یہ کیسے کام کرتا ہے",
+    "Start Free Trial": "مفت آزمائش شروع کریں",
+    "Main": "مرکزی", "Operations": "آپریشنز", "People": "عملہ",
+    "Grow": "ترقی", "Account": "اکاؤنٹ",
+    "Command Center": "کمانڈ سینٹر", "Suppliers & Billing": "سپلائرز اور بلنگ",
+    "Point of Sale (POS)": "پوائنٹ آف سیل (POS)", "Accounting": "اکاؤنٹنگ",
+    "Sales & Invoices": "فروخت اور رسیدیں",
+    "Appointments & Bookings": "اپائنٹمنٹس اور بکنگز", "HRMS": "HRMS",
+    "Staff & Team": "عملہ اور ٹیم", "Payroll": "تنخواہیں",
+    "Support Desk": "معاونت ڈیسک", "Multi-branch": "کثیر شاخیں",
+    "Approvals": "منظوریاں", "Integrations": "انٹیگریشنز",
+    "Reviews": "جائزے", "Agency": "ایجنسی",
+    "Licence & White-Label": "لائسنس اور وائٹ لیبل", "FAQs": "عام سوالات",
+    "Logout": "لاگ آؤٹ", "Choose your module": "اپنا ماڈیول چنیں",
+    "Business, On Your Command.": "کاروبار، آپ کے حکم پر۔",
+    "BMS by Branleash": "BMS بذریعہ بران لیش",
+    "Yearly billing saves 20%. Prices are owner-adjustable and may change anytime.":
+      "سالانہ بلنگ پر 20٪ بچت۔ قیمتیں مالک کی مرضی سے کسی بھی وقت تبدیل ہو سکتی ہیں۔"
   };
   function applyUrduChrome() {
     var l = lang();
@@ -83,7 +103,7 @@
     if (l !== "ur" || !document.body) return;
     /* Mixing saaf: common English UI leftovers in chrome -> asal Urdu script.
        Brand/product names (Branleash, GADMS, BMS, SCMS, SCCMS, CMS) stay. */
-    var sel = ".sidebar a,.pro-rail a,nav a,header a,button,h1,h2,h3,h4,#bhBtn,#bhPanel a,#lmGuideBar a,#lmGuideBar span";
+    var sel = ".sidebar a,.pro-rail a,nav a,header a,button,h1,h2,h3,h4,.card h3,.card p,.af-nav-group,#bhBtn,#bhPanel a,#lmGuideBar a,#lmGuideBar span";
     document.querySelectorAll(sel).forEach(function (el) {
       el.childNodes.forEach(function (n) {
         if (n.nodeType !== 3) return;
@@ -114,7 +134,9 @@
       var isHub = a.hasAttribute("data-bh-app") ||
         /hub/i.test(a.className || "") ||
         !!a.closest("#bhPanel,.grid,.hub,.bl-public-bar");
-      if (isHub && (path === "/" || /hub\.html$/i.test(path))) {
+      if (a.hasAttribute("data-bh-app") && !/subscription\.html$/i.test(path)) {
+        a.setAttribute("href", APPS[app]); /* root landing, never /hub.html */
+      } else if (isHub && (path === "/" || /hub\.html$/i.test(path))) {
         a.setAttribute("href", APPS[app]);
       } else if (/locmedic\.vercel\.app/i.test(m[1])) {
         a.setAttribute("href", APPS[app].replace(/\/$/, "") + (path === "/" ? "/" : path));
@@ -209,7 +231,7 @@
     [/[💳]/u, "card"], [/[🏪🏬]/u, "store"], [/[🎵🎶🎧]/u, "music"],
     [/[📷📸🤳]/u, "camera"], [/[📍📌]/u, "pin"], [/[🚩🏁]/u, "flag"],
     [/[🎁🎉🎊]/u, "gift"], [/[✨💫]/u, "spark"], [/[⬢⬣]/u, "hex"],
-    [/[●⬤]/u, "dot"], [/[🤖]/u, "spark"], [/[🏃⚽🥊🏟️🌆🌇👑🧍]/u, "trophy"]
+    [/[●⬤]/u, "dot"], [/[🤖]/u, "spark"], [/[🧑‍💼]/u, "users"], [/[🧮]/u, "chart"], [/[🎧]/u, "message"], [/[🍽️]/u, "store"], [/[💇]/u, "user"], [/[💊]/u, "shield"], [/[🏥]/u, "building"], [/[🚚]/u, "box"], [/[🏭]/u, "building"], [/[🧪]/u, "spark"], [/[🌿]/u, "layers"], [/[🏃⚽🥊🏟️🌆🌇👑🧍]/u, "trophy"]
   ];
   function iconFor(ch) {
     for (var i = 0; i < EMOJI_ICON.length; i++) {
@@ -227,7 +249,7 @@
     return s;
   }
   var EMOJI_RE = /(\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}\uFE0F?)*|[⬢⬣●↗️↗])/gu;
-  var ICON_SEL = ".sidebar,.pro-rail,nav,header,button,a,h1,h2,h3,h4,.card .price,#bhBtn,#bhPanel,#bhLock,#lmGuideBar,.bl-public-bar,.topbar";
+  var ICON_SEL = ".sidebar,.pro-rail,nav,header,button,a,h1,h2,h3,h4,.icon,.bms-seg-icon,.bms-seg-tab,.card,.panel h3,.badge,.pricebadge,#bhBtn,#bhPanel,#bhLock,#lmGuideBar,.bl-public-bar,.topbar,.brand,.brandsub";
   function replaceEmojiIcons(root) {
     if (!document.body) return;
     var scope = root && root.querySelectorAll ? root : document.body;
@@ -287,8 +309,8 @@
       var note = document.createElement("p");
       note.className = "af-price-note";
       note.textContent = lang() === "ur"
-        ? UR_COMMON["Prices are owner-adjustable and may change anytime."]
-        : "Prices are owner-adjustable and may change anytime.";
+        ? UR_COMMON["Yearly billing saves 20%. Prices are owner-adjustable and may change anytime."]
+        : "Yearly billing saves 20%. Prices are owner-adjustable and may change anytime.";
       pricing.insertAdjacentElement("afterend", note);
     }
   }
@@ -365,7 +387,7 @@
     document.querySelectorAll(TEXT_SEL).forEach(function (el) {
       if (count > 4000) return;
       if (el.closest("svg,script,style,textarea,select,[hidden]")) return;
-      if (el.disabled) return;
+      /* v33: disabled buttons included — invisible login button fix */
       if (!hasDirectText(el)) return;
       /* Re-judge from the stylesheet colour, not our own earlier fix,
          so a theme change can undo a now-wrong forced colour. */
@@ -388,6 +410,30 @@
     });
   }
 
+
+  /* ---- Sidebar groups: one pattern, icon+label, grouped ---- */
+  var NAV_GROUPS = [
+    ["/dashboard.html", "Main"], ["/contacts.html", "Operations"],
+    ["/hrms.html", "People"], ["/reports.html", "Grow"],
+    ["/subscription.html", "Account"]
+  ];
+  function groupSidebar() {
+    if (!document.body) return;
+    document.querySelectorAll(".sidebar,.pro-rail").forEach(function (bar) {
+      if (bar.dataset.afGrouped) return;
+      bar.dataset.afGrouped = "1";
+      NAV_GROUPS.forEach(function (g) {
+        var link = bar.querySelector('a[href="' + g[0] + '"]');
+        if (!link || link.previousElementSibling &&
+            link.previousElementSibling.className === "af-nav-group") return;
+        var label = document.createElement("div");
+        label.className = "af-nav-group";
+        label.textContent = lang() === "ur" && UR_COMMON[g[1]] ? UR_COMMON[g[1]] : g[1];
+        link.parentNode.insertBefore(label, link);
+      });
+    });
+  }
+
   /* ---- Run + watch dynamically injected Hub/bottom bar ---- */
   var busy = false, timer = null;
   function run() {
@@ -395,6 +441,7 @@
     busy = true;
     try {
       applyUrduChrome();
+      groupSidebar();
       fixHubLinks();
       replaceEmojiIcons(document.body);
       fixPricing();
