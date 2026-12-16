@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://knobvpnvbvdgogkmldby.supabase.co" crossorigin><script src="/theme.js?v=bms27"></script><link rel="manifest" href="/manifest.json?v=bmsv27"><link rel="icon" href="/favicon.ico?v=bmsv27" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v24"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v24"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v24">
+<html lang="en"><head><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://knobvpnvbvdgogkmldby.supabase.co" crossorigin><script src="/theme.js?v=bms29"></script><link rel="manifest" href="/manifest.json?v=bmsv29"><link rel="icon" href="/favicon.ico?v=bmsv29" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=v24"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=v24"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=v24">
 <meta charset="utf-8"><meta name="description" content="Branleash BMS — Business Management System by HiFive Matrix: HRMS, accounting, inventory, POS, booking, payroll, support and branches, in your own language.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0a7d4f">
@@ -22,7 +22,7 @@
 input,select,textarea{font-family:Arial,sans-serif}
 @media(max-width:760px){.sidebar{position:fixed;bottom:0;left:0;right:0;width:auto;flex-direction:row;overflow-x:auto;padding:8px;z-index:50}
 .sidebar .brand,.sidebar .brandsub,.logout{display:none}.sidebar a{white-space:nowrap;padding:9px 11px}
-.main{padding:16px 14px 90px}}</style><script src="/conn.js?v=bms27"></script><script src="/media.js?v=bms27"></script><script src="/world-channels.js?v=bms27"></script><script src="/bms.js?v=bms27"></script></head>
+.main{padding:16px 14px 90px}}</style><script src="/conn.js?v=bms29"></script><script src="/media.js?v=bms29"></script><script src="/world-channels.js?v=bms29"></script><script src="/bms.js?v=bms29"></script><link rel="stylesheet" href="/audit-fix.css?v=bms29"></head>
 <body><div class="layout"><div class="sidebar">
 <div class="brand">🌿 Branleash</div>
 <div class="brandsub">BMS · Business Management<br>Business, On Your Command.</div>
@@ -111,12 +111,15 @@ function showTab(t){["inv","led","exp","sum"].forEach(function(x){
  document.getElementById("tab"+x[0].toUpperCase()+x.slice(1)).className="tab"+(x===t?" on":"");});
  if(t==="sum")renderSum(); if(t==="led")renderJournal();}
 if(location.hash==="#expenses")showTab("exp");
-function totals(){var I=inv.all().filter(function(r){return !r.sample;}),X=exp.all().filter(function(r){return !r.sample;});var payroll=BMS.all("payroll").filter(function(r){return !r.sample;}).reduce(function(a,r){return a+(parseFloat(r.net_pay)||0);},0);
- var income=I.reduce(function(a,r){return a+(parseFloat(r.total)||0);},0);
+function totals(){var I=inv.all().filter(function(r){return !r.sample;}),X=exp.all().filter(function(r){return !r.sample;});
+ /* v29: income is net of sales tax; payroll counts at full cost (gross+bonus), not net pay */
+ var payroll=BMS.all("payroll").filter(function(r){return !r.sample&&/approved|paid/i.test(r.status||"");}).reduce(function(a,r){return a+Math.max((parseFloat(r.gross_pay)||0)+(r.gross_includes_bonus?0:(parseFloat(r.bonus)||0)),(parseFloat(r.net_pay)||0)+(parseFloat(r.deductions)||0));},0);
+ var income=I.reduce(function(a,r){return a+((r.subtotal!=null&&r.subtotal!=="")?Math.max(0,(parseFloat(r.subtotal)||0)-(parseFloat(r.discount)||0)):Math.max(0,(parseFloat(r.total)||0)-(parseFloat(r.tax)||0)));},0);
+ var billed=I.reduce(function(a,r){return a+(parseFloat(r.total)||0);},0);
  var received=I.reduce(function(a,r){return a+(parseFloat(r.paid_amount)||0);},0);
  var expenses=X.reduce(function(a,r){return a+(parseFloat(r.amount)||0);},0);
  var tax=I.reduce(function(a,r){return a+(parseFloat(r.tax)||0);},0);
- return {income:income,received:received,receivable:income-received,expenses:expenses,payroll:payroll,profit:income-expenses-payroll,tax:tax};}
+ return {income:income,received:received,receivable:billed-received,expenses:expenses,payroll:payroll,profit:income-expenses-payroll,tax:tax};}
 function kpis(){var t=totals();
  document.getElementById("kpis").innerHTML=
  '<div class="stat"><b>'+M(t.income)+'</b><span data-i18n="bms_income">Income</span></div>'
@@ -141,7 +144,7 @@ function renderJournal(){document.getElementById("jBody").innerHTML=jr.all().map
   return "<tr><td>"+esc(k)+"</td><td>"+M(acc[k].d)+"</td><td>"+M(acc[k].c)+"</td><td>"+M(acc[k].d-acc[k].c)+"</td></tr>";}).join("")
  +"<tr><td><b>"+T("bms_total","Total")+"</b></td><td><b>"+M(td)+"</b></td><td><b>"+M(tc)+"</b></td><td></td></tr></tbody></table>";}
 function delJr(id){if(confirm(T("bms_confirm_delete","Delete this record?"))){jr.remove(id);renderJournal();}}
-document.getElementById("jAdd").onclick=function(){if(!val("jDebit")||!val("jCredit")||num("jAmt")<=0)return;
+document.getElementById("jAdd").onclick=function(){if(!val("jDebit")||!val("jCredit")||num("jAmt")<=0)return;if(val("jDebit").trim().toLowerCase()===val("jCredit").trim().toLowerCase()){alert("Debit and Credit account cannot be the same.");return;}
  jr.add({entry_date:val("jDate")||BMS.today(),debit_account:val("jDebit"),credit_account:val("jCredit"),amount:num("jAmt"),narration:val("jNar")});
  renderJournal();};
 function renderExp(){document.getElementById("xBody").innerHTML=exp.all().map(function(r){
@@ -165,6 +168,6 @@ sampleBar();renderInv();renderExp();inv.pull(renderInv);exp.pull(renderExp);jr.p
 
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(function(){});}</script>
-<script src="/lang.js?v=bms27"></script><script src="/support.js?v=bms27"></script>
-<script src="/bms15.js?v=bms27"></script><script src="bms17.js?v=bms27"></script>
-<script src="/bms18.js?v=bms27"></script><script src="branleash-hub.js?v=bms27" defer></script><script src="/pro.js?v=bms27"></script></body></html>
+<script src="/lang.js?v=bms29"></script><script src="/support.js?v=bms29"></script>
+<script src="/bms15.js?v=bms29"></script><script src="bms17.js?v=bms29"></script>
+<script src="/bms18.js?v=bms29"></script><script src="branleash-hub.js?v=bms29" defer></script><script src="/pro.js?v=bms29"></script><script src="/bms-depth.js?v=bms29"></script><script src="/audit-fix.js?v=bms29" defer></script></body></html>

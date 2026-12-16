@@ -116,12 +116,12 @@ function applyGating(state){
   var here=k===cur, open=!!state.subscribed[k];
   var label=a.querySelector("[data-bh-state]")||a.querySelector("em");
   if(open){
-    a.href=here?"/hub.html":appUrl(k)+"/hub.html";
+    a.href=here?"/hub.html":appUrl(k)+"/";
     if(label)label.textContent=here?"● Here":"Open ↗";
     a.removeAttribute("title"); a.style.opacity="";
   }else{
     a.href=here?"/subscription.html":appUrl(k)+"/subscription.html";
-    if(label)label.textContent=here?"● Here · 🔒 Locked — Subscribe":"🔒 Locked — Subscribe";
+    if(label)label.textContent=here?"● Here · Locked — Subscribe":"Locked — Subscribe";
     a.title=k+" subscription needed — Subscribe to open this software";
     a.style.opacity="0.85";
   }
@@ -180,7 +180,7 @@ function mount(){
  var html='<div style="font-weight:800;font-size:16px">Branleash — One Window</div><div style="color:#5a6b62;margin:4px 0 10px">One account, same business, all softwares linked. You are in <b>'+cur+'</b>.</div>';
  Object.keys(APPS).forEach(function(k){
    var here=k===cur;
-   html+='<a data-bh-app="'+k+'" href="'+(here?"/hub.html":appUrl(k)+"/hub.html")+'" '+(here?'':'target="_blank" rel="noopener"')+' style="display:flex;justify-content:space-between;gap:8px;padding:10px 12px;margin:6px 0;border:1px solid '+(here?'#0a7d4f':'#e2eae5')+';border-radius:12px;text-decoration:none;color:#14201a;background:'+(here?'#eaf6f0':'#fff')+'"><span><b>'+k+'</b><br><small style="color:#5a6b62">'+APPS[k].name.split("—")[1]+'</small></span><span data-bh-state>'+(here?'● Here':'Open ↗')+'</span></a>';
+   html+='<a data-bh-app="'+k+'" href="'+(here?"/hub.html":appUrl(k)+"/")+'" '+(here?'':'target="_blank" rel="noopener"')+' style="display:flex;justify-content:space-between;gap:8px;padding:10px 12px;margin:6px 0;border:1px solid '+(here?'#0a7d4f':'#e2eae5')+';border-radius:12px;text-decoration:none;color:#14201a;background:'+(here?'#eaf6f0':'#fff')+'"><span><b>'+k+'</b><br><small style="color:#5a6b62">'+APPS[k].name.split("—")[1]+'</small></span><span data-bh-state>'+(here?'● Here':'Open ↗')+'</span></a>';
  });
  html+='<a href="https://branleash-ai.vercel.app" target="_blank" rel="noopener" style="display:flex;justify-content:space-between;gap:8px;padding:10px 12px;margin:6px 0;border:1px solid var(--bms-button,#0a7d4f);border-radius:12px;text-decoration:none;color:inherit;background:var(--bms-bg1,#eaf6f0)"><span><b>Branleash AI</b><br><small style="color:#5a6b62">Included with every software</small></span><span>Open \u2197</span></a>';
  html+='<a href="/hub.html" style="display:block;text-align:center;margin-top:10px;background:var(--bms-button,#0a7d4f);color:var(--bms-on-button,#fff);padding:11px;border-radius:12px;text-decoration:none;font-weight:700">Data flow &amp; handoffs</a>';

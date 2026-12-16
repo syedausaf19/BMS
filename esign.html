@@ -19,7 +19,7 @@ button.ghost,.btn.ghost{background:#fff;color:var(--brand,#0a7d4f);border:2px so
 .preview{border:2px dashed #c9d4cd;border-radius:14px;padding:26px;text-align:center;background:#fff}
 .muted{color:#4c5d53}canvas{border:1px solid #c9d4cd;border-radius:10px;background:#fff;touch-action:none;max-width:100%}
 @media(max-width:760px){h1{font-size:23px}.wrap{padding:14px 10px 50px}}
-</style></head>
+</style><link rel="stylesheet" href="/audit-fix.css?v=bms29"></head>
 <body><main class="wrap">
 <div class="top"><a class="btn ghost" href="/dashboard.html">← Dashboard</a><b>BMS by Branleash</b></div>
 <h1>E-Sign</h1>
@@ -57,8 +57,8 @@ function draw(){$('docs').innerHTML=docs.map(function(d,i){return '<div class="i
 function signDoc(){if(!$('dt').value.trim()||!$('sn').value.trim()){msg('Title / Signer name');return}
 docs.push({title:$('dt').value.trim(),doc:$('dc').value,signer:$('sn').value.trim(),date:new Date().toISOString(),sig:pad.toDataURL()});
 save('bl_esign',docs);draw();msg('Saved.')}
-function dlDoc(i){var d=docs[i];download('signed-document.html','<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+esc(d.title)+'</title></head><body style="font-family:Arial;padding:32px"><h1>'+esc(d.title)+'</h1><p>'+esc(d.doc)+'</p><p><b>'+esc(d.signer)+'</b> · '+esc(d.date)+'</p><img src="'+d.sig+'" style="max-width:320px"><script src="/pro.js?v=bms27"></script></body></html>')}
+function dlDoc(i){var d=docs[i];download('signed-document.html','<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+esc(d.title)+'</title></head><body style="font-family:Arial;padding:32px"><h1>'+esc(d.title)+'</h1><p>'+esc(d.doc)+'</p><p><b>'+esc(d.signer)+'</b> · '+esc(d.date)+'</p><img src="'+d.sig+'" style="max-width:320px"></body></html>')}
 function delDoc(i){docs.splice(i,1);save('bl_esign',docs);draw()}
 draw();
 
-</script><script src="/lang.js?v=bms27"></script><script src="/theme.js?v=bms27"></script><script src="branleash-hub.js?v=bms27"></script></body></html>
+</script><script src="/lang.js?v=bms29"></script><script src="/theme.js?v=bms29"></script><script src="branleash-hub.js?v=bms29"></script><script src="/audit-fix.js?v=bms29" defer></script></body></html>

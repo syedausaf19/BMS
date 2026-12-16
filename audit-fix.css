@@ -1,0 +1,159 @@
+/* Branleash audit fix: fixed professional palette, no colour animation,
+   readable contrast, clean layout stack, Urdu Nastaliq + RTL, pricing scroll.
+   Loaded on every page; selectors are deliberately specific + !important
+   only where older injected theme layers would otherwise win. */
+:root{
+  --af-green:#0a7d4f; --af-green-dark:#065f3c; --af-green-deep:#043d27;
+  --af-ink:#14201a; --af-ink-soft:#2c4237; --af-muted:#3f5548;
+  --af-bg:#f2f7f4; --af-surface:#ffffff; --af-line:#cfded4;
+  --brand:#0a7d4f !important; --brand-dark:#065f3c !important;
+  --brand-bg1:#f2f7f4 !important; --brand-bg2:#e7f1ea !important;
+  --brand-on:#ffffff !important;
+  --bms-button:#0a7d4f !important; --bms-bg1:#f2f7f4 !important; --bms-bg2:#e7f1ea !important;
+  --g-green:#0a7d4f !important; --g-green-d:#065f3c !important; --g-green-dd:#043d27 !important;
+}
+/* (1) Rang animation band: no hue/rainbow/animated gradient anywhere. */
+html body *,html body *::before,html body *::after{
+  animation:none !important; animation-name:none !important;
+}
+@media (prefers-reduced-motion:reduce){
+  html body *,html body *::before,html body *::after{transition:none !important;scroll-behavior:auto !important}
+}
+html{scroll-behavior:auto;overflow-y:auto}
+html body{
+  background:#f2f7f4 !important; color:#14201a !important;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  line-height:1.55; overflow-x:clip; overflow-y:visible !important;
+  height:auto !important; max-height:none !important; padding-bottom:118px;
+}
+html body .hero,html body .cta{
+  background:linear-gradient(135deg,#043d27,#065f3c) !important; color:#ffffff !important;
+}
+html body .sidebar,html body .pro-rail{
+  background:linear-gradient(180deg,#043d27,#065f3c) !important; color:#ffffff !important;
+}
+html body .footer{background:#043d27 !important;color:#eaf6f0 !important}
+html body body>.topbar,html body .bl-public-bar{
+  background:#065f3c !important;color:#ffffff !important;
+}
+/* (4) Contrast: readable headings/body, no white-on-white, no grey-on-teal. */
+html body h1,html body h2,html body h3,html body h4,html body h5,html body h6{color:#0b3d2a;line-height:1.3}
+html body p,html body li,html body label,html body td,html body th,html body dd,html body dt{color:#24352c}
+html body small,html body .muted,html body .sub,html body .hint,html body .note{color:#3f5548}
+html body a{color:#065f3c}
+html body .panel,html body .card,html body .stat,html body .box,html body .tile{
+  background:#ffffff !important;color:#14201a !important;border-color:#cfded4;
+}
+html body .panel h1,html body .panel h2,html body .panel h3,html body .panel h4,
+html body .card h1,html body .card h2,html body .card h3,html body .card h4,
+html body .stat b{color:#0b3d2a !important}
+html body .panel p,html body .panel li,html body .panel small,
+html body .card p,html body .card span,html body .card small,
+html body .stat span{color:#2c4237 !important}
+html body .hero h1,html body .hero h2,html body .hero h3,html body .hero p,
+html body .hero li,html body .hero span,html body .hero b,html body .hero small,
+html body .cta h1,html body .cta h2,html body .cta p,html body .cta span,
+html body .footer p,html body .footer span,html body .footer div,html body .footer a,
+html body .sidebar h1,html body .sidebar h2,html body .sidebar h3,
+html body .sidebar p,html body .sidebar span,html body .sidebar small,html body .sidebar div,
+html body .pro-rail span,html body .pro-rail div,html body .pro-rail small{color:#ffffff !important}
+html body .hero small,html body .sidebar small,html body .footer small{color:#d9eee2 !important}
+html body .sidebar a,html body .pro-rail a{color:#ffffff !important;text-decoration:none}
+html body .sidebar a:hover,html body .pro-rail a:hover{background:rgba(255,255,255,.16) !important;color:#ffffff !important}
+html body .sidebar a.active,html body .sidebar a.on,html body .pro-rail a.active,html body .pro-rail a.on{
+  background:#ffffff !important;color:#065f3c !important;
+}
+html body .sidebar a.active span,html body .sidebar a.on span,
+html body .pro-rail a.active span,html body .pro-rail a.on span{color:#065f3c !important}
+html body button,html body .btn,html body .mainbtn,html body .actions a{
+  background:#0a7d4f;color:#ffffff;border-color:#0a7d4f;
+}
+html body button:hover,html body .btn:hover,html body .actions a:hover{background:#065f3c;color:#ffffff}
+html body button.secondary,html body .btn.secondary,html body .btn.ghost,html body .logout{
+  background:#ffffff !important;color:#065f3c !important;border:1px solid #0a7d4f !important;
+}
+html body .sidebar .logout{background:transparent !important;color:#ffffff !important;border:2px solid #ffffff !important}
+html body input,html body select,html body textarea{
+  background:#ffffff !important;color:#14201a !important;border:1px solid #9db8aa;
+}
+html body input::placeholder,html body textarea::placeholder{color:#5a6b62 !important;opacity:1}
+html body table th{color:#0b3d2a !important;background:#eaf3ed}
+html body table td{color:#24352c !important}
+html body :focus-visible{outline:3px solid #0a7d4f !important;outline-offset:2px}
+/* (5) SVG icons (injected by audit-fix.js in place of emoji UI icons). */
+.af-ic{width:1.15em;height:1.15em;flex:0 0 auto;display:inline-block;vertical-align:-.22em;
+  fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html body .sidebar a,html body .pro-rail a,html body nav a{
+  display:flex;align-items:center;gap:10px;
+}
+html body h1 .af-ic,html body h2 .af-ic,html body h3 .af-ic,html body h4 .af-ic{margin-inline-end:8px}
+html body button .af-ic,html body .btn .af-ic{margin-inline-end:7px}
+/* (6) Layout: no overlap, alignment/width, bottom bar + Hub stack. */
+html body *,html body *::before,html body *::after{box-sizing:border-box}
+html body img,html body video,html body canvas,html body svg{max-width:100%}
+html body .layout{display:flex;align-items:stretch;min-height:100vh;width:100%;overflow:visible}
+html body .sidebar{flex:0 0 232px;width:232px;position:sticky;top:0;height:100vh;overflow-y:auto;overflow-x:hidden;z-index:60}
+html body .main,html body main{flex:1 1 auto;min-width:0;width:100%;max-width:1080px;margin-inline:auto;
+  overflow:visible !important;height:auto !important;max-height:none !important}
+html body .topbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;max-width:100%}
+html body .grid,html body .stats,html body .actions{max-width:100%}
+html body table{max-width:100%}
+html body #bhBtn{position:fixed !important;right:14px !important;bottom:78px !important;z-index:99998 !important;
+  background:#0a7d4f !important;color:#ffffff !important;border:0 !important;border-radius:999px !important;
+  padding:11px 16px !important;font:700 14px system-ui,sans-serif !important;box-shadow:0 6px 20px rgba(0,0,0,.25) !important}
+html body #bhPanel{position:fixed !important;right:14px !important;bottom:132px !important;z-index:99999 !important;
+  width:min(340px,92vw) !important;max-height:calc(100dvh - 150px) !important;overflow:auto !important;
+  background:#ffffff !important;color:#14201a !important}
+html body #bhPanel a{color:#14201a !important}
+html body .sb-btn{position:fixed !important;right:18px !important;bottom:18px !important;z-index:99997 !important}
+html body .sb-panel{position:fixed !important;right:18px !important;bottom:132px !important;z-index:99999 !important;
+  max-height:calc(100dvh - 150px) !important;overflow:auto !important}
+html body #lmGuideBar{position:fixed !important;left:50% !important;transform:translateX(-50%) !important;
+  bottom:16px !important;z-index:99990 !important;max-width:min(680px,calc(100vw - 230px)) !important;
+  background:#043d27 !important;color:#ffffff !important;flex-wrap:wrap !important}
+html body #lmGuideBar a,html body #lmGuideBar span{color:#ffffff !important}
+html[dir="rtl"] body #bhBtn,html[dir="rtl"] body #bhPanel,
+html[dir="rtl"] body .sb-btn,html[dir="rtl"] body .sb-panel{right:auto !important;left:14px !important}
+/* (7) Pricing: clean scroll, readable price, never clipped. */
+html body .plans,html body .pricing,html body .price-grid,html body [class*="pricing"]{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;align-items:stretch;
+  overflow:visible !important;height:auto !important;max-height:none !important;width:100%;
+  scroll-margin-top:24px;
+}
+html body .price,html body .bigprice{color:#065f3c !important;direction:ltr;unicode-bidi:embed}
+html body .price span,html body .bigprice span{color:#3f5548 !important}
+html body [id^="price"],html body [id^="homePrice"]{color:#065f3c !important;direction:ltr;unicode-bidi:embed}
+html body .af-price-note{color:#3f5548 !important;font-size:14px;text-align:center;margin:14px auto;max-width:760px}
+/* (3) Urdu: asal Nastaliq script, spacing, RTL, no Latin mixing in UI chrome. */
+html[lang="ur"] body,html.af-ur body{
+  font-family:"Noto Nastaliq Urdu","Noto Naskh Arabic","Traditional Arabic",serif !important;
+  line-height:2.05;letter-spacing:0 !important;word-spacing:.02em;
+}
+html[lang="ur"] body h1,html[lang="ur"] body h2,html[lang="ur"] body h3,html[lang="ur"] body h4,
+html.af-ur body h1,html.af-ur body h2,html.af-ur body h3,html.af-ur body h4{
+  font-family:"Noto Nastaliq Urdu","Noto Naskh Arabic",serif !important;line-height:1.95;padding-block:.12em;
+}
+html[lang="ur"] body p,html[lang="ur"] body li,html[lang="ur"] body label,
+html[lang="ur"] body button,html[lang="ur"] body a,html[lang="ur"] body input,
+html[lang="ur"] body select,html[lang="ur"] body textarea,html[lang="ur"] body td,
+html.af-ur body p,html.af-ur body li,html.af-ur body label,html.af-ur body button,
+html.af-ur body a,html.af-ur body input,html.af-ur body select,html.af-ur body textarea,
+html.af-ur body td{line-height:2 !important;letter-spacing:0 !important}
+html[dir="rtl"] body{text-align:start}
+html[dir="rtl"] body .sidebar a,html[dir="rtl"] body .pro-rail a,html[dir="rtl"] body nav a{flex-direction:row}
+html[dir="rtl"] body input,html[dir="rtl"] body select,html[dir="rtl"] body textarea{text-align:start}
+html[dir="rtl"] body .price,html[dir="rtl"] body .bigprice,html[dir="rtl"] body [id^="price"]{text-align:center}
+@media (max-width:820px){
+  html body .layout{flex-direction:column}
+  html body .sidebar{position:static;width:100%;flex:none;height:auto;max-height:none;overflow:visible}
+  html body .main,html body main{padding-inline:16px}
+  html body .plans,html body .pricing,html body .price-grid{grid-template-columns:1fr}
+}
+@media (max-width:760px){
+  html body{padding-bottom:252px}
+  html body .sb-btn{bottom:16px !important}
+  html body #bhBtn{bottom:74px !important}
+  html body #bhPanel,html body .sb-panel{bottom:128px !important;max-height:calc(100dvh - 146px) !important}
+  html body #lmGuideBar{left:8px !important;right:8px !important;transform:none !important;
+    bottom:132px !important;max-width:none !important;justify-content:center !important}
+}
