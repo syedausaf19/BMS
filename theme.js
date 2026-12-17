@@ -45,7 +45,7 @@
   function tint(h, f) { return hex(rgb(h).map(function (v) { return v + (255 - v) * f; })); }
   /* Gradient ends that keep the picked text colour at 4.5:1 on BOTH ends:
      white text -> darken both ends; dark text -> lighten the deep end. */
-  /* v33 root-cause fix (owner screenshot: black text on teal/green):
+  /* v34 root-cause fix (owner screenshot: black text on teal/green):
      a mid-tone owner colour used to pick near-black text, then the
      gradient deepened under it and the text vanished. Coloured surfaces
      are now ALWAYS deepened until white text passes 5:1 on both

@@ -1,6 +1,6 @@
 window.__PRO_APP__={id:"bms",name:"BMS",brand:"Branleash",tagline:"BMS · Business Management",
 skip:["login.html","reset-password.html","terms.html","index.html","cart.html","channels.html","composer.html","crm.html","inbox.html","planner.html","services.html","social_inbox.html"],
-nav:[["dashboard.html","Dashboard"],["command.html","Command Center"],["modules.html","Modules"],["contacts.html","Suppliers & Billing"],["inventory.html","Inventory"],["pos.html","Point of Sale (POS)"],["accounting.html","Accounting"],["campaigns.html","Sales & Invoices"],["booking.html","Appointments & Bookings"],["hrms.html","HRMS"],["team.html","Staff & Team"],["payroll.html","Payroll"],["support-desk.html","Support Desk"],["branches.html","Multi-branch"],["qr-menu.html","QR Menu"],["loyalty.html","Loyalty"],["esign.html","E-Sign"],["approvals.html","Approvals"],["reports.html","Reports"],["integrations.html","Integrations"],["subscription.html","Subscription"],["agency.html","Agency"],["guide.html","User Guide"],["faq.html","FAQs"],["hub.html","Branleash Hub"]],
+nav:[["dashboard.html","Dashboard"],["command.html","Command Center"],["modules.html","Modules"],["contacts.html","Suppliers & Billing"],["inventory.html","Inventory"],["pos.html","Point of Sale (POS)"],["accounting.html","Accounting"],["campaigns.html","Sales & Invoices"],["booking.html","Appointments & Bookings"],["hrms.html","HRMS"],["team.html","Staff & Team"],["payroll.html","Payroll"],["support-desk.html","Support Desk"],["branches.html","Multi-branch"],["qr-menu.html","QR Menu"],["loyalty.html","Loyalty"],["esign.html","E-Sign"],["approvals.html","Approvals"],["reports.html","Reports"],["integrations.html","Integrations"],["subscription.html","Subscription"],["agency.html","Agency"],["reviews.html","Reviews"],["licence.html","Licence & White-Label"],["guide.html","User Guide"],["faq.html","FAQs"],["hub.html","Branleash Hub"]],
 pages:{
 "dashboard.html":{title:"Business command desk",sub:"Sales, stock, staff and cash in one accountable view — today's actions first, then the numbers.",
  calc:{title:"Today at a glance",fields:[["Sales today",50000],["Expenses today",18000],["Cash in hand / bank",120000],["Payments due this week",35000]],
@@ -189,18 +189,18 @@ var CSS=[
 ].join("\n");
 function addCSS(){var s=document.createElement("style");s.id="pro-layer-css";s.textContent=CSS;document.head.appendChild(s);}
 function stripEmoji(){
-  var re=/^[\s\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\uFE0F\u200D]+/u;
-  document.querySelectorAll(".sidebar a,h1,h2").forEach(function(el){
-    if(el.closest(".pro-panel"))return;
-    el.childNodes.forEach(function(n){if(n.nodeType===3&&re.test(n.textContent))n.textContent=n.textContent.replace(re,"");});
-  });
+  /* v37: do NOT strip. Sidebar/heading emoji are the icon source that
+     audit-fix.js converts to consistent SVG; stripping them here (700ms
+     timer) left every sidebar link label-only with no icon. */
+  return;
 }
 function ensureRail(){
   if(SKIP.indexOf(page)>=0)return;
   if(document.querySelector(".sidebar,.pro-rail,.drawer"))return;
   var nav=document.createElement("nav");nav.className="pro-rail";nav.setAttribute("aria-label",APP.name+" menu");
+  var ICON={"dashboard.html":"\u{1F3E0}","command.html":"\u{1F3AF}","modules.html":"\u{1F9E9}","contacts.html":"\u{1F91D}","inventory.html":"\u{1F4E6}","pos.html":"\u{1F6D2}","accounting.html":"\u{1F9EE}","campaigns.html":"\u{1F9FE}","booking.html":"\u{1F4C5}","hrms.html":"\u{1F465}","team.html":"\u{1F465}","payroll.html":"\u{1F4B5}","support-desk.html":"\u{1F3A7}","branches.html":"\u{1F3E2}","qr-menu.html":"\u{1F37D}\uFE0F","loyalty.html":"\u2B50","esign.html":"\u270D\uFE0F","approvals.html":"\u2705","reports.html":"\u{1F4CA}","integrations.html":"\u{1F50C}","subscription.html":"\u{1F4B3}","agency.html":"\u{1F3E2}","reviews.html":"\u2B50","licence.html":"\u{1F3AB}","guide.html":"\u{1F4D6}","faq.html":"\u2753","hub.html":"\u2B22"};
   nav.innerHTML='<div class="pb">'+esc(APP.brand)+'</div><div class="ps">'+esc(APP.tagline)+'</div>'+
-    NAV.map(function(l){return '<a href="/'+l[0]+'"'+(l[0]===page?' class="on"':'')+'>'+esc(l[1])+"</a>";}).join("");
+    NAV.map(function(l){return '<a href="/'+l[0]+'"'+(l[0]===page?' class="on" aria-current="page"':'')+'><span aria-hidden="true">'+(ICON[l[0]]||"\u2B22")+'</span><span class="bl-nav-label">'+esc(l[1])+"</span></a>";}).join("");
   document.body.appendChild(nav);document.body.classList.add("pro-has-rail");
 }
 function download(name,text){

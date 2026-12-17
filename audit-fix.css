@@ -405,7 +405,7 @@ html[data-theme="dark"] body [id^="price"],html[data-theme="dark"] body [id^="ho
   html body .panel,html body .card{box-shadow:none;border:1px solid #cfded4;break-inside:avoid}
 }
 
-/* ================= v33 audit fix =================
+/* ================= v34 audit fix =================
    Owner screenshot root cause: mid-tone owner colour picked black text,
    then gradient deepened under it (black-on-teal / black-on-green), and
    the login primary button could render light-on-light, worst when
@@ -511,3 +511,8 @@ html body .topbar select,html body .hero select,html body .sidebar select{
   background:#ffffff !important;color:#14201a !important;border:2px solid #043d27 !important;
 }
 html body .topbar option,html body .hero option,html body .sidebar option{color:#14201a !important;background:#ffffff !important}
+
+/* v37 screen audit: stars AA on white, pricing list readable/RTL-safe */
+html body .stars{color:#8a5a00 !important}
+html body .pricebox li{text-align:start;line-height:1.7}
+html[dir="rtl"] body .pricebox ul{text-align:start}

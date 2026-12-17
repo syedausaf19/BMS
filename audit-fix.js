@@ -85,7 +85,17 @@
     "Business, On Your Command.": "کاروبار، آپ کے حکم پر۔",
     "BMS by Branleash": "BMS بذریعہ بران لیش",
     "Yearly billing saves 20%. Prices are owner-adjustable and may change anytime.":
-      "سالانہ بلنگ پر 20٪ بچت۔ قیمتیں مالک کی مرضی سے کسی بھی وقت تبدیل ہو سکتی ہیں۔"
+      "سالانہ بلنگ پر 20٪ بچت۔ قیمتیں مالک کی مرضی سے کسی بھی وقت تبدیل ہو سکتی ہیں۔",
+    "QR Menu": "QR مینو", "Loyalty": "وفاداری", "E-Sign": "ای دستخط",
+    "Reviews": "جائزے", "Open menu": "مینو کھولیں",
+    "Base — dashboard, inventory, sales & invoices, suppliers, reports":
+      "بیس — ڈیش بورڈ، انوینٹری، فروخت اور رسیدیں، سپلائرز، رپورٹس",
+    "Advance — everything in Base, plus POS, HRMS, payroll, bookings, support desk and multi-branch":
+      "ایڈوانس — بیس کی ہر چیز، علاوہ POS، HRMS، تنخواہیں، بکنگز، معاونت ڈیسک اور کثیر شاخیں",
+    "Pro — everything in Advance, plus full AI Command Center, advanced reports, accounting journal and API + Webhooks":
+      "پرو — ایڈوانس کی ہر چیز، علاوہ مکمل AI کمانڈ سینٹر، جدید رپورٹس، اکاؤنٹنگ جرنل اور API + Webhooks",
+    "Every plan: unlimited team users, 15 languages, and Branleash AI included on your open software":
+      "ہر پلان: لامحدود ٹیم صارفین، 15 زبانیں، اور آپ کے کھلے سافٹ ویئر پر Branleash AI شامل"
   };
   function applyUrduChrome() {
     var l = lang();
@@ -103,7 +113,7 @@
     if (l !== "ur" || !document.body) return;
     /* Mixing saaf: common English UI leftovers in chrome -> asal Urdu script.
        Brand/product names (Branleash, GADMS, BMS, SCMS, SCCMS, CMS) stay. */
-    var sel = ".sidebar a,.pro-rail a,nav a,header a,button,h1,h2,h3,h4,.card h3,.card p,.af-nav-group,#bhBtn,#bhPanel a,#lmGuideBar a,#lmGuideBar span";
+    var sel = ".sidebar a,.pro-rail a,.sidebar span,.pro-rail span,nav a,header a,button,button span,h1,h2,h3,h4,.card h3,.card p,#pricing li,#pricing li span,#pricing p,.af-nav-group,#bhBtn,#bhPanel a,#lmGuideBar a,#lmGuideBar span";
     document.querySelectorAll(sel).forEach(function (el) {
       el.childNodes.forEach(function (n) {
         if (n.nodeType !== 3) return;
@@ -387,7 +397,7 @@
     document.querySelectorAll(TEXT_SEL).forEach(function (el) {
       if (count > 4000) return;
       if (el.closest("svg,script,style,textarea,select,[hidden]")) return;
-      /* v33: disabled buttons included — invisible login button fix */
+      /* v34: disabled buttons included — invisible login button fix */
       if (!hasDirectText(el)) return;
       /* Re-judge from the stylesheet colour, not our own earlier fix,
          so a theme change can undo a now-wrong forced colour. */
