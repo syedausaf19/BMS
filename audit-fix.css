@@ -113,8 +113,8 @@ html body #lmGuideBar{position:fixed !important;left:50% !important;transform:tr
   bottom:16px !important;z-index:99990 !important;max-width:min(680px,calc(100vw - 230px)) !important;
   background:#043d27 !important;color:#ffffff !important;flex-wrap:wrap !important}
 html body #lmGuideBar a,html body #lmGuideBar span{color:#ffffff !important}
-html[dir="rtl"] body #bhBtn,html[dir="rtl"] body #bhPanel,
-html[dir="rtl"] body .sb-btn,html[dir="rtl"] body .sb-panel{right:auto !important;left:14px !important}
+html[dir="rtl"] body #bhBtn,html[dir="rtl"] body #bhPanel{right:14px !important;left:auto !important}
+html[dir="rtl"] body .sb-btn,html[dir="rtl"] body .sb-panel{right:18px !important;left:auto !important}
 /* (7) Pricing: clean scroll, readable price, never clipped. */
 html body .plans,html body .pricing,html body .price-grid,html body [class*="pricing"]{
   display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;align-items:stretch;
@@ -516,3 +516,15 @@ html body .topbar option,html body .hero option,html body .sidebar option{color:
 html body .stars{color:#8a5a00 !important}
 html body .pricebox li{text-align:start;line-height:1.7}
 html[dir="rtl"] body .pricebox ul{text-align:start}
+
+/* v39 */
+html[lang="ur"] body{word-spacing:.30em} html[lang="ur"] h1,html[lang="ur"] h2,html[lang="ur"] h3{word-spacing:.22em}
+html[lang="ar"] body,html[lang="fa"] body{word-spacing:.14em}
+.sb-btn{width:auto!important;height:auto!important;border-radius:999px!important;padding:11px 16px!important;font-size:14px!important;font-weight:700}
+#blFooter{text-align:center;padding:18px;font-weight:700;color:#0b3d2a}
+body:has(.login-card),body:has(.auth-card){display:flex;flex-direction:column;align-items:center}
+.login-card,.auth-card{margin-inline:auto!important}
+
+@media(max-width:900px){#langSelect{position:static!important;max-width:150px!important;flex:0 1 auto}.topbar{flex-wrap:wrap!important;gap:8px}.sidebar,.pro-rail{z-index:99995!important}}
+
+@media(max-width:900px){html body .sidebar:not(.bl-open):not(.af-open):not(.pro-open),html body .pro-rail:not(.bl-open):not(.af-open):not(.pro-open){visibility:hidden!important}html body .sidebar.bl-open,html body .sidebar.af-open,html body .sidebar.pro-open,html body .pro-rail.bl-open{visibility:visible!important}}

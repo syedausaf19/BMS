@@ -2113,10 +2113,10 @@ window.SUPPORT_KB = [
   + ".sb-input{display:flex;border-top:1px solid #eee;padding:8px}"
   + ".sb-input input{flex:1;border:1px solid #ccc;border-radius:8px;padding:9px 10px;font-size:14px}"
   + ".sb-input button{background:'+themeBtn+';color:#fff;border:none;border-radius:8px;padding:0 14px;margin-left:8px;font-size:16px;cursor:pointer}"
-  + 'html[dir="rtl"] .sb-btn{right:auto;left:18px}'
-  + 'html[dir="rtl"] .sb-panel{right:auto;left:18px}';
+  + 'html[dir="rtl"] .sb-btn{right:18px;left:auto}'
+  + 'html[dir="rtl"] .sb-panel{right:18px;left:auto}';
   var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
-  var btn = document.createElement("button"); btn.id = "sbBtn"; btn.className = "sb-btn"; btn.textContent = "💬"; btn.title = "Support AI";
+  var btn = document.createElement("button"); btn.id = "sbBtn"; btn.className = "sb-btn"; btn.textContent = "💬 Support"; btn.title = "Support";
   var panel = document.createElement("div"); panel.id = "sbPanel"; panel.className = "sb-panel"; panel.style.display = "none";
   panel.innerHTML = '<div class="sb-head"><span>🤖 <span id="sbTitle"></span></span><span><a href="/faq.html">FAQs</a><button id="sbSpeak" title="Voice on/off">🔊</button><button id="sbClose">✕</button></span></div><div id="sbMsgs" class="sb-msgs"></div><div id="sbChips" class="sb-chips"></div><div class="sb-input"><input id="sbText" type="text"><button id="sbMic" title="Speak">🎙️</button><button id="sbSend">➤</button></div>';
   document.body.appendChild(btn); document.body.appendChild(panel);

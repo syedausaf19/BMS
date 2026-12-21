@@ -11,7 +11,7 @@ var SB_KEY="sb_publishable_X6wRW5Z4zvMg-bndKplOcA_s9CcRtIa";
 var THIS_APP="BMS";
 function curApp(){return THIS_APP;}
 var STALE={"https://bms-locmedic.vercel.app":1,"https://cms-locmedic.vercel.app":1};
-function appUrl(k){try{var u=localStorage.getItem("branleash_url_"+k);if(u){var clean=u.replace(/\/$/,"");var other=Object.keys(APPS).some(function(x){return x!==k&&APPS[x].url===clean;});if(STALE[clean]||other||!/^https:\/\//i.test(clean)){localStorage.removeItem("branleash_url_"+k);u=null;}}return u?u.replace(/\/$/,""):APPS[k].url;}catch(e){return APPS[k].url;}}
+function appUrl(k){try{var u=localStorage.getItem("branleash_url_"+k);if(u){var clean=u.replace(/\/$/,"");var other=Object.keys(APPS).some(function(x){return x!==k&&APPS[x].url===clean;});if(STALE[clean]||other||!/^https:\/\//i.test(clean)){localStorage.removeItem("branleash_url_"+k);u=null;}}var base=u?u.replace(/\/$/,""):APPS[k].url;var lg="en";try{lg=localStorage.getItem("lang")||"en";}catch(e){}return base+"/?lang="+encodeURIComponent(lg);}catch(e){return APPS[k].url+"/?lang=en";}}
 window.BranleashHub={apps:APPS,current:curApp,url:appUrl,
  setUrl:function(k,u){if(!/^https:\/\//i.test(u||""))throw new Error("Address must start with https://");localStorage.setItem("branleash_url_"+k,u.replace(/\/$/,""));},
  flows:[
@@ -182,7 +182,7 @@ function mount(){
    var here=k===cur;
    html+='<a data-bh-app="'+k+'" href="'+appUrl(k)+"/"+'" '+(here?'':'target="_blank" rel="noopener"')+' style="display:flex;justify-content:space-between;gap:8px;padding:10px 12px;margin:6px 0;border:1px solid '+(here?'#0a7d4f':'#e2eae5')+';border-radius:12px;text-decoration:none;color:#14201a;background:'+(here?'#eaf6f0':'#fff')+'"><span><b>'+k+'</b><br><small style="color:#5a6b62">'+APPS[k].name.split("—")[1]+'</small></span><span data-bh-state>'+(here?'● Here':'Open ↗')+'</span></a>';
  });
- html+='<a href="https://branleash-ai.vercel.app" target="_blank" rel="noopener" style="display:flex;justify-content:space-between;gap:8px;padding:10px 12px;margin:6px 0;border:1px solid var(--bms-button,#0a7d4f);border-radius:12px;text-decoration:none;color:inherit;background:var(--bms-bg1,#eaf6f0)"><span><b>Branleash AI</b><br><small style="color:#5a6b62">Included with every software</small></span><span>Open \u2197</span></a>';
+ html+='<a href="https://branleash-ai.vercel.app/?lang="+(localStorage.getItem("lang")||"en")+" target="_blank" rel="noopener" style="display:flex;justify-content:space-between;gap:8px;padding:10px 12px;margin:6px 0;border:1px solid var(--bms-button,#0a7d4f);border-radius:12px;text-decoration:none;color:inherit;background:var(--bms-bg1,#eaf6f0)"><span><b>Branleash AI</b><br><small style="color:#5a6b62">Included with every software</small></span><span>Open \u2197</span></a>';
  html+='<a href="/hub.html" style="display:block;text-align:center;margin-top:10px;background:var(--bms-button,#0a7d4f);color:var(--bms-on-button,#fff);padding:11px;border-radius:12px;text-decoration:none;font-weight:700">Branleash Hub — data flow &amp; handoffs</a>';
  p.innerHTML=html;
  b.onclick=function(){p.style.display=p.style.display==="none"?"block":"none";};

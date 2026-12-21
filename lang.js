@@ -1,4 +1,5 @@
 // Shared inner-page translations (sidebar nav + page titles + content strings), 15 languages.
+(function(){try{var q=new URLSearchParams(location.search).get("lang");var ok=["en","ur","ar","fa","hi","bn","es","fr","pt","tr","id","zh","ru","de","ja"];if(q&&ok.indexOf(q)>-1)localStorage.setItem("lang",q);}catch(e){}})();
 // Loads the saved language from localStorage ("lang") and applies it on DOMContentLoaded.
 // Pages include this file with: <script src="/lang.js"></script>
 // data-i18n -> element text; data-i18n-ph -> input placeholder.
@@ -12460,7 +12461,14 @@ window.LM_KEY = (typeof window !== "undefined" && window.BMS_SUPABASE_KEY) ? win
       normDict = {};
       Object.keys(dict).forEach(function(k){ var nk = norm(k); if (nk && !normDict[nk]) normDict[nk] = norm(dict[k]); });
     }
-    return normDict[norm(t)] || null;
+    var nt = norm(t);
+    if (normDict[nt]) return normDict[nt];
+    /* v40: long sentences were dictionary-keyed by their first part;
+       prefix match translates the whole node instead of leaving English. */
+    if (!lookup._keys) lookup._keys = Object.keys(normDict).filter(function(k){return k.length>40}).sort(function(a,b){return b.length-a.length});
+    for (var i=0;i<lookup._keys.length;i++){var k=lookup._keys[i];
+      if (nt.indexOf(k)===0) return normDict[k] + nt.slice(k.length);}
+    return null;
   }
   function apply(){
     if (!window.LM_DICT || !window.LM_DICT[lang]) return;
@@ -12494,7 +12502,7 @@ window.LM_KEY = (typeof window !== "undefined" && window.BMS_SUPABASE_KEY) ? win
     if (document.title && dict[document.title]) document.title = dict[document.title];
   }
   var sc = document.createElement("script");
-  sc.src = "dict-" + lang + ".js?v=bms38";
+  sc.src = "dict-" + lang + ".js?v=bms40";
   sc.onload = function(){ apply(); var n = 0; var iv = setInterval(function(){ apply(); if (++n > 20) clearInterval(iv); }, 500); var obs = new MutationObserver(function(){ clearTimeout(window.__lmDictT); window.__lmDictT = setTimeout(apply, 400); }); obs.observe(document.body, { childList: true, subtree: true }); };
   document.head.appendChild(sc);
 })();

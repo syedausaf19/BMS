@@ -436,7 +436,7 @@
         var link = bar.querySelector('a[href="' + g[0] + '"]');
         if (!link || link.previousElementSibling &&
             link.previousElementSibling.className === "af-nav-group") return;
-        var label = document.createElement("div");
+        var label = document.createElement("button");label.type="button";label.setAttribute("aria-expanded","true");label.style.cssText="width:100%;text-align:start;background:transparent;border:0;color:#fff;font-weight:800;padding:10px 12px;cursor:pointer";label.onclick=function(){var open=label.getAttribute("aria-expanded")!=="true";label.setAttribute("aria-expanded",open);var n=label.nextElementSibling;while(n&&n.className!=="af-nav-group"){if(n.tagName==="A")n.style.display=open?"":"none";n=n.nextElementSibling}};
         label.className = "af-nav-group";
         label.textContent = lang() === "ur" && UR_COMMON[g[1]] ? UR_COMMON[g[1]] : g[1];
         link.parentNode.insertBefore(label, link);

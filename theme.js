@@ -1,3 +1,6 @@
+(function(){if(window.supabase)return;function chain(){var p=Promise.resolve({data:[],error:null});var o={select:function(){return o},insert:function(){return o},update:function(){return o},upsert:function(){return o},delete:function(){return o},eq:function(){return o},neq:function(){return o},in:function(){return o},order:function(){return o},limit:function(){return o},range:function(){return o},single:function(){return Promise.resolve({data:null,error:null})},maybeSingle:function(){return Promise.resolve({data:null,error:null})},then:function(a,b){return p.then(a,b)},catch:function(a){return p.catch(a)}};return o}
+window.supabase={createClient:function(){return{auth:{getSession:function(){return Promise.resolve({data:{session:null},error:null})},getUser:function(){return Promise.resolve({data:{user:null},error:null})},onAuthStateChange:function(){return{data:{subscription:{unsubscribe:function(){}}}}},signInWithPassword:function(){return Promise.resolve({data:{},error:{message:"Connection unavailable. Check internet and try again."}})},signUp:function(){return Promise.resolve({data:{},error:{message:"Connection unavailable. Check internet and try again."}})},signOut:function(){return Promise.resolve({error:null})},resetPasswordForEmail:function(){return Promise.resolve({data:{},error:null})},updateUser:function(){return Promise.resolve({data:{},error:null})},signInWithOAuth:function(){return Promise.resolve({data:{},error:{message:"Connection unavailable."}})}},from:function(){return chain()},rpc:function(){return Promise.resolve({data:null,error:null})},functions:{invoke:function(){return Promise.resolve({data:null,error:null})}},storage:{from:function(){return{upload:function(){return Promise.resolve({data:null,error:null})},getPublicUrl:function(){return{data:{publicUrl:""}}}}}}}}};})();
+(function(){try{var q=new URLSearchParams(location.search).get("lang");var ok=["en","ur","ar","fa","hi","bn","es","fr","pt","tr","id","zh","ru","de","ja"];if(q&&ok.indexOf(q)>-1)localStorage.setItem("lang",q);}catch(e){}})();
 /* Branleash BMS v31 — ONE shared theme for EVERY page.
    Loaded synchronously as the first script in <head> on all 42 pages, so the
    owner-selected theme is applied before first paint (no flash, no page left
@@ -308,7 +311,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 /* Re-test fix layer: contrast headings, logged-out app pages gated to
    sign-in (dashboard never exposed), floating stack never overlaps the
    bottom bar / Hub / support / guide bar. */
-(function(){try{var p=(location.pathname.split("/").pop()||"").replace(/\.html$/i,"").toLowerCase();var PUB={"":1,"index":1,"login":1,"subscription":1,"checkout":1,"hub":1,"guide":1,"faq":1,"terms":1,"reset-password":1,"partner":1,"bio":1,"status":1};if(PUB[p])return;var ok=false;for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&/^sb-.*-auth-token$/.test(k)&&(localStorage.getItem(k)||"").indexOf("access_token")>-1){ok=true;break;}}if(!ok){document.documentElement.style.visibility="hidden";location.replace("/login.html?next="+encodeURIComponent(p+".html"));}}catch(e){}})();
+(function(){try{var p=(location.pathname.split("/").pop()||"").replace(/\.html$/i,"").toLowerCase();var PUB={"":1,"index":1,"login":1,"subscription":1,"checkout":1,"hub":1,"guide":1,"faq":1,"terms":1,"reset-password":1,"partner":1,"bio":1,"status":1,"licence":1,"reviews":1,"services":1};if(PUB[p])return;var ok=false;for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&/^sb-.*-auth-token$/.test(k)&&(localStorage.getItem(k)||"").indexOf("access_token")>-1){ok=true;break;}}if(!ok){document.documentElement.style.visibility="hidden";location.replace("/login.html?lang="+(localStorage.getItem("lang")||"en")+"&next="+encodeURIComponent(p+".html"));}}catch(e){}})();
 (function(){
 "use strict";
 var LANGS=[["en","English"],["ur","اردو (Urdu)"],["ar","العربية (Arabic)"],["fa","فارسی (Persian)"],["hi","हिन्दी (Hindi)"],["bn","বাংলা (Bengali)"],["es","Español"],["fr","Français"],["pt","Português"],["tr","Türkçe"],["id","Bahasa Indonesia"],["zh","中文 (Mandarin)"],["ru","Русский"],["de","Deutsch"],["ja","日本語"]];
@@ -352,8 +355,8 @@ function css(){
  ".sb-btn{bottom:18px!important;right:18px!important;z-index:99997!important}",
  ".sb-panel{bottom:126px!important;right:18px!important;z-index:99999!important;max-height:calc(100dvh - 146px)}",
  "#lmGuideBar{left:16px!important;right:196px!important;transform:none!important;max-width:680px!important;flex-wrap:wrap;z-index:99990!important}",
- "html[dir=rtl] #bhBtn,html[dir=rtl] #bhPanel{right:auto!important;left:14px!important}",
-  "html[dir=rtl] .sb-btn,html[dir=rtl] .sb-panel{right:auto!important;left:18px!important}",
+ "html[dir=rtl] #bhBtn,html[dir=rtl] #bhPanel{right:14px!important;left:auto!important}",
+  "html[dir=rtl] .sb-btn,html[dir=rtl] .sb-panel{right:18px!important;left:auto!important}",
   "html[dir=rtl] #lmGuideBar{left:196px!important;right:16px!important}",
  "@media(max-width:760px){body{padding-bottom:300px!important}.sb-btn{bottom:92px!important}.sb-panel{bottom:208px!important;max-height:calc(100dvh - 228px)}#bhBtn{bottom:158px!important}#bhPanel{bottom:208px!important;max-height:calc(100dvh - 228px)}#lmGuideBar{bottom:216px!important;left:3vw!important;right:3vw!important;max-width:94vw!important;justify-content:center}#blTranslateBtn{bottom:92px!important;left:14px!important;right:auto!important;max-width:calc(100vw - 110px)!important}body>.topbar{padding:12px!important}body>.topbar nav{order:3;flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none}body>.topbar nav a{flex:0 0 auto}}",
  ".bl-public-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:linear-gradient(90deg,var(--bms-sidebar-deep,#043d27),var(--bms-sidebar-end,#065f3c));color:var(--bms-on-sidebar,#fff);padding:12px 16px;border-radius:14px;margin:0 0 18px}",
@@ -374,8 +377,8 @@ function run(){
  css();
  var logged=signedIn();
  var page=(location.pathname.split("/").pop()||"").replace(/\.html$/i,"").toLowerCase();
- var PUBLIC={"":1,"index":1,"login":1,"subscription":1,"checkout":1,"hub":1,"guide":1,"faq":1,"terms":1,"reset-password":1,"partner":1,"bio":1,"status":1};
- if(!logged&&!PUBLIC[page]){document.documentElement.style.visibility="hidden";location.replace("/login.html?next="+encodeURIComponent(page+".html"));return;}
+ var PUBLIC={"":1,"index":1,"login":1,"subscription":1,"checkout":1,"hub":1,"guide":1,"faq":1,"terms":1,"reset-password":1,"partner":1,"bio":1,"status":1,"licence":1,"reviews":1,"services":1};
+ if(!logged&&!PUBLIC[page]){document.documentElement.style.visibility="hidden";location.replace("/login.html?lang="+(localStorage.getItem("lang")||"en")+"&next="+encodeURIComponent(page+".html"));return;}
  var sidebar=document.querySelector(".sidebar");
  var main=document.querySelector(".main");
  if(sidebar&&!logged){
