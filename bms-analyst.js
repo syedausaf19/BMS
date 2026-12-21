@@ -123,7 +123,7 @@ function hist(id,vals){
 function pickMeasure(cols){var pref=["sales","revenue","amount","total","income","price","qty","quantity"];
   for(var i=0;i<pref.length;i++)if(cols.indexOf(pref[i])>-1)return pref[i];return cols[0]}
 function analyse(){
-  var rows=parseCSV($("csv").value);
+  var rows=cleanRows(parseCSV($("csv").value));
   if(!rows.length){$("insight").innerHTML="<p>No data yet. Upload a file or use sample data.</p>";return}
   var prof=profile(rows);state.rows=rows;state.cols=prof.cols;state.numCols=prof.numCols;
   state.catCols=prof.catCols;state.dateCol=prof.dateCol;
@@ -343,4 +343,108 @@ document.addEventListener("DOMContentLoaded",function(){
 window.analyse=analyse;window.sample=sample;window.downloadReport=downloadReport;
 window.downloadCSV=downloadCSV;window.printReport=printReport;
 window.runPivot=runPivot;window.runQuery=runQuery;window.runFormula=runFormula;
+
+
+/* messy-data cleaning: trim, dedupe, date normalise, currency numbers */
+function cleanRows(rows){
+  var seen={},out=[],dup=0,trimmed=0;
+  rows.forEach(function(r){var o={};Object.keys(r).forEach(function(k){
+    var nk=String(k).trim().toLowerCase().replace(/\s+/g,"_"),v=r[k];
+    if(typeof v==="string"){var tv=v.trim();if(tv!==v)trimmed++;v=tv;
+      var m=v.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+      if(m)v=m[3]+"-"+String(m[2]).padStart(2,"0")+"-"+String(m[1]).padStart(2,"0");
+      if(/^(rs\.?|pkr|\$|€|£)\s*[\d,]+(\.\d+)?$/i.test(v))v=v.replace(/[^0-9.\-]/g,"");
+      else if(/^[\d,]+(\.\d+)?$/.test(v)&&v.indexOf(",")>-1)v=v.replace(/,/g,"");
+    }
+    o[nk]=v;});
+    var key=JSON.stringify(o);if(seen[key]){dup++;return}seen[key]=1;out.push(o);});
+  state.cleaned={dup:dup,trimmed:trimmed,rows:out.length};
+  var cn=document.getElementById("cleanNote");
+  if(cn)cn.textContent="Auto-cleaned: "+out.length+" rows ready"+(dup?", "+dup+" duplicate rows removed":"")+" · columns auto-detected: "+(out.length?Object.keys(out[0]).join(", "):"—");
+  return out;
+}
+var TEMPLATES={
+sales:"date,product,customer,sales,expense\n2026-01-01,Tea,Ali,1200,300\n2026-02-01,Tea,Ali,1500,320\n2026-03-01,Coffee,Sara,2100,450\n2026-04-01,Tea,Sara,2600,500\n2026-05-01,Coffee,Ali,2900,520",
+marketing:"date,channel,campaign,clicks,leads,cost\n2026-01-01,Facebook,Eid Sale,5200,310,45000\n2026-02-01,Google,Eid Sale,4100,390,52000\n2026-03-01,TikTok,Launch,9800,620,38000\n2026-04-01,Facebook,Launch,6100,455,47000",
+finance:"date,account,category,income,expense\n2026-01-01,Sales,Revenue,850000,0\n2026-01-15,Rent,Operations,0,120000\n2026-02-01,Sales,Revenue,920000,0\n2026-02-15,Salaries,Operations,0,310000\n2026-03-01,Sales,Revenue,1040000,0",
+ecommerce:"date,product,customer,orders,sales,returns\n2026-01-01,Shoes,Ali,42,126000,3\n2026-02-01,Shirt,Sara,65,97500,5\n2026-03-01,Shoes,Sara,58,174000,2\n2026-04-01,Watch,Ali,21,189000,1",
+hr:"date,department,employee,salary,attendance\n2026-01-01,Sales,Ali,85000,96\n2026-01-01,Support,Sara,72000,98\n2026-02-01,Sales,Ali,85000,94\n2026-02-01,Support,Sara,75000,99\n2026-02-01,Tech,Omar,140000,97",
+inventory:"date,product,warehouse,stock,sales\n2026-01-01,Tea,Lahore,420,180\n2026-02-01,Tea,Lahore,240,210\n2026-03-01,Coffee,Karachi,150,95\n2026-04-01,Coffee,Karachi,55,88",
+survey:"date,question,segment,score,responses\n2026-01-01,Quality,Retail,4.2,320\n2026-02-01,Price,Retail,3.6,290\n2026-03-01,Quality,Online,4.6,410\n2026-04-01,Support,Online,4.4,380",
+health:"date,clinic,doctor,patients,revenue\n2026-01-01,City Clinic,Dr A,340,510000\n2026-02-01,City Clinic,Dr A,390,585000\n2026-03-01,North Clinic,Dr B,280,420000\n2026-04-01,North Clinic,Dr B,330,495000"};
+function loadTemplate(name){if(!TEMPLATES[name])return;$("csv").value=TEMPLATES[name];analyse();askAI("summary");}
+window.loadTemplate=loadTemplate;
+
+/* ---------- Ask AI (plain language, no coding) ---------- */
+var AI_T={
+en:{top:"Top seller",share:"of total",profit:"Profit",sales:"Sales",expense:"Expenses",growth:"Growth first to last period",fc:"Forecast next period",leave:"Customers not seen in the latest period",none:"None found — every customer appears in the latest period.",report:"Full report is ready below and downloading now.",nodata:"Add data first — upload Excel/CSV or tap Use sample data, then ask me again.",unknown:"Here is the full picture from your data",margin:"Margin"},
+ur:{top:"سب سے زیادہ بکنے والی پروڈکٹ",share:"کل کا حصہ",profit:"منافع",sales:"فروخت",expense:"اخراجات",growth:"پہلے سے آخری دور تک بڑھوتری",fc:"اگلے دور کی پیش گوئی",leave:"تازہ دور میں نظر نہ آنے والے گاہک",none:"کوئی نہیں — ہر گاہک تازہ دور میں موجود ہے۔",report:"مکمل رپورٹ نیچے تیار ہے اور ڈاؤن لوڈ ہو رہی ہے۔",nodata:"پہلے ڈیٹا شامل کریں — Excel/CSV اپ لوڈ کریں یا نمونہ ڈیٹا استعمال کریں، پھر دوبارہ پوچھیں۔",unknown:"آپ کے ڈیٹا کی مکمل تصویر یہ ہے",margin:"مارجن"},
+ar:{top:"الأكثر مبيعاً",share:"من الإجمالي",profit:"الربح",sales:"المبيعات",expense:"المصروفات",growth:"النمو من أول فترة لآخرها",fc:"توقّع الفترة القادمة",leave:"عملاء لم يظهروا في أحدث فترة",none:"لا أحد — كل عميل موجود في أحدث فترة.",report:"التقرير الكامل جاهز بالأسفل ويتم تنزيله الآن.",nodata:"أضف البيانات أولاً — ارفع Excel/CSV أو استخدم البيانات التجريبية ثم اسأل مجدداً.",unknown:"هذه هي الصورة الكاملة من بياناتك",margin:"الهامش"}};
+function aiLang(){try{return localStorage.getItem("lang")||"en"}catch(e){return "en"}}
+function aiT(){return AI_T[aiLang()]||AI_T.en}
+function askAI(intent){
+  var q=($("aiQ")?$("aiQ").value:"").toLowerCase(),t=aiT(),out=$("aiAnswer");
+  if(!intent){
+    if(/product|sell|top|bik|پروڈکٹ|منتج/.test(q))intent="top";
+    else if(/profit|munafa|منافع|ربح|margin/.test(q))intent="profit";
+    else if(/forecast|next|aglay|اگلے|توق/.test(q))intent="forecast";
+    else if(/customer|leaving|gahak|گاہک|عميل|عملاء/.test(q))intent="leaving";
+    else if(/report|رپورٹ|تقرير/.test(q))intent="report";
+    else if(/growth|barh|بڑھ/.test(q))intent="growth";
+    else if(/unusual|anomaly|ajeeb/.test(q))intent="anomaly";
+    else if(/best customer|top customer/.test(q))intent="bestcust";
+    else intent="summary";
+  }
+  analyse();
+  if(!state.rows.length){out.innerHTML="<p>"+esc(t.nodata)+"</p>";return}
+  var M=state.measure,vals=state.rows.map(function(r){return num(r[M])}).filter(isFinite),st=stats(vals);
+  var exp=state.expense?state.rows.reduce(function(a,r){return a+(num(r[state.expense])||0)},0):0;
+  var profit=st.sum-exp,dim=state.catCols.filter(function(c){return /product|item/.test(c)})[0]||state.catCols[0];
+  var cust=state.catCols.filter(function(c){return /customer|client/.test(c)})[0];
+  var byP=state.dateCol?groupSum(state.rows.map(function(r){var o={};o._p=periodOf(r);o[M]=r[M];return o}),"_p",M).sort(function(a,b){return a[0]<b[0]?-1:1}):[];
+  var pvals=byP.map(function(p){return p[1]}),growth=pvals.length>1&&pvals[0]?(pvals[pvals.length-1]-pvals[0])/Math.abs(pvals[0])*100:0;
+  var html="";
+  if(intent==="top"&&dim){var g=groupSum(state.rows,dim,M);html="<p><b>"+esc(t.top)+": "+esc(g[0][0])+"</b> — "+fmt(g[0][1])+" ("+pct(st.sum?g[0][1]/st.sum*100:0)+" "+esc(t.share)+")</p>";barChart("barChart",g);}
+  else if(intent==="profit"){html="<p><b>"+esc(t.profit)+": "+fmt(profit)+"</b> · "+esc(t.sales)+": "+fmt(st.sum)+" · "+esc(t.expense)+": "+fmt(exp)+" · "+esc(t.margin)+": "+pct(st.sum?profit/st.sum*100:0)+"<br>"+esc(t.growth)+": "+pct(growth)+"</p>";}
+  else if(intent==="forecast"){var reg=pvals.length>2?regress(pvals.map(function(_,i){return i}),pvals):null;var fc=reg?reg.predict(pvals.length):(pvals[pvals.length-1]||st.mean);
+    html="<p><b>"+esc(t.fc)+": "+fmt(fc)+"</b> · "+esc(t.growth)+": "+pct(growth)+"</p>";
+    if(byP.length)lineChart("trendChart",byP.map(function(p){return p[0]}),pvals,[fc]);}
+  else if(intent==="leaving"&&cust&&byP.length){var last=byP[byP.length-1][0],seen={},all={};
+    state.rows.forEach(function(r){all[r[cust]]=1;if(periodOf(r)===last)seen[r[cust]]=1});
+    var gone=Object.keys(all).filter(function(c){return !seen[c]});
+    html="<p><b>"+esc(t.leave)+":</b> "+(gone.length?esc(gone.join(", ")):esc(t.none))+"</p>";}
+  else if(intent==="growth"){html="<p><b>"+esc(t.growth)+": "+pct(growth)+"</b> · "+esc(t.sales)+" "+fmt(st.sum)+"</p>";if(byP.length)lineChart("trendChart",byP.map(function(p){return p[0]}),pvals,[]);}
+  else if(intent==="bestcust"&&cust){var gc=groupSum(state.rows,cust,M);html="<p><b>"+esc(gc[0][0])+"</b> — "+fmt(gc[0][1])+" ("+pct(st.sum?gc[0][1]/st.sum*100:0)+" "+esc(t.share)+")</p>";barChart("barChart",gc);}
+  else if(intent==="anomaly"){var sd=stats(vals).sd,mean=st.mean;var odd=state.rows.filter(function(r){return Math.abs(num(r[M])-mean)>2*sd});
+    html="<p><b>"+odd.length+"</b> unusual rows (far from average "+fmt(mean)+")"+(odd.length?": "+esc(odd.slice(0,5).map(function(r){return fmt(num(r[M]))}).join(", ")):"")+"</p>";}
+  else if(intent==="report"){html="<p>"+esc(t.report)+"</p>";out.innerHTML=html;downloadReport();return}
+  else{var g2=dim?groupSum(state.rows,dim,M):[];html="<p><b>"+esc(t.unknown)+":</b> "+esc(t.sales)+" "+fmt(st.sum)+" · "+esc(t.profit)+" "+fmt(profit)+" · "+esc(t.growth)+" "+pct(growth)+(g2.length?" · "+esc(t.top)+": "+esc(g2[0][0]):"")+"</p>";}
+  out.innerHTML=html;
+  var panel=$("stats");if(panel)panel.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function aiVoice(){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition,out=$("aiAnswer");
+  if(!SR){out.innerHTML="<p>Voice is not available in this browser — type your question instead.</p>";return}
+  var map={ur:"ur-PK",ar:"ar-SA",fa:"fa-IR",hi:"hi-IN",bn:"bn-BD",es:"es-ES",fr:"fr-FR",pt:"pt-BR",tr:"tr-TR",id:"id-ID",zh:"zh-CN",ru:"ru-RU",de:"de-DE",ja:"ja-JP",en:"en-US"};
+  var rec=new SR();rec.lang=map[aiLang()]||"en-US";rec.interimResults=false;
+  rec.onresult=function(e){var txt=e.results[0][0].transcript;$("aiQ").value=txt;askAI();};
+  rec.onerror=function(){out.innerHTML="<p>Voice did not work — type your question instead.</p>"};
+  rec.start();
+}
+window.askAI=askAI;window.aiVoice=aiVoice;
+function downloadExcel(){
+  if(!state.rows.length)analyse();
+  if(window.XLSX&&state.rows.length){
+    var wb=XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(state.rows),"Data");
+    var sum=[{metric:"Rows",value:state.rows.length}];
+    if(state.last)Object.keys(state.last).forEach(function(k){var v=state.last[k];if(typeof v==="number"||typeof v==="string")sum.push({metric:k,value:v})});
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(sum),"Summary");
+    XLSX.writeFile(wb,"bms-data-analysis.xlsx");return;
+  }
+  downloadCSV();
+}
+function downloadPDF(){if(!state.rows.length)analyse();window.print();}
+window.downloadExcel=downloadExcel;window.downloadPDF=downloadPDF;
+
 })();

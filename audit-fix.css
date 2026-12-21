@@ -109,8 +109,8 @@ html body #bhPanel a{color:#14201a !important}
 html body .sb-btn{position:fixed !important;right:18px !important;bottom:18px !important;z-index:99997 !important}
 html body .sb-panel{position:fixed !important;right:18px !important;bottom:132px !important;z-index:99999 !important;
   max-height:calc(100dvh - 150px) !important;overflow:auto !important}
-html body #lmGuideBar{position:fixed !important;left:50% !important;transform:translateX(-50%) !important;
-  bottom:16px !important;z-index:99990 !important;max-width:min(680px,calc(100vw - 230px)) !important;
+html body #lmGuideBar{position:relative !important;left:auto !important;right:auto !important;transform:none !important;
+  bottom:auto !important;margin:18px auto !important;max-width:min(680px,94vw) !important;
   background:#043d27 !important;color:#ffffff !important;flex-wrap:wrap !important}
 html body #lmGuideBar a,html body #lmGuideBar span{color:#ffffff !important}
 html[dir="rtl"] body #bhBtn,html[dir="rtl"] body #bhPanel{right:14px !important;left:auto !important}
@@ -155,8 +155,8 @@ html[dir="rtl"] body .price,html[dir="rtl"] body .bigprice,html[dir="rtl"] body 
   html body .sb-btn{bottom:16px !important}
   html body #bhBtn{bottom:74px !important}
   html body #bhPanel,html body .sb-panel{bottom:128px !important;max-height:calc(100dvh - 146px) !important}
-  html body #lmGuideBar{left:8px !important;right:8px !important;transform:none !important;
-    bottom:132px !important;max-width:none !important;justify-content:center !important}
+  html body #lmGuideBar{position:relative !important;left:auto !important;right:auto !important;transform:none !important;
+    bottom:auto !important;margin:14px auto !important;max-width:94vw !important;justify-content:center !important}
 }
 
 /* (8) v30 contrast, har page: dark surface par white text, light surface

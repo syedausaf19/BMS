@@ -218,7 +218,9 @@
     gift: '<rect x="3.5" y="8" width="17" height="4"/><path d="M5.5 12v8.5h13V12M12 8v12.5M12 8a3 3 0 1 1 3-3c0 2-3 3-3 3ZM12 8a3 3 0 1 0-3-3c0 2 3 3 3 3Z"/>',
     spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/>',
     hex: '<path d="M12 2.8 20 7.4v9.2L12 21.2 4 16.6V7.4Z"/><circle cx="12" cy="12" r="2.4"/>',
-    dot: '<circle cx="12" cy="12" r="4"/>'
+    dot: '<circle cx="12" cy="12" r="4"/>',
+    headset: '<path d="M4 13a8 8 0 0 1 16 0"/><rect x="3" y="13" width="4" height="7" rx="2"/><rect x="17" y="13" width="4" height="7" rx="2"/><path d="M19 20a3 3 0 0 1-3 2h-3"/>',
+    qr: '<rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><path d="M13.5 13.5h3v3h-3zM20.5 13.5v3M13.5 20.5h3M20.5 17.5v3h-3"/>'
   };
   var EMOJI_ICON = [
     [/[🏠🏡]/u, "home"], [/[📊📈📉]/u, "chart"], [/[👥👨‍👩‍👧‍👦🤝]/u, "users"],
@@ -238,10 +240,10 @@
     [/[🎯]/u, "target"], [/[🎭]/u, "palette"], [/[💻⌨️]/u, "code"],
     [/[⏸️⏹️]/u, "pause"], [/[🔄♻️↩️↪️]/u, "refresh"], [/[↗️↗]/u, "arrow"],
     [/[❌✕✖️]/u, "x"], [/[ℹ️]/u, "info"], [/[👛]/u, "wallet"],
-    [/[💳]/u, "card"], [/[🏪🏬]/u, "store"], [/[🎵🎶🎧]/u, "music"],
+    [/[💳]/u, "card"], [/[🏪🏬]/u, "store"], [/[🎵🎶]/u, "music"], [/[🎧]/u, "headset"],
     [/[📷📸🤳]/u, "camera"], [/[📍📌]/u, "pin"], [/[🚩🏁]/u, "flag"],
     [/[🎁🎉🎊]/u, "gift"], [/[✨💫]/u, "spark"], [/[⬢⬣]/u, "hex"],
-    [/[●⬤]/u, "dot"], [/[🤖]/u, "spark"], [/[🧑‍💼]/u, "users"], [/[🧮]/u, "chart"], [/[🎧]/u, "message"], [/[🍽️]/u, "store"], [/[💇]/u, "user"], [/[💊]/u, "shield"], [/[🏥]/u, "building"], [/[🚚]/u, "box"], [/[🏭]/u, "building"], [/[🧪]/u, "spark"], [/[🌿]/u, "layers"], [/[🏃⚽🥊🏟️🌆🌇👑🧍]/u, "trophy"]
+    [/[●⬤]/u, "dot"], [/[🤖]/u, "spark"], [/[🧑‍💼]/u, "users"], [/[🧮]/u, "chart"], [/[🍽️🔳▦]/u, "qr"], [/[💇]/u, "user"], [/[💊]/u, "shield"], [/[🏥]/u, "building"], [/[🚚]/u, "box"], [/[🏭]/u, "building"], [/[🧪]/u, "spark"], [/[🌿]/u, "layers"], [/[🏃⚽🥊🏟️🌆🌇👑🧍]/u, "trophy"]
   ];
   function iconFor(ch) {
     for (var i = 0; i < EMOJI_ICON.length; i++) {

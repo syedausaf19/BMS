@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://knobvpnvbvdgogkmldby.supabase.co" crossorigin><script src="/theme.js?v=bms41"></script><link rel="manifest" href="/manifest.json?v=bms41"><link rel="icon" href="/favicon.ico?v=bms41" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=bms41"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=bms41"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=bms41">
+<html lang="en"><head><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://knobvpnvbvdgogkmldby.supabase.co" crossorigin><script src="/theme.js?v=bms42"></script><link rel="manifest" href="/manifest.json?v=bms42"><link rel="icon" href="/favicon.ico?v=bms42" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=bms42"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=bms42"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=bms42">
 <meta charset="utf-8"><meta name="description" content="BMS by Branleash — Business Management System by HiFive Matrix: HRMS, accounting, inventory, POS, booking, payroll, support and branches, in your own language.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0a7d4f">
@@ -22,9 +22,42 @@
 input,select,textarea{font-family:Arial,sans-serif}
 @media(max-width:760px){.sidebar{position:fixed;bottom:0;left:0;right:0;width:auto;flex-direction:row;overflow-x:auto;padding:8px;z-index:50}
 .sidebar .brand,.sidebar .brandsub,.logout{display:none}.sidebar a{white-space:nowrap;padding:9px 11px}
-.main{padding:16px 14px 90px}}.da-table{width:100%;border-collapse:collapse;font-size:14px}.da-table th,.da-table td{border-bottom:1px solid #e2eee6;padding:8px;text-align:start}.da-table th{color:var(--bms-button,#0a7d4f)}canvas{max-width:100%}@media print{.sidebar,.topbar,#blFooter{display:none}.main{max-width:none}}</style><script src="/conn.js?v=bms41"></script><script src="/media.js?v=bms41"></script><script src="/world-channels.js?v=bms41"></script><script src="/bms.js?v=bms41"></script><link rel="stylesheet" href="/audit-fix.css?v=bms41"></head>
+.main{padding:16px 14px 90px}}.da-table{width:100%;border-collapse:collapse;font-size:14px}.da-table th,.da-table td{border-bottom:1px solid #e2eee6;padding:8px;text-align:start}.da-table th{color:var(--bms-button,#0a7d4f)}canvas{max-width:100%}@media print{.sidebar,.topbar,#blFooter{display:none}.main{max-width:none}}</style><script src="/conn.js?v=bms42"></script><script src="/media.js?v=bms42"></script><script src="/world-channels.js?v=bms42"></script><script src="/bms.js?v=bms42"></script><link rel="stylesheet" href="/audit-fix.css?v=bms42"></head>
 <body><div class="layout"><aside class="sidebar"><div class="brand">BMS by Branleash</div><div class="brandsub">Business, On Your Command</div><a href="/dashboard.html">Dashboard</a><a href="/reports.html">Reports</a><a class="active" href="/data-analyst.html">Data Analyst</a><button class="logout" onclick="location.href='/login.html'">Logout</button></aside>
 <main class="main"><h1>Data Analyst</h1><p>Upload Excel or CSV, or use your BMS records. One click gives dashboard, report and forecast.</p>
+<div class="panel" id="aiAskPanel" style="border:2px solid var(--bms-button,#0a7d4f)">
+<h3>🤖 Ask AI — no coding needed</h3>
+<p>Ask in your own words, or tap a question. AI reads your data, makes the analysis, graph and report for you.</p>
+<p style="display:flex;gap:8px;flex-wrap:wrap"><input id="aiQ" style="flex:1;min-width:220px;padding:12px;border:1px solid #cbd5d1;border-radius:10px" placeholder="e.g. Which product sells the most?">
+<button type="button" id="aiVoice" onclick="aiVoice()">🎤 Voice</button>
+<button type="button" onclick="askAI()">Ask AI</button></p>
+<p id="aiChips">
+<button type="button" onclick="askAI('top')">Which product sells the most?</button>
+<button type="button" onclick="askAI('profit')">Why did profit change?</button>
+<button type="button" onclick="askAI('forecast')">Forecast next month</button>
+<button type="button" onclick="askAI('leaving')">Which customers are leaving?</button>
+<button type="button" onclick="askAI('report')">Make full report</button>
+<button type="button" onclick="askAI('growth')">Growth kitni hai?</button>
+<button type="button" onclick="askAI('anomaly')">Anything unusual?</button>
+<button type="button" onclick="askAI('bestcust')">Best customer kaun hai?</button>
+<button type="button" onclick="askAI('summary')">Full summary do</button></p>
+<p><b>Try a template:</b>
+<button type="button" onclick="loadTemplate('sales')">Sales</button>
+<button type="button" onclick="loadTemplate('marketing')">Marketing</button>
+<button type="button" onclick="loadTemplate('finance')">Finance</button>
+<button type="button" onclick="loadTemplate('ecommerce')">Ecommerce</button>
+<button type="button" onclick="loadTemplate('hr')">HR</button>
+<button type="button" onclick="loadTemplate('inventory')">Inventory</button>
+<button type="button" onclick="loadTemplate('survey')">Survey</button>
+<button type="button" onclick="loadTemplate('health')">Health</button></p>
+<div id="cleanNote" style="color:#555;font-size:13px"></div>
+<div id="aiAnswer" aria-live="polite"></div>
+<p style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+<button type="button" onclick="downloadExcel()" style="flex:1;min-width:160px;padding:16px;font-size:17px;font-weight:800;background:var(--bms-button,#0a7d4f);color:#fff;border:0;border-radius:12px;cursor:pointer">⬇ Download Excel</button>
+<button type="button" onclick="downloadPDF()" style="flex:1;min-width:160px;padding:16px;font-size:17px;font-weight:800;background:#0b2a4a;color:#fff;border:0;border-radius:12px;cursor:pointer">⬇ Download PDF / Print</button>
+</p>
+<p style="color:#666;font-size:13px">On-device AI analysis is live here — your data stays on this device. Connected cloud AI (your own AI / Branleash AI): Coming Soon, connection phase.</p>
+</div>
 <div class="panel"><label>Choose segment <select id="seg"><option>Retail</option><option>Pharmacy</option><option>Restaurant</option><option>Salon</option><option>Clinic</option><option>Distribution</option><option>Manufacturing</option><option>Agency</option></select></label>
 <p><label>Upload Excel / CSV <input type="file" id="file" accept=".csv,.tsv,.txt,.xlsx,.xls,.json"></label></p>
 <textarea id="csv" rows="7" style="width:100%" placeholder="Paste CSV data here">date,product,customer,sales,expense
@@ -54,13 +87,13 @@ input,select,textarea{font-family:Arial,sans-serif}
 <div class="card"><h4>Anomaly check</h4><div id="anomaly"></div></div>
 <div class="card"><h4>Customer segments (RFM)</h4><div id="rfm"></div></div></div>
 <div class="panel"><h3>Cohort retention</h3><div id="cohort" style="overflow-x:auto"></div></div>
-<div class="panel"><h3>Query builder</h3>
+<details class="panel"><summary style="cursor:pointer;font-weight:800;color:var(--bms-button,#0a7d4f)">More options — coding (optional, not needed)</summary><h3>Query builder</h3>
 <textarea id="query" rows="3" style="width:100%">SELECT product, SUM(sales) FROM data GROUP BY product ORDER BY sales DESC LIMIT 5</textarea>
 <p><button onclick="runQuery()">Run query</button></p><div id="queryOut" style="overflow-x:auto"></div></div>
 <div class="panel"><h3>Formula bar</h3>
 <p>Excel, Python and R style formulas work here.</p>
 <input id="formula" style="width:100%" value="SUM(sales)">
-<p><button onclick="runFormula()">Calculate</button></p><div id="formulaOut"></div></div>
+<p><button onclick="runFormula()">Calculate</button></p><div id="formulaOut"></div></details>
 </main></div>
-<script src="/bms-analyst.js?v=bms41"></script>
-<script src="/lang.js?v=bms41"></script><script src="/support.js?v=bms41"></script><script src="branleash-hub.js?v=bms41" defer></script><script src="/audit-fix.js?v=bms41" defer></script><script src="/sidebar-fix.js?v=bms41" defer></script><div id="blFooter">BMS by Branleash — v41</div></body></html>
+<script src="/bms-analyst.js?v=bms42"></script>
+<script src="/lang.js?v=bms42"></script><script src="/support.js?v=bms42"></script><script src="branleash-hub.js?v=bms42" defer></script><script src="/audit-fix.js?v=bms42" defer></script><script src="/sidebar-fix.js?v=bms42" defer></script><div id="blFooter">BMS by Branleash — v42</div></body></html>

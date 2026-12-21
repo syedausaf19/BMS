@@ -12460,7 +12460,7 @@ function lmGuidedBar(){
   if (!step || document.getElementById("lmGuideBar")) return;
   const bar = document.createElement("div");
   bar.id = "lmGuideBar";
-  bar.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:9998;background:#0b2a4a;color:#fff;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.35);max-width:94vw;flex-wrap:wrap;justify-content:center;font-size:14px;";
+  bar.style.cssText = "position:relative;margin:18px auto;z-index:9998;background:#0b2a4a;color:#fff;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.35);max-width:94vw;flex-wrap:wrap;justify-content:center;font-size:14px;";
   bar.innerHTML = '<a href="/guide.html" style="color:#fff;text-decoration:none;font-weight:600;">📖 Page Guide</a>' +
     '<span style="opacity:.6;">|</span><span>Next step:</span>' +
     '<a href="' + step[0] + '" style="background:#0a7d4f;color:#fff;text-decoration:none;font-weight:700;padding:8px 16px;border-radius:10px;">' + step[1] + ' →</a>' +
@@ -12503,7 +12503,7 @@ window.LM_KEY = (typeof window !== "undefined" && window.BMS_SUPABASE_KEY) ? win
     return null;
   }
   function apply(){
-    if (!window.LM_DICT || !window.LM_DICT[lang]) return;
+    if (!document.body || !window.LM_DICT || !window.LM_DICT[lang]) return;
     var dict = window.LM_DICT[lang];
     var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
       acceptNode: function(n){
@@ -12532,9 +12532,32 @@ window.LM_KEY = (typeof window !== "undefined" && window.BMS_SUPABASE_KEY) ? win
       if (p && dict[p]) el.setAttribute("placeholder", dict[p]);
     });
     if (document.title && dict[document.title]) document.title = dict[document.title];
+    document.querySelectorAll("#lmGuideBar a,#lmGuideBar span").forEach(function(el){var t=el.textContent.trim();if(dict[t])el.textContent=dict[t];});
+    var _sb=document.getElementById("sbBtn"); if(_sb&&dict["Support"]) _sb.textContent="\u{1F4AC} "+dict["Support"];
+    var _bh=document.getElementById("bhBtn"); if(_bh&&dict["Branleash Hub"]) _bh.textContent="\u2B22 "+dict["Branleash Hub"];
+    var _ft=document.getElementById("blFooter"); if(_ft&&dict["BMS by Branleash \u2014 v42"]) _ft.textContent=dict["BMS by Branleash \u2014 v42"];
+    if(window.renderBmsPlans&&!window.__bmsPlansLang){window.__bmsPlansLang=lang;try{renderBmsPlans();}catch(e){}}
+    if(window.renderPrices&&!window.__bmsPricesLang){window.__bmsPricesLang=lang;try{renderPrices();}catch(e){}}
   }
   var sc = document.createElement("script");
-  sc.src = "dict-" + lang + ".js?v=bms41";
+  sc.src = "dict-" + lang + ".js?v=bms42";
   sc.onload = function(){ apply(); var n = 0; var iv = setInterval(function(){ apply(); if (++n > 20) clearInterval(iv); }, 500); var obs = new MutationObserver(function(){ clearTimeout(window.__lmDictT); window.__lmDictT = setTimeout(apply, 400); }); obs.observe(document.body, { childList: true, subtree: true }); };
   document.head.appendChild(sc);
 })();
+
+/* v42 yearly/chrome keys */
+Object.assign(LM_LANG.en,{"bms_per_year": "/ year", "bms_billed_yearly": "billed yearly", "bms_you_save": "save"});
+Object.assign(LM_LANG.ur,{"bms_per_year": "/ سال", "bms_billed_yearly": "سالانہ بل کیا جاتا ہے", "bms_you_save": "بچت"});
+Object.assign(LM_LANG.ar,{"bms_per_year": "/ سنة", "bms_billed_yearly": "يُفوتر سنوياً", "bms_you_save": "وفّر"});
+Object.assign(LM_LANG.fa,{"bms_per_year": "/ سال", "bms_billed_yearly": "سالانه صورت‌حساب می‌شود", "bms_you_save": "صرفه‌جویی"});
+Object.assign(LM_LANG.hi,{"bms_per_year": "/ वर्ष", "bms_billed_yearly": "वार्षिक बिल", "bms_you_save": "बचत"});
+Object.assign(LM_LANG.bn,{"bms_per_year": "/ বছর", "bms_billed_yearly": "বার্ষিক বিল হয়", "bms_you_save": "সাশ্রয়"});
+Object.assign(LM_LANG.es,{"bms_per_year": "/ año", "bms_billed_yearly": "facturado anualmente", "bms_you_save": "ahorra"});
+Object.assign(LM_LANG.fr,{"bms_per_year": "/ an", "bms_billed_yearly": "facturé annuellement", "bms_you_save": "économisez"});
+Object.assign(LM_LANG.pt,{"bms_per_year": "/ ano", "bms_billed_yearly": "cobrado anualmente", "bms_you_save": "economize"});
+Object.assign(LM_LANG.tr,{"bms_per_year": "/ yıl", "bms_billed_yearly": "yıllık faturalandırılır", "bms_you_save": "tasarruf"});
+Object.assign(LM_LANG.id,{"bms_per_year": "/ tahun", "bms_billed_yearly": "ditagih tahunan", "bms_you_save": "hemat"});
+Object.assign(LM_LANG.zh,{"bms_per_year": "/ 年", "bms_billed_yearly": "按年计费", "bms_you_save": "节省"});
+Object.assign(LM_LANG.ru,{"bms_per_year": "/ год", "bms_billed_yearly": "оплачивается ежегодно", "bms_you_save": "экономия"});
+Object.assign(LM_LANG.de,{"bms_per_year": "/ Jahr", "bms_billed_yearly": "jährlich abgerechnet", "bms_you_save": "sparen"});
+Object.assign(LM_LANG.ja,{"bms_per_year": "/ 年", "bms_billed_yearly": "年額請求", "bms_you_save": "節約"});
