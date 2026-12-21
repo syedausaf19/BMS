@@ -8,7 +8,7 @@ Object.assign(window.LM_DICT.ja, {"Leads ": "見込み客 ", "Settings": "設定
 
 Object.assign(window.LM_DICT.ja, {"Direct Single Software": "直接の単一ソフトウェア", "Full AI Command Center (voice & text)": "完全なAIコマンドセンター（音声とテキスト）", "— no separate AI subscription": "— AIの別途サブスクリプションなし", "🤖 Full AI Command Center (voice & text)": "🤖 完全なAIコマンドセンター（音声とテキスト）"});
 
-Object.assign(window.LM_DICT.ja,{"Suppliers & Billing": "仕入先と請求", "Staff & Team": "スタッフとチーム", "/yr": "/年", "BMS by Branleash — v42": "BMS（Branleash提供）— v42", "Branleash Hub": "Branleash ハブ", "⬢ Branleash Hub": "⬢ Branleash ハブ"});
+Object.assign(window.LM_DICT.ja,{"Suppliers & Billing": "仕入先と請求", "Staff & Team": "スタッフとチーム", "/yr": "/年", "BMS by Branleash — v43": "BMS（Branleash提供）— v43", "Branleash Hub": "Branleash ハブ", "⬢ Branleash Hub": "⬢ Branleash ハブ"});
 
 Object.assign(window.LM_DICT.ja,{"🤖 Ask AI — no coding needed": "🤖 AIに聞く — コーディング不要", "Ask in your own words, or tap a question. AI reads your data, makes the analysis, graph and report for you.": "自分の言葉で質問するか、質問をタップしてください。AIがデータを読み、分析・グラフ・レポートを作成します。", "🎤 Voice": "🎤 音声", "Ask AI": "AIに聞く", "Which product sells the most?": "最も売れている商品は？", "Why did profit change?": "利益が変わった理由は？", "Forecast next month": "来月の予測", "Which customers are leaving?": "離れていく顧客は？", "Make full report": "完全レポートを作成", "On-device AI analysis is live here — your data stays on this device. Connected cloud AI (your own AI / Branleash AI): Coming Soon, connection phase.": "オンデバイスAI分析がここで有効です — データはこのデバイスに残ります。接続クラウドAI（あなたのAI / Branleash AI）：近日公開、接続フェーズ。", "More options — coding (optional, not needed)": "その他のオプション — コーディング（任意、不要）"});
 

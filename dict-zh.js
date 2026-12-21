@@ -8,7 +8,7 @@ Object.assign(window.LM_DICT.zh, {"Leads ": "潜在客户 ", "Settings": "设置
 
 Object.assign(window.LM_DICT.zh, {"Direct Single Software": "直接单一软件", "Full AI Command Center (voice & text)": "完整 AI 指挥中心（语音和文本）", "— no separate AI subscription": "— 无需单独的 AI 订阅", "🤖 Full AI Command Center (voice & text)": "🤖 完整 AI 指挥中心（语音和文本）"});
 
-Object.assign(window.LM_DICT.zh,{"Suppliers & Billing": "供应商与账单", "Staff & Team": "员工与团队", "/yr": "/年", "BMS by Branleash — v42": "BMS（由 Branleash 提供）— v42", "Branleash Hub": "Branleash 中心", "⬢ Branleash Hub": "⬢ Branleash 中心"});
+Object.assign(window.LM_DICT.zh,{"Suppliers & Billing": "供应商与账单", "Staff & Team": "员工与团队", "/yr": "/年", "BMS by Branleash — v43": "BMS（由 Branleash 提供）— v43", "Branleash Hub": "Branleash 中心", "⬢ Branleash Hub": "⬢ Branleash 中心"});
 
 Object.assign(window.LM_DICT.zh,{"🤖 Ask AI — no coding needed": "🤖 问 AI — 无需编程", "Ask in your own words, or tap a question. AI reads your data, makes the analysis, graph and report for you.": "用您自己的话提问，或点一个问题。AI 会读取您的数据并生成分析、图表和报告。", "🎤 Voice": "🎤 语音", "Ask AI": "问 AI", "Which product sells the most?": "哪种产品卖得最多？", "Why did profit change?": "利润为什么变化？", "Forecast next month": "预测下个月", "Which customers are leaving?": "哪些客户正在流失？", "Make full report": "生成完整报告", "On-device AI analysis is live here — your data stays on this device. Connected cloud AI (your own AI / Branleash AI): Coming Soon, connection phase.": "设备端 AI 分析已在此启用——您的数据保留在此设备上。联网云 AI（您自己的 AI / Branleash AI）：即将推出，连接阶段。", "More options — coding (optional, not needed)": "更多选项 — 编程（可选，非必需）"});
 

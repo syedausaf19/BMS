@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><script>try{var d=localStorage.getItem("lm_dark");document.documentElement.dataset.theme=(d==="1"||(d!=="0"&&matchMedia("(prefers-color-scheme: dark)").matches))?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><script>/*v43 no-flash: dictionary loads synchronously in head, page stays hidden until translated — no English flash*/(function(){try{var ok=["en","ur","ar","fa","hi","bn","es","fr","pt","tr","id","zh","ru","de","ja"];var q=new URLSearchParams(location.search).get("lang");var l=(q&&ok.indexOf(q)>-1)?q:(localStorage.getItem("lang")||"en");if(q&&ok.indexOf(q)>-1)localStorage.setItem("lang",q);window.__bmsLang=l;if(l!=="en"){document.documentElement.classList.add("i18n-pending");document.write('<style>html.i18n-pending body{visibility:hidden!important}</style>');document.write('<script src="/dict-'+l+'.js?v=bms43"><\/script>');setTimeout(function(){document.documentElement.classList.remove("i18n-pending")},3000);}}catch(e){}})();</script><script>try{var d=localStorage.getItem("lm_dark");document.documentElement.dataset.theme=(d==="1"||(d!=="0"&&matchMedia("(prefers-color-scheme: dark)").matches))?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#1d4ed8"><title>E-Sign — BMS by Branleash</title>
 <link rel="manifest" href="/manifest.json"><link rel="icon" href="/favicon.ico" sizes="any">
 <style>:root{--brand:#1d4ed8}</style><style>
@@ -19,7 +19,7 @@ button.ghost,.btn.ghost{background:#fff;color:var(--brand,#0a7d4f);border:2px so
 .preview{border:2px dashed #c9d4cd;border-radius:14px;padding:26px;text-align:center;background:#fff}
 .muted{color:#4c5d53}canvas{border:1px solid #c9d4cd;border-radius:10px;background:#fff;touch-action:none;max-width:100%}
 @media(max-width:760px){h1{font-size:23px}.wrap{padding:14px 10px 50px}}
-</style><link rel="stylesheet" href="/audit-fix.css?v=bms42"></head>
+</style><link rel="stylesheet" href="/audit-fix.css?v=bms43"></head>
 <body><main class="wrap">
 <div class="top"><a class="btn ghost" href="/dashboard.html">← Dashboard</a><b>BMS by Branleash</b></div>
 <h1>E-Sign</h1>
@@ -61,4 +61,4 @@ function dlDoc(i){var d=docs[i];download('signed-document.html','<!DOCTYPE html>
 function delDoc(i){docs.splice(i,1);save('bl_esign',docs);draw()}
 draw();
 
-</script><script src="/lang.js?v=bms42"></script><script src="/theme.js?v=bms42"></script><script src="branleash-hub.js?v=bms42"></script><script src="/audit-fix.js?v=bms42" defer></script><script src="/bms-top5.js?v=bms42"></script><script src="/sidebar-fix.js?v=bms42"></script><script src="support.js?v=bms42"></script><div id="blFooter">BMS by Branleash — v42</div></body></html>
+</script><script src="/lang.js?v=bms43"></script><script src="/theme.js?v=bms43"></script><script src="branleash-hub.js?v=bms43"></script><script src="/audit-fix.js?v=bms43" defer></script><script src="/bms-top5.js?v=bms43"></script><script src="/sidebar-fix.js?v=bms43"></script><script src="support.js?v=bms43"></script><div id="blFooter">BMS by Branleash — v43</div></body></html>
