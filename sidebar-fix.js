@@ -38,7 +38,7 @@ function css(){
    "html[dir=rtl] body.pro-has-rail{padding-left:0!important;padding-right:248px!important}}"+
    "@media(max-width:900px){html body .sidebar,html body .pro-rail{width:min(300px,88vw)!important;min-width:0!important;max-width:88vw!important;align-items:stretch!important;overflow-y:auto!important;overflow-x:hidden!important;padding:16px 12px!important}}"+
 
-   "html.bl-public-hide body .sidebar{display:none!important}"+
+   "html.bl-public-hide body .sidebar,html.bl-public-hide body .pro-rail{display:none!important}"+
    "#blMenuBtn{display:none}"+
    ".sidebar.bl-built{position:fixed!important;top:0;bottom:0;inset-inline-start:0;width:262px;z-index:99990;"+
    "background:"+COLOR+";color:#fff;padding:18px 14px;overflow-y:auto;box-shadow:4px 0 24px rgba(0,0,0,.22);"+
@@ -145,7 +145,7 @@ function ensureLabels(){
 function ensureNav(){
   /* v37: static sidebar me QR Menu/Loyalty/E-Sign/Hub nahi thay, pro-rail
      me Reviews/Licence nahi thay — har nav me wohi asal naam+icon. */
-  var want=["qr-menu.html","loyalty.html","esign.html","reviews.html","licence.html","hub.html"];
+  var want=["qr-menu.html","loyalty.html","esign.html","data-analyst.html","reviews.html","licence.html","hub.html"];
   document.querySelectorAll(".sidebar,.pro-rail").forEach(function(bar){
     want.forEach(function(h){
       if(bar.querySelector('a[href="/'+h+'"],a[href="'+h+'"]'))return;
@@ -199,7 +199,7 @@ function ensureMenu(){
   document.body.classList.add("bl-has-menu");
 }
 function visibility(){
-  var sb=document.querySelector(".sidebar");
+  var sb=document.querySelector(".sidebar,.pro-rail");
   var hide=sb&&PUBLIC_HIDE.indexOf(page)>=0&&!signedIn();
   document.documentElement.classList.toggle("bl-public-hide",!!hide);
   if(sb&&!hide){

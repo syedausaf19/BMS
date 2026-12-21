@@ -12343,13 +12343,45 @@ applyInnerLang();
 /* BMS: apply static-dictionary keys to [data-i18n] / [data-i18n-ph] when the
    language is not English. English pages are untouched; leaf elements only,
    so icons and child markup survive. No AI, no runtime translation. */
+
+/* v41 dashboard 17 softwares */
+Object.assign(LM_LANG.en,{"segtab_title17": "🧩 BMS Softwares — 17 in One", "segtab_sub17": "Everything inside BMS is listed below. Tap any software — it opens right away.", "segtab_analyst": "Data Analyst Pro", "segtab_analyst_p": "Excel/CSV analysis, dashboard, graphs & forecast", "segtab_analyst_badge": "★ NEW — Data Analytics Software", "segtab_also": "Also inside BMS:", "segtab_count": "17 softwares"});
+Object.assign(LM_LANG.ar,{"segtab_also": "أيضًا داخل BMS:", "segtab_analyst": "محلل البيانات برو", "segtab_analyst_badge": "★ جديد — برنامج تحليل البيانات", "segtab_analyst_p": "تحليل Excel/CSV، لوحة المعلومات، الرسوم البيانية والتوقعات", "segtab_count": "17 برنامجًا", "segtab_sub17": "كل ما داخل BMS مدرج أدناه. اضغط على أي برنامج — سيفتح على الفور.", "segtab_title17": "🧩 برامج BMS — 17 في واحد"});
+Object.assign(LM_LANG.bn,{"segtab_also": "BMS-এ আরও আছে:", "segtab_analyst": "ডেটা অ্যানালিস্ট প্রো", "segtab_analyst_badge": "★ নতুন — ডেটা অ্যানালিটিক্স সফটওয়্যার", "segtab_analyst_p": "Excel/CSV বিশ্লেষণ, ড্যাশবোর্ড, গ্রাফ ও পূর্বাভাস", "segtab_count": "17টি সফটওয়্যার", "segtab_sub17": "BMS-এর ভিতরের সবকিছু নিচে তালিকাভুক্ত আছে। যেকোনো সফটওয়্যারে ট্যাপ করুন — এটি সঙ্গে সঙ্গে খুলবে।", "segtab_title17": "🧩 BMS সফটওয়্যার — 17টি একসাথে"});
+Object.assign(LM_LANG.de,{"segtab_also": "Auch in BMS:", "segtab_analyst": "Datenanalyst Pro", "segtab_analyst_badge": "★ NEU — Datenanalyse-Software", "segtab_analyst_p": "Excel/CSV-Analyse, Dashboard, Grafiken & Prognose", "segtab_count": "17 Softwares", "segtab_sub17": "Alles in BMS ist unten aufgeführt. Tippen Sie auf eine Software — sie öffnet sich sofort.", "segtab_title17": "🧩 BMS-Softwares — 17 in einem"});
+Object.assign(LM_LANG.es,{"segtab_also": "También dentro de BMS:", "segtab_analyst": "Analista de Datos Pro", "segtab_analyst_badge": "★ NUEVO — Software de Análisis de Datos", "segtab_analyst_p": "Análisis de Excel/CSV, panel, gráficos y pronóstico", "segtab_count": "17 softwares", "segtab_sub17": "Todo lo que hay dentro de BMS está listado abajo. Toca cualquier software: se abre al instante.", "segtab_title17": "🧩 Softwares de BMS — 17 en uno"});
+Object.assign(LM_LANG.fa,{"segtab_also": "همچنین در BMS:", "segtab_analyst": "تحلیل‌گر داده پرو", "segtab_analyst_badge": "★ جدید — نرم‌افزار تحلیل داده", "segtab_analyst_p": "تحلیل Excel/CSV، داشبورد، نمودارها و پیش‌بینی", "segtab_count": "17 نرم‌افزار", "segtab_sub17": "همه چیزهای داخل BMS در زیر فهرست شده است. روی هر نرم‌افزار بزنید — بلافاصله باز می‌شود.", "segtab_title17": "🧩 نرم‌افزارهای BMS — 17 در یک"});
+Object.assign(LM_LANG.fr,{"segtab_also": "Aussi dans BMS :", "segtab_analyst": "Analyste de Données Pro", "segtab_analyst_badge": "★ NOUVEAU — Logiciel d'Analyse de Données", "segtab_analyst_p": "Analyse Excel/CSV, tableau de bord, graphiques et prévisions", "segtab_count": "17 logiciels", "segtab_sub17": "Tout ce qui se trouve dans BMS est listé ci-dessous. Touchez un logiciel — il s'ouvre immédiatement.", "segtab_title17": "🧩 Logiciels BMS — 17 en un"});
+Object.assign(LM_LANG.hi,{"segtab_also": "BMS में यह भी है:", "segtab_analyst": "डेटा एनालिस्ट प्रो", "segtab_analyst_badge": "★ नया — डेटा एनालिटिक्स सॉफ़्टवेयर", "segtab_analyst_p": "Excel/CSV विश्लेषण, डैशबोर्ड, ग्राफ़ और पूर्वानुमान", "segtab_count": "17 सॉफ़्टवेयर", "segtab_sub17": "BMS के अंदर सब कुछ नीचे सूचीबद्ध है। किसी भी सॉफ़्टवेयर पर टैप करें — यह तुरंत खुल जाएगा।", "segtab_title17": "🧩 BMS सॉफ़्टवेयर — 17 एक में"});
+Object.assign(LM_LANG.id,{"segtab_also": "Juga di dalam BMS:", "segtab_analyst": "Analis Data Pro", "segtab_analyst_badge": "★ BARU — Perangkat Lunak Analitik Data", "segtab_analyst_p": "Analisis Excel/CSV, dasbor, grafik & prakiraan", "segtab_count": "17 perangkat lunak", "segtab_sub17": "Semua yang ada di dalam BMS tercantum di bawah ini. Ketuk perangkat lunak apa pun — langsung terbuka.", "segtab_title17": "🧩 Perangkat Lunak BMS — 17 dalam Satu"});
+Object.assign(LM_LANG.ja,{"segtab_also": "BMS内には他にも：", "segtab_analyst": "データアナリスト Pro", "segtab_analyst_badge": "★ 新着 — データ分析ソフトウェア", "segtab_analyst_p": "Excel/CSV分析、ダッシュボード、グラフ＆予測", "segtab_count": "ソフトウェア17本", "segtab_sub17": "BMS内のすべてが以下に一覧表示されています。任意のソフトウェアをタップすると、すぐに開きます。", "segtab_title17": "🧩 BMS ソフトウェア — 17を1つに"});
+Object.assign(LM_LANG.pt,{"segtab_also": "Também dentro do BMS:", "segtab_analyst": "Analista de Dados Pro", "segtab_analyst_badge": "★ NOVO — Software de Análise de Dados", "segtab_analyst_p": "Análise de Excel/CSV, painel, gráficos e previsão", "segtab_count": "17 softwares", "segtab_sub17": "Tudo dentro do BMS está listado abaixo. Toque em qualquer software — ele abre na hora.", "segtab_title17": "🧩 Softwares BMS — 17 em um"});
+Object.assign(LM_LANG.ru,{"segtab_also": "Также внутри BMS:", "segtab_analyst": "Аналитик данных Pro", "segtab_analyst_badge": "★ НОВОЕ — Программное обеспечение для анализа данных", "segtab_analyst_p": "Анализ Excel/CSV, панель, графики и прогноз", "segtab_count": "17 программ", "segtab_sub17": "Всё, что находится внутри BMS, перечислено ниже. Нажмите на любую программу — она откроется сразу.", "segtab_title17": "🧩 Программное обеспечение BMS — 17 в одном"});
+Object.assign(LM_LANG.tr,{"segtab_also": "BMS içinde ayrıca:", "segtab_analyst": "Veri Analisti Pro", "segtab_analyst_badge": "★ YENİ — Veri Analitiği Yazılımı", "segtab_analyst_p": "Excel/CSV analizi, panel, grafikler ve tahmin", "segtab_count": "17 yazılım", "segtab_sub17": "BMS içindeki her şey aşağıda listelenmiştir. Herhangi bir yazılıma dokunun — hemen açılır.", "segtab_title17": "🧩 BMS Yazılımları — 17'si Bir Arada"});
+Object.assign(LM_LANG.ur,{"segtab_also": "BMS میں یہ بھی شامل ہے:", "segtab_analyst": "ڈیٹا اینالسٹ پرو", "segtab_analyst_badge": "★ نیا — ڈیٹا اینالیٹکس سافٹ ویئر", "segtab_analyst_p": "Excel/CSV تجزیہ، ڈیش بورڈ، گراف اور پیش گوئی", "segtab_count": "17 سافٹ ویئر", "segtab_sub17": "BMS کے اندر موجود سب کچھ نیچے درج ہے۔ کسی بھی سافٹ ویئر پر ٹیپ کریں — یہ فوراً کھل جائے گا۔", "segtab_title17": "🧩 BMS سافٹ ویئر — 17 ایک میں"});
+Object.assign(LM_LANG.zh,{"segtab_also": "BMS 内还有：", "segtab_analyst": "数据分析师 Pro", "segtab_analyst_badge": "★ 全新 — 数据分析软件", "segtab_analyst_p": "Excel/CSV 分析、仪表板、图表与预测", "segtab_count": "17 款软件", "segtab_sub17": "BMS 内的所有内容都列在下方。点按任意软件 — 立即打开。", "segtab_title17": "🧩 BMS 软件 — 17 合 1"});
 window.LM_LANG = LM_LANG;
+/* v41: subscription plans lang.js se pehle render hote thay, key-name dikhta tha ("Bms pkg base") */
+try{if(typeof renderBmsPlans==="function")renderBmsPlans();}catch(e){}
 function applyBmsI18n(){
   var l = "en"; try { l = localStorage.getItem("lang") || "en"; } catch(e){}
   if (l === "en" || !LM_LANG[l]) return;
   document.querySelectorAll("[data-i18n]").forEach(function(el){
     var v = LM_LANG[l][el.getAttribute("data-i18n")];
-    if (v && el.children.length === 0) el.textContent = v;
+    if (!v) return;
+    if (el.children.length === 0) { el.textContent = v; return; }
+    /* v41: icon layer ne svg laga diya ho to bhi text node translate ho */
+    var onlyIcons = Array.prototype.every.call(el.children, function(c){
+      return c.tagName === "svg" || c.getAttribute("aria-hidden") === "true"; });
+    if (!onlyIcons) return;
+    var txt = v.replace(/^[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F\s]+/u, "");
+    var done = false;
+    el.childNodes.forEach(function(n){
+      if (n.nodeType === 3 && n.nodeValue.trim()) {
+        n.nodeValue = done ? "" : " " + txt; done = true;
+      }
+    });
+    if (!done) el.appendChild(document.createTextNode(" " + txt));
   });
   document.querySelectorAll("[data-i18n-ph]").forEach(function(el){
     var v = LM_LANG[l][el.getAttribute("data-i18n-ph")];
@@ -12502,7 +12534,7 @@ window.LM_KEY = (typeof window !== "undefined" && window.BMS_SUPABASE_KEY) ? win
     if (document.title && dict[document.title]) document.title = dict[document.title];
   }
   var sc = document.createElement("script");
-  sc.src = "dict-" + lang + ".js?v=bms40";
+  sc.src = "dict-" + lang + ".js?v=bms41";
   sc.onload = function(){ apply(); var n = 0; var iv = setInterval(function(){ apply(); if (++n > 20) clearInterval(iv); }, 500); var obs = new MutationObserver(function(){ clearTimeout(window.__lmDictT); window.__lmDictT = setTimeout(apply, 400); }); obs.observe(document.body, { childList: true, subtree: true }); };
   document.head.appendChild(sc);
 })();
