@@ -253,7 +253,7 @@ try{var t=null;new MutationObserver(function(ms){if(ms&&ms.length&&ms.every(func
   .observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["style"]});}catch(e){}
 })();
 
-/* ===== BMS v47 Ask AI in every module + dashboard =====
+/* ===== BMS v49 Ask AI in every module + dashboard =====
    Plain-language help + command routing + formula/calculation answers.
    On-device only. Money/delete never executed here: approval first.
    Standing rule (owner, 2026-12-22): every software/module gets Ask AI

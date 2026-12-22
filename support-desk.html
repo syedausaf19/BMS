@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><script>/*v47 no-flash: dictionary loads synchronously in head, page stays hidden until translated — no English flash*/(function(){try{var ok=["en","ur","ar","fa","hi","bn","es","fr","pt","tr","id","zh","ru","de","ja"];var q=new URLSearchParams(location.search).get("lang");var l=(q&&ok.indexOf(q)>-1)?q:(localStorage.getItem("lang")||"en");if(q&&ok.indexOf(q)>-1)localStorage.setItem("lang",q);window.__bmsLang=l;if(l!=="en"){document.documentElement.classList.add("i18n-pending");document.write('<style>html.i18n-pending body{visibility:hidden!important}</style>');document.write('<script src="/dict-'+l+'.js?v=bms47"><\/script>');setTimeout(function(){document.documentElement.classList.remove("i18n-pending")},3000);}}catch(e){}})();</script><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://knobvpnvbvdgogkmldby.supabase.co" crossorigin><script src="/theme.js?v=bms47"></script><link rel="manifest" href="/manifest.json?v=bms47"><link rel="icon" href="/favicon.ico?v=bms47" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=bms47"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=bms47"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=bms47">
+<html lang="en"><head><script>/*v49 no-flash: dictionary loads synchronously in head, page stays hidden until translated — no English flash*/(function(){try{var ok=["en","ur","ar","fa","hi","bn","es","fr","pt","tr","id","zh","ru","de","ja"];var q=new URLSearchParams(location.search).get("lang");var l=(q&&ok.indexOf(q)>-1)?q:(localStorage.getItem("lang")||"en");if(q&&ok.indexOf(q)>-1)localStorage.setItem("lang",q);window.__bmsLang=l;if(l!=="en"){document.documentElement.classList.add("i18n-pending");document.write('<style>html.i18n-pending body{visibility:hidden!important}</style>');document.write('<script src="/dict-'+l+'.js?v=bms49"><\/script>');setTimeout(function(){document.documentElement.classList.remove("i18n-pending")},3000);}}catch(e){}})();</script><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://knobvpnvbvdgogkmldby.supabase.co" crossorigin><script src="/theme.js?v=bms49"></script><link rel="manifest" href="/manifest.json?v=bms49"><link rel="icon" href="/favicon.ico?v=bms49" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=bms49"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=bms49"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=bms49">
 <meta charset="utf-8"><meta name="description" content="BMS by Branleash — Business Management System by HiFive Matrix: HRMS, accounting, inventory, POS, booking, payroll, support and branches, in your own language.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0a7d4f">
@@ -22,7 +22,7 @@
 input,select,textarea{font-family:Arial,sans-serif}
 @media(max-width:760px){.sidebar{position:fixed;bottom:0;left:0;right:0;width:auto;flex-direction:row;overflow-x:auto;padding:8px;z-index:50}
 .sidebar .brand,.sidebar .brandsub,.logout{display:none}.sidebar a{white-space:nowrap;padding:9px 11px}
-.main{padding:16px 14px 90px}}</style><script src="/conn.js?v=bms47"></script><script src="/media.js?v=bms47"></script><script src="/world-channels.js?v=bms47"></script><script src="/bms.js?v=bms47"></script><link rel="stylesheet" href="/audit-fix.css?v=bms47"></head>
+.main{padding:16px 14px 90px}}</style><script src="/conn.js?v=bms49"></script><script src="/media.js?v=bms49"></script><script src="/world-channels.js?v=bms49"></script><script src="/bms.js?v=bms49"></script><link rel="stylesheet" href="/audit-fix.css?v=bms49"></head>
 <body><div class="layout"><div class="sidebar">
 <div class="brand">🌿 BMS by Branleash</div>
 <div class="brandsub">BMS · Business Management<br>Business, On Your Command.</div>
@@ -76,7 +76,7 @@ input,select,textarea{font-family:Arial,sans-serif}
 <p class="meta" data-i18n="bms_approval_note">Nothing is sent or charged without your approval.</p>
 </div></div>
 <script>
-function setLang(l){var c=localStorage.getItem("lang")||"en";localStorage.setItem("lang",l);if(c!==l)location.reload();}
+function setLang(l){var c=localStorage.getItem("lang")||"en";localStorage.setItem("lang",l);var u=new URL(location.href);u.searchParams.set('lang',l);location.href=u.toString();}
 async function logout(){try{var c=BMS.sb();if(c)await c.auth.signOut();}catch(e){}location.href="/login.html";}
 try{document.getElementById("langSelect").value=localStorage.getItem("lang")||"en";}catch(e){}
 function sampleBar(){var el=document.getElementById("sampleBar");if(!el)return;
@@ -133,6 +133,6 @@ sampleBar();render();tk.pull(render);
 
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(function(){});}</script>
-<script src="/lang.js?v=bms47"></script><script src="/support.js?v=bms47"></script>
-<script src="/bms15.js?v=bms47"></script>
-<script src="/bms18.js?v=bms47"></script><script src="branleash-hub.js?v=bms47" defer></script><script src="/pro.js?v=bms47"></script><script src="/bms-depth.js?v=bms47"></script><script src="/audit-fix.js?v=bms47" defer></script><script src="/bms-top5.js?v=bms47"></script><script src="/sidebar-fix.js?v=bms47" defer></script><div id="blFooter">BMS by Branleash — v47</div></body></html>
+<script src="/lang.js?v=bms49"></script><script src="/support.js?v=bms49"></script>
+<script src="/bms15.js?v=bms49"></script>
+<script src="/bms18.js?v=bms49"></script><script src="branleash-hub.js?v=bms49" defer></script><script src="/pro.js?v=bms49"></script><script src="/bms-depth.js?v=bms49"></script><script src="/audit-fix.js?v=bms49" defer></script><script src="/bms-top5.js?v=bms49"></script><script src="/sidebar-fix.js?v=bms49" defer></script><div id="blFooter">BMS by Branleash — v49</div></body></html>

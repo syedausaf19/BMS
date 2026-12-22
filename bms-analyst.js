@@ -8,7 +8,10 @@ var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){r
 var fmt=function(n){if(!isFinite(n))return"—";return (Math.round(n*100)/100).toLocaleString("en-US",{maximumFractionDigits:2})};
 var pct=function(n){return isFinite(n)?fmt(n)+"%":"—"};
 var num=function(v){if(typeof v==="number")return v;var n=parseFloat(String(v==null?"":v).replace(/[^0-9.\-]/g,""));return isNaN(n)?NaN:n};
-var state={rows:[],cols:[],numCols:[],catCols:[],dateCol:null,measure:null,expense:null,last:null};
+function arrMax(a){var m=-Infinity;for(var i=0;i<a.length;i++)if(a[i]>m)m=a[i];return m}
+function arrMin(a){var m=Infinity;for(var i=0;i<a.length;i++)if(a[i]<m)m=a[i];return m}
+var state={rows:[],cols:[],numCols:[],catCols:[],dateCol:null,measure:null,expense:null,last:null,sheets:[],skippedSheets:[],areaMonth:null};
+var LIMITS={fileMB:60,rows:200000,sheets:200,cols:300};
 
 function parseCSV(t){
   t=String(t||"").trim(); if(!t)return[];
@@ -20,8 +23,20 @@ function parseCSV(t){
     if(q){if(c==='"'){if(l[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}
     else if(c==='"')q=true;else if(c===delim){out.push(cur);cur=""}else cur+=c}
     out.push(cur);return out.map(function(x){return x.trim()})}
-  var h=split(lines[0]).map(function(x){return x.toLowerCase().replace(/\s+/g,"_")||"col"});
-  return lines.slice(1).map(function(l){var c=split(l),o={};h.forEach(function(k,i){o[k]=c[i]==null?"":c[i]});return o});
+  /* title/merged rows above the real header: choose the most header-like
+     row in the first 15 lines (keywords + text cells + data below it) */
+  var KW=/date|month|year|area|exchange|region|city|branch|zone|name|product|customer|sales|amount|total|revenue|qty|quantity|expense|income|net|gross/i;
+  var hi=0,best=-1;
+  for(var i=0;i<Math.min(15,lines.length-1);i++){var cells=split(lines[i]);
+    var filled=cells.filter(function(c){return c}).length;if(filled<2)continue;
+    var kw=cells.filter(function(c){return KW.test(c)}).length;
+    var text=cells.filter(function(c){return c&&isNaN(num(c))}).length;
+    var below=split(lines[i+1]||"").filter(function(c){return c&&!isNaN(num(c))}).length;
+    var score=kw*5+text*2+Math.min(filled,20)+below-(i*0.25);
+    if(score>best){best=score;hi=i}}
+  var seenH={},h=split(lines[hi]).map(function(x,j){var k=x.toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"")||("col"+(j+1));if(seenH[k])k=k+"_"+(j+1);seenH[k]=1;return k});
+  return lines.slice(hi+1).filter(function(l){return split(l).some(function(c){return c})})
+    .map(function(l){var c=split(l),o={};h.forEach(function(k,j){o[k]=c[j]==null?"":c[j]});return o});
 }
 function profile(rows){
   var cols=rows.length?Object.keys(rows[0]):[];
@@ -71,7 +86,7 @@ function axes(ctx,w,h,max,min){var pad=44;ctx.strokeStyle="#cbd5d1";ctx.fillStyl
   return pad}
 function lineChart(id,labels,vals,fc){
   var cv=$(id);if(!cv||!vals.length)return;var s=setupCanvas(cv,240),ctx=s.ctx;
-  var all=vals.concat(fc||[]),max=Math.max.apply(null,all.concat([1]))*1.1,min=Math.min(0,Math.min.apply(null,all));
+  var all=vals.concat(fc||[]),max=arrMax(all.concat([1]))*1.1,min=Math.min(0,arrMin(all));
   var pad=axes(ctx,s.w,s.h,max,min),n=all.length;
   var X=function(i){return pad+(s.w-pad-14)*(n===1?.5:i/(n-1))},Y=function(v){return 14+(s.h-44)*(1-(v-min)/(max-min||1))};
   ctx.strokeStyle="#0a7d4f";ctx.lineWidth=2.5;ctx.beginPath();
@@ -85,7 +100,7 @@ function lineChart(id,labels,vals,fc){
 }
 function barChart(id,pairs){
   var cv=$(id);if(!cv||!pairs.length)return;pairs=pairs.slice(0,10);
-  var s=setupCanvas(cv,240),ctx=s.ctx,max=Math.max.apply(null,pairs.map(function(p){return p[1]}).concat([1]))*1.1;
+  var s=setupCanvas(cv,240),ctx=s.ctx,max=arrMax(pairs.map(function(p){return p[1]}).concat([1]))*1.1;
   var pad=axes(ctx,s.w,s.h,max,0),bw=(s.w-pad-14)/pairs.length;
   pairs.forEach(function(p,i){var h=(s.h-44)*p[1]/max,x=pad+i*bw+4,y=14+(s.h-44)-h;
     ctx.fillStyle=i?"#37a06f":"#0a7d4f";ctx.fillRect(x,y,bw-8,h);
@@ -106,7 +121,7 @@ function donut(id,pairs){
 }
 function scatter(id,xs,ys){
   var cv=$(id);if(!cv||xs.length<2)return;var s=setupCanvas(cv,240),ctx=s.ctx;
-  var xmax=Math.max.apply(null,xs.concat([1]))*1.1,ymax=Math.max.apply(null,ys.concat([1]))*1.1;
+  var xmax=arrMax(xs.concat([1]))*1.1,ymax=arrMax(ys.concat([1]))*1.1;
   var pad=axes(ctx,s.w,s.h,ymax,0);
   var X=function(v){return pad+(s.w-pad-14)*v/xmax},Y=function(v){return 14+(s.h-44)*(1-v/ymax)};
   var reg=regress(xs,ys);ctx.strokeStyle="#e07b00";ctx.lineWidth=2;ctx.beginPath();
@@ -120,10 +135,13 @@ function hist(id,vals){
 }
 
 /* ---------- main analyse ---------- */
-function pickMeasure(cols){var pref=["sales","revenue","amount","total","income","price","qty","quantity"];
-  for(var i=0;i<pref.length;i++)if(cols.indexOf(pref[i])>-1)return pref[i];return cols[0]}
-function analyse(){
-  var rows=cleanRows(parseCSV($("csv").value));
+function pickMeasure(cols){var pats=[/net.*(sale|revenue)/,/^(sales|revenue|amount|income)$/,/gross.*sale/,/sale/,/revenue/,/amount/,/income/,/total/,/value/,/qty|quantity|count/,/price/];
+  for(var i=0;i<pats.length;i++){var hit=cols.filter(function(c){return pats[i].test(c)&&!/percent|pct|rate|growth|churn/.test(c)})[0];if(hit)return hit}
+  return cols.filter(function(c){return !/percent|pct|rate|growth|year|month/.test(c)})[0]||cols[0]}
+function analyse(opts){
+  if(opts&&opts.sheetInfo){state.sheets=opts.sheetInfo.sheets||[];state.skippedSheets=opts.sheetInfo.skipped||[]}
+  else if(opts&&opts.clearSheets){state.sheets=[];state.skippedSheets=[]}
+  var rows=cleanRows(opts&&opts.rows?opts.rows:parseCSV($("csv").value));
   if(!rows.length){$("insight").innerHTML="<p>No data yet. Upload a file or use sample data.</p>";return}
   var prof=profile(rows);state.rows=rows;state.cols=prof.cols;state.numCols=prof.numCols;
   state.catCols=prof.catCols;state.dateCol=prof.dateCol;
@@ -150,6 +168,7 @@ function analyse(){
     sd:st.sd,profit:profit,margin:st.sum?profit/st.sum*100:0,growth:growth,forecast:fc,
     best:byDim[0]||null,quality:quality,periods:periods,pvals:pvals,r2:reg?reg.r2:null};
 
+  state.csvLength=$("csv").value.length;
   var cards=[["Total sales",fmt(st.sum)],["Average sale",fmt(st.mean)],["Median",fmt(st.median)],
     ["Profit",fmt(profit)],["Net margin",pct(state.last.margin)],["Growth",pct(growth)],
     ["Forecast next period",fc.length?fmt(fc[0]):"—"],["Rows analysed",rows.length],
@@ -234,7 +253,14 @@ function analyse(){
   $("insight").innerHTML=ins.map(function(t){return "<p>"+esc(t)+"</p>"}).join("");
 
   buildPivotControls();runPivot();
-  try{localStorage.setItem("bms-analyst-csv",$("csv").value)}catch(e){}
+  var rs=$("resultSummary");
+  if(rs)rs.textContent="✅ "+rows.length+" rows analysed · "+M+": "+fmt(st.sum)+" · "+pct(growth)+" growth"+(state.sheets.length?" · "+state.sheets.length+" sheets combined ("+state.sheets.map(function(x){return x.name}).join(", ")+")":"")+(state.skippedSheets.length?" · summary sheets not double-counted: "+state.skippedSheets.join(", "):"")+(opts&&opts.fileName?" · "+opts.fileName:"")+" — dashboard, graphs and download are below.";
+  if(opts&&opts.fromUpload){
+    var raw=$("rawDataWrap");if(raw)raw.removeAttribute("open");
+    var res=$("analysisResult");
+    if(res)setTimeout(function(){res.scrollIntoView({behavior:"smooth",block:"start"})},60);
+  }
+  try{if($("csv").value.length<2000000)localStorage.setItem("bms-analyst-csv",$("csv").value)}catch(e){}
 }
 
 /* ---------- pivot ---------- */
@@ -316,7 +342,7 @@ function sample(){
     var base=prods[i][1]*(1+mo*0.04)+((mo*i*37)%300);
     lines.push("2026-"+String(mo).padStart(2,"0")+"-01,"+prods[i][0]+","+custs[(mo+i)%custs.length]+","+
       Math.round(base)+","+Math.round(base*0.62)+","+Math.round(base/120));}
-  $("csv").value=lines.join("\n");analyse();
+  $("csv").value=lines.join("\n");analyse({clearSheets:true});
 }
 function download(name,content,type){var a=document.createElement("a");
   a.href=URL.createObjectURL(new Blob([content],{type:type}));a.download=name;a.click()}
@@ -325,17 +351,105 @@ function downloadReport(){if(!state.last)analyse();
 function downloadCSV(){download("bms-data-analyst-data.csv",$("csv").value,"text/csv")}
 function printReport(){window.print()}
 
+
+/* ---------- Excel: every sheet read + combined (chunked, with progress) ---------- */
+function yieldFrame(){return new Promise(function(r){setTimeout(r,0)})}
+function setProgress(txt,pct){var el=$("uploadProgress");if(!el)return;el.style.display="block";
+  el.innerHTML="<b>"+esc(txt)+"</b>"+(pct!=null?'<div style="height:10px;background:#e2eee6;border-radius:99px;margin-top:6px"><div style="height:10px;width:'+Math.max(0,Math.min(100,pct))+'%;background:var(--bms-button,#0a7d4f);border-radius:99px"></div></div>':"")}
+function csvCell(v){var t=String(v==null?"":v);return /[",\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t}
+function rowsToCSV(rows,cols){cols=cols||(rows.length?Object.keys(rows[0]):[]);
+  return cols.join(",")+"\n"+rows.map(function(r){return cols.map(function(c){return csvCell(r[c])}).join(",")}).join("\n")}
+function isMonthName(v){return !!monthKey(v)}
+async function combineWorkbook(wb,onProgress){
+  var names=wb.SheetNames||[];
+  if(names.length>LIMITS.sheets)throw new Error("This workbook has "+names.length+" sheets. The browser version can combine up to "+LIMITS.sheets+" sheets at once — please split the file, or use cloud analysis when it opens (Coming Soon). Nothing was analysed, so no wrong result is shown.");
+  var all=[],sheets=[],skipped=[],totalRows=0;
+  var aggregate=/^(summary|total|totals|overall|grand[ _-]?total|dashboard|index|contents?|cover)$/i;
+  for(var si=0;si<names.length;si++){
+    var name=names[si];
+    if(onProgress)onProgress("Reading sheet "+(si+1)+" of "+names.length+": "+name,Math.round(si/names.length*80));
+    await yieldFrame();
+    var ws=wb.Sheets[name];if(!ws)continue;
+    var aoa=XLSX.utils.sheet_to_json(ws,{header:1,defval:"",raw:false});
+    /* merged cells: fill the whole merged range with the top-left value */
+    (ws["!merges"]||[]).forEach(function(mg){var v=(aoa[mg.s.r]||[])[mg.s.c];
+      for(var r=mg.s.r;r<=mg.e.r;r++){aoa[r]=aoa[r]||[];for(var c=mg.s.c;c<=mg.e.c;c++)if(aoa[r][c]===""||aoa[r][c]==null)aoa[r][c]=v}});
+    aoa=aoa.filter(function(r){return r.some(function(c){return String(c).trim()!==""})});
+    if(aoa.length<2){skipped.push(name+" (empty)");continue}
+    if(aggregate.test(name.trim())&&names.length>1){skipped.push(name);continue}
+    var width=0;aoa.forEach(function(r){if(r.length>width)width=r.length});width=Math.min(LIMITS.cols,width);
+    var lines=[];
+    for(var ri=0;ri<aoa.length;ri+=4000){
+      aoa.slice(ri,ri+4000).forEach(function(r){lines.push(r.slice(0,width).map(csvCell).join(","))});
+      if(onProgress&&aoa.length>4000)onProgress("Reading sheet "+(si+1)+" of "+names.length+": "+name+" — "+Math.min(aoa.length,ri+4000)+" / "+aoa.length+" rows",Math.round((si+(ri/aoa.length))/names.length*80));
+      await yieldFrame();
+    }
+    var rows=parseCSV(lines.join("\n"));
+    /* drop repeated header rows inside the data */
+    if(rows.length){var cols0=Object.keys(rows[0]);
+      rows=rows.filter(function(r){var hits=cols0.filter(function(c){return String(r[c]).trim().toLowerCase().replace(/[^a-z0-9]+/g,"_")===c}).length;
+        return hits<Math.max(2,cols0.length*0.6)})}
+    if(!rows.length){skipped.push(name+" (no data rows)");continue}
+    totalRows+=rows.length;
+    if(totalRows>LIMITS.rows)throw new Error("This workbook has more than "+LIMITS.rows.toLocaleString()+" data rows across its sheets. That is beyond safe browser analysis — please split it by year/region, or use cloud analysis when it opens (Coming Soon). Nothing was analysed, so no wrong result is shown.");
+    var cols=Object.keys(rows[0]);
+    var hasArea=cols.some(function(c){return /area|exchange|region|city|branch|zone/.test(c)});
+    var hasMonth=cols.some(function(c){return /month|period|date|year/.test(c)});
+    var wideMonths=cols.filter(function(c){return isMonthName(c)}).length>=2;
+    var sheetMonth=!hasMonth&&!wideMonths?monthKey(name):null;
+    rows.forEach(function(r){
+      if(!hasArea)r.region=name;                 /* sheet name = region */
+      if(sheetMonth)r.month=sheetMonth;          /* sheet name = month */
+      r.sheet=name;
+      all.push(r);
+    });
+    sheets.push({name:name,rows:rows.length});
+  }
+  if(onProgress)onProgress("Combining "+sheets.length+" sheets — "+all.length.toLocaleString()+" rows…",88);
+  await yieldFrame();
+  var union=[];all.forEach(function(r){Object.keys(r).forEach(function(k){if(union.indexOf(k)<0)union.push(k)})});
+  var first=["region","month","sheet"].filter(function(k){return union.indexOf(k)>-1});
+  union=first.concat(union.filter(function(k){return first.indexOf(k)<0}));
+  all=all.map(function(r){var o={};union.forEach(function(k){o[k]=r[k]==null?"":r[k]});return o});
+  return {rows:all,cols:union,sheets:sheets,skipped:skipped};
+}
+window.__bmsCombineWorkbook=combineWorkbook;window.__bmsRowsToCSV=rowsToCSV;window.__bmsParseCSV=parseCSV;
+
 document.addEventListener("DOMContentLoaded",function(){
   var saved=null;try{saved=localStorage.getItem("bms-analyst-csv")}catch(e){}
   if(saved)$("csv").value=saved;
   $("file").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;
-    if(/\.xlsx?$/i.test(f.name)){
-      if(window.XLSX){f.arrayBuffer().then(function(buf){
-        var wb=XLSX.read(buf,{type:"array"}),ws=wb.Sheets[wb.SheetNames[0]];
-        $("csv").value=XLSX.utils.sheet_to_csv(ws);analyse();});}
-      else alert("Excel reader loading. Try again in a moment, or save as CSV.");
-      return}
-    f.text().then(function(t){$("csv").value=t;analyse()})});
+    (async function(){
+      try{
+        if(f.size>LIMITS.fileMB*1024*1024)throw new Error("This file is "+(f.size/1048576).toFixed(1)+" MB. The browser version can analyse up to "+LIMITS.fileMB+" MB safely — please split the file, or use cloud analysis when it opens (Coming Soon). Nothing was analysed, so no wrong result is shown.");
+        if(/\.xlsx?$/i.test(f.name)){
+          if(!window.XLSX){alert("Excel reader loading. Try again in a moment, or save as CSV.");return}
+          setProgress("Opening Excel file…",2);await yieldFrame();
+          var buf=await f.arrayBuffer();
+          var wb=XLSX.read(buf,{type:"array",cellDates:true});
+          var combined=await combineWorkbook(wb,setProgress);
+          if(!combined.rows.length)throw new Error("No data rows were found in any sheet of this Excel file.");
+          setProgress("Analysing "+combined.rows.length.toLocaleString()+" rows from "+combined.sheets.length+" sheets…",94);
+          await yieldFrame();
+          $("csv").value=rowsToCSV(combined.rows,combined.cols);
+          analyse({fromUpload:true,fileName:f.name,rows:combined.rows,sheetInfo:combined});
+          var ans=areaMonth();
+          if(ans&&ans.indexOf("not found")<0&&ans.indexOf("could be read")<0){
+            $("aiAnswer").innerHTML=ans;
+            var ap=$("areaMonthPanel");if(ap)setTimeout(function(){ap.scrollIntoView({behavior:"smooth",block:"start"})},120);
+          }
+          setProgress("✅ Done — "+combined.sheets.length+" sheets combined, "+combined.rows.length.toLocaleString()+" rows analysed.",100);
+          return;
+        }
+        setProgress("Reading file…",10);await yieldFrame();
+        var t=await f.text();$("csv").value=t;
+        analyse({fromUpload:true,fileName:f.name,clearSheets:true});
+        setProgress("✅ Done — file analysed.",100);
+      }catch(err){
+        setProgress("⚠️ "+(err&&err.message?err.message:"This file could not be read. Please check the file and try again."),null);
+        var out=$("aiAnswer");if(out)out.innerHTML="<p>"+esc(err&&err.message?err.message:"This file could not be read.")+"</p>";
+      }
+    })();});
   ["pivotRow","pivotCol","pivotMeasure","pivotAgg"].forEach(function(id){
     var el=$(id);if(el)el.addEventListener("change",runPivot)});
   analyse();
@@ -372,7 +486,7 @@ hr:"date,department,employee,salary,attendance\n2026-01-01,Sales,Ali,85000,96\n2
 inventory:"date,product,warehouse,stock,sales\n2026-01-01,Tea,Lahore,420,180\n2026-02-01,Tea,Lahore,240,210\n2026-03-01,Coffee,Karachi,150,95\n2026-04-01,Coffee,Karachi,55,88",
 survey:"date,question,segment,score,responses\n2026-01-01,Quality,Retail,4.2,320\n2026-02-01,Price,Retail,3.6,290\n2026-03-01,Quality,Online,4.6,410\n2026-04-01,Support,Online,4.4,380",
 health:"date,clinic,doctor,patients,revenue\n2026-01-01,City Clinic,Dr A,340,510000\n2026-02-01,City Clinic,Dr A,390,585000\n2026-03-01,North Clinic,Dr B,280,420000\n2026-04-01,North Clinic,Dr B,330,495000"};
-function loadTemplate(name){if(!TEMPLATES[name])return;$("csv").value=TEMPLATES[name];analyse();askAI("summary");}
+function loadTemplate(name){if(!TEMPLATES[name])return;$("csv").value=TEMPLATES[name];analyse({clearSheets:true});askAI("summary");}
 window.loadTemplate=loadTemplate;
 
 /* ---------- Ask AI (plain language, no coding) ---------- */
@@ -385,7 +499,9 @@ function aiT(){return AI_T[aiLang()]||AI_T.en}
 function askAI(intent){
   var q=($("aiQ")?$("aiQ").value:"").toLowerCase(),t=aiT(),out=$("aiAnswer");
   if(!intent){
-    if(/product|sell|top|bik|پروڈکٹ|منتج/.test(q))intent="top";
+    if(/area|exchange|region|branch|zone|sheet|علاق|شیٹ|تمام|سب/.test(q)&&/month|growth|mahin|wise|measure|calculate|بڑھ|ماہ/.test(q))intent="areamonth";
+    else if(/month.?wise|mahina.*growth|growth.*mahina|regions?.*growth|growth.*regions?|sheets?.*growth|growth.*sheets?|sab.*growth|tamam.*growth|har.*region/.test(q))intent="areamonth";
+    else if(/product|sell|top|bik|پروڈکٹ|منتج/.test(q))intent="top";
     else if(/profit|munafa|منافع|ربح|margin/.test(q))intent="profit";
     else if(/forecast|next|aglay|اگلے|توق/.test(q))intent="forecast";
     else if(/customer|leaving|gahak|گاہک|عميل|عملاء/.test(q))intent="leaving";
@@ -395,7 +511,8 @@ function askAI(intent){
     else if(/best customer|top customer/.test(q))intent="bestcust";
     else intent="summary";
   }
-  analyse();
+  if(state.sheets.length&&state.rows.length&&$("csv").value.length===state.csvLength)analyse({rows:state.rows});
+  else analyse();
   if(!state.rows.length){out.innerHTML="<p>"+esc(t.nodata)+"</p>";return}
   var M=state.measure,vals=state.rows.map(function(r){return num(r[M])}).filter(isFinite),st=stats(vals);
   var exp=state.expense?state.rows.reduce(function(a,r){return a+(num(r[state.expense])||0)},0):0;
@@ -417,10 +534,11 @@ function askAI(intent){
   else if(intent==="bestcust"&&cust){var gc=groupSum(state.rows,cust,M);html="<p><b>"+esc(gc[0][0])+"</b> — "+fmt(gc[0][1])+" ("+pct(st.sum?gc[0][1]/st.sum*100:0)+" "+esc(t.share)+")</p>";barChart("barChart",gc);}
   else if(intent==="anomaly"){var sd=stats(vals).sd,mean=st.mean;var odd=state.rows.filter(function(r){return Math.abs(num(r[M])-mean)>2*sd});
     html="<p><b>"+odd.length+"</b> unusual rows (far from average "+fmt(mean)+")"+(odd.length?": "+esc(odd.slice(0,5).map(function(r){return fmt(num(r[M]))}).join(", ")):"")+"</p>";}
+  else if(intent==="areamonth"){html=areaMonth();}
   else if(intent==="report"){html="<p>"+esc(t.report)+"</p>";out.innerHTML=html;downloadReport();return}
   else{var g2=dim?groupSum(state.rows,dim,M):[];html="<p><b>"+esc(t.unknown)+":</b> "+esc(t.sales)+" "+fmt(st.sum)+" · "+esc(t.profit)+" "+fmt(profit)+" · "+esc(t.growth)+" "+pct(growth)+(g2.length?" · "+esc(t.top)+": "+esc(g2[0][0]):"")+"</p>";}
   out.innerHTML=html;
-  var panel=$("stats");if(panel)panel.scrollIntoView({behavior:"smooth",block:"nearest"});
+  var panel=$("analysisResult")||$("stats");if(panel)panel.scrollIntoView({behavior:"smooth",block:"start"});
 }
 function aiVoice(){
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition,out=$("aiAnswer");
@@ -429,7 +547,7 @@ function aiVoice(){
   var rec=new SR();rec.lang=map[aiLang()]||"en-US";rec.interimResults=false;
   rec.onresult=function(e){var txt=e.results[0][0].transcript;$("aiQ").value=txt;askAI();};
   rec.onerror=function(){out.innerHTML="<p>Voice did not work — type your question instead.</p>"};
-  rec.start();
+  out.innerHTML="<p>🎤 Listening… speak now.</p>";try{rec.start()}catch(e){out.innerHTML="<p>Voice did not work — type your question instead.</p>"}
 }
 window.askAI=askAI;window.aiVoice=aiVoice;
 function downloadExcel(){
@@ -440,11 +558,97 @@ function downloadExcel(){
     var sum=[{metric:"Rows",value:state.rows.length}];
     if(state.last)Object.keys(state.last).forEach(function(k){var v=state.last[k];if(typeof v==="number"||typeof v==="string")sum.push({metric:k,value:v})});
     XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(sum),"Summary");
+    if(state.sheets&&state.sheets.length)XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(state.sheets),"Sheets Combined");
+    if(state.areaMonth&&state.areaMonth.rows.length)XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(state.areaMonth.rows),"Area Month Growth");
     XLSX.writeFile(wb,"bms-data-analysis.xlsx");return;
   }
   downloadCSV();
 }
 function downloadPDF(){if(!state.rows.length)analyse();window.print();}
 window.downloadExcel=downloadExcel;window.downloadPDF=downloadPDF;
+
+
+/* ---------- area month-wise growth ---------- */
+var MONTHS={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12,
+ january:1,february:2,march:3,april:4,june:6,july:7,august:8,september:9,october:10,november:11,december:12};
+function monthKey(v){
+  var s=String(v==null?"":v).trim().toLowerCase();if(!s)return null;
+  var m=s.match(/^(\d{4})[-\/](\d{1,2})/);if(m)return m[1]+"-"+String(+m[2]).padStart(2,"0");
+  m=s.match(/^(\d{1,2})[-\/](\d{4})$/);if(m)return m[2]+"-"+String(+m[1]).padStart(2,"0");
+  m=s.match(/^([a-z]+)[-\s]?(\d{2,4})?$/);
+  if(m&&MONTHS[m[1]]){var y=m[2]?(+m[2]<100?2000+ +m[2]:+m[2]):2026;
+    return y+"-"+String(MONTHS[m[1]]).padStart(2,"0")}
+  m=s.match(/^(\d{4})$/);if(m)return m[1]+"-01";
+  return null;
+}
+function areaMonth(){
+  var rows=state.rows,M=state.measure;
+  var areaCol=state.cols.filter(function(c){return /^(region|area|exchange|city|branch|zone)$/.test(c)})[0]
+    ||state.cols.filter(function(c){return /region|area|exchange|city|branch|zone/.test(c)})[0]
+    ||state.catCols.filter(function(c){return /name/.test(c)})[0]||state.catCols[0];
+  var monthCol=state.cols.filter(function(c){return /month|period/.test(c)})[0]||state.dateCol
+    ||state.cols.filter(function(c){return /year/.test(c)&&rows.some(function(r){return monthKey(r[c])})})[0];
+  var wideCols=state.cols.filter(function(c){return monthKey(c)});
+  var areaCols=state.cols.filter(function(c){return /region|area|exchange|city|branch|zone/.test(c)});
+  if(!areaCols.length&&areaCol)areaCols=[areaCol];
+  var areaOf=function(r){for(var i=0;i<areaCols.length;i++){var v=r[areaCols[i]];
+    if(v!=null&&String(v).trim()!=="")return String(v).trim()}return "—"};
+  var matrix={},monthsSet={},usedWide=false,usedLong=false;
+  rows.forEach(function(r){
+    var a=areaOf(r),didWide=false;
+    if(wideCols.length>=2){wideCols.forEach(function(c){
+      if(r[c]!=null&&String(r[c]).trim()!==""){var mk=monthKey(c);monthsSet[mk]=1;didWide=true;
+        (matrix[a]=matrix[a]||{})[mk]=(matrix[a][mk]||0)+(num(r[c])||0)}})}
+    if(didWide)usedWide=true;
+    if(monthCol){var mk2=null;var mCols=state.cols.filter(function(c){return /month|period|date|year/.test(c)});
+      for(var mi=0;mi<mCols.length&&!mk2;mi++)mk2=monthKey(r[mCols[mi]]);
+      if(mk2&&r[M]!=null&&String(r[M]).trim()!==""){monthsSet[mk2]=1;usedLong=true;
+        (matrix[a]=matrix[a]||{})[mk2]=(matrix[a][mk2]||0)+(num(r[M])||0)}}
+  });
+  if(usedWide&&!usedLong)M="value";
+  if(!Object.keys(matrix).length)return "<p>Region + month columns not found. Your file needs a region/area/exchange column (or one sheet per region) and a month/date column (or one sheet per month).</p>";
+  var months=Object.keys(monthsSet).sort();
+  if(!months.length)return "<p>No month values could be read from the "+esc(monthCol||"month")+" column.</p>";
+  var areas=Object.keys(matrix).sort(function(a,b){
+    var ta=months.reduce(function(s,m){return s+(matrix[a][m]||0)},0);
+    var tb=months.reduce(function(s,m){return s+(matrix[b][m]||0)},0);return tb-ta});
+  var flat=[];
+  var body=areas.map(function(a){
+    var total=months.reduce(function(s,m){return s+(matrix[a][m]||0)},0);
+    var first=matrix[a][months[0]]||0,last=matrix[a][months[months.length-1]]||0;
+    var totGrowth=first?(last-first)/Math.abs(first)*100:NaN;
+    var rec={Area:a};months.forEach(function(m){rec[m]=matrix[a][m]||0});
+    rec.Total=total;rec["Growth %"]=isFinite(totGrowth)?Math.round(totGrowth*100)/100:"—";flat.push(rec);
+    var cells=months.map(function(m,i){var v=matrix[a][m]||0;
+      var g=i&&matrix[a][months[i-1]]?(v-matrix[a][months[i-1]])/Math.abs(matrix[a][months[i-1]])*100:NaN;
+      return "<td>"+fmt(v)+(isFinite(g)?"<br><small style='color:"+(g>=0?"#0a7d4f":"#c0392b")+"'>"+(g>=0?"▲":"▼")+" "+pct(Math.abs(g))+"</small>":"")+"</td>"}).join("");
+    return "<tr><td><b>"+esc(a)+"</b></td>"+cells+"<td><b>"+fmt(total)+"</b></td><td><b>"+pct(totGrowth)+"</b></td></tr>";
+  }).join("");
+  var monthTotals=months.map(function(m){return areas.reduce(function(s,a){return s+(matrix[a][m]||0)},0)});
+  var grand=monthTotals.reduce(function(a,b){return a+b},0);
+  var gFirst=monthTotals[0],gLast=monthTotals[monthTotals.length-1];
+  var gGrowth=gFirst?(gLast-gFirst)/Math.abs(gFirst)*100:NaN;
+  state.areaMonth={rows:flat,months:months,areas:areas,measure:M};
+  var panel=$("areaMonthPanel"),out=$("areaMonthOut");
+  if(panel&&out){panel.style.display="block";
+    out.innerHTML="<table class='da-table'><tr><th>Area</th>"+months.map(function(m){return "<th>"+esc(m)+"</th>"}).join("")+"<th>Total</th><th>Growth</th></tr>"+body+
+      "<tr><td><b>Total</b></td>"+monthTotals.map(function(v){return "<td><b>"+fmt(v)+"</b></td>"}).join("")+"<td><b>"+fmt(grand)+"</b></td><td><b>"+pct(gGrowth)+"</b></td></tr></table>";
+    barChart("areaChart",months.map(function(m,i){return[m,monthTotals[i]]}));
+  }
+  var best=areas[0];
+  return "<p><b>Regions month-wise growth ("+esc(M)+"):</b> "+areas.length+" regions × "+months.length+" months ("+esc(months[0])+" → "+esc(months[months.length-1])+")"+(state.sheets.length?" · all "+state.sheets.length+" sheets measured":"")+" · Total "+fmt(grand)+" · Growth "+pct(gGrowth)+(best?" · Top region: "+esc(best):"")+". Table, graph and download are below.</p>";
+}
+function downloadAreaMonth(){
+  if(!state.areaMonth)areaMonth();
+  if(window.XLSX&&state.areaMonth&&state.areaMonth.rows.length){
+    var wb=XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(state.areaMonth.rows),"Area Month Growth");
+    XLSX.writeFile(wb,"bms-area-month-growth.xlsx");return;
+  }
+  if(state.areaMonth){var cols=Object.keys(state.areaMonth.rows[0]||{});
+    download("bms-area-month-growth.csv",cols.join(",")+"\n"+state.areaMonth.rows.map(function(r){
+      return cols.map(function(c){return r[c]}).join(",")}).join("\n"),"text/csv");}
+}
+window.areaMonth=areaMonth;window.downloadAreaMonth=downloadAreaMonth;
 
 })();

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><script>/*v47 no-flash: dictionary loads synchronously in head, page stays hidden until translated — no English flash*/(function(){try{var ok=["en","ur","ar","fa","hi","bn","es","fr","pt","tr","id","zh","ru","de","ja"];var q=new URLSearchParams(location.search).get("lang");var l=(q&&ok.indexOf(q)>-1)?q:(localStorage.getItem("lang")||"en");if(q&&ok.indexOf(q)>-1)localStorage.setItem("lang",q);window.__bmsLang=l;if(l!=="en"){document.documentElement.classList.add("i18n-pending");document.write('<style>html.i18n-pending body{visibility:hidden!important}</style>');document.write('<script src="/dict-'+l+'.js?v=bms47"><\/script>');setTimeout(function(){document.documentElement.classList.remove("i18n-pending")},3000);}}catch(e){}})();</script><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://knobvpnvbvdgogkmldby.supabase.co" crossorigin><script src="/theme.js?v=bms47"></script><link rel="manifest" href="/manifest.json?v=bms47"><link rel="icon" href="/favicon.ico?v=bms47" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=bms47"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=bms47"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=bms47">
+<html lang="en"><head><script>/*v49 no-flash: dictionary loads synchronously in head, page stays hidden until translated — no English flash*/(function(){try{var ok=["en","ur","ar","fa","hi","bn","es","fr","pt","tr","id","zh","ru","de","ja"];var q=new URLSearchParams(location.search).get("lang");var l=(q&&ok.indexOf(q)>-1)?q:(localStorage.getItem("lang")||"en");if(q&&ok.indexOf(q)>-1)localStorage.setItem("lang",q);window.__bmsLang=l;if(l!=="en"){document.documentElement.classList.add("i18n-pending");document.write('<style>html.i18n-pending body{visibility:hidden!important}</style>');document.write('<script src="/dict-'+l+'.js?v=bms49"><\/script>');setTimeout(function(){document.documentElement.classList.remove("i18n-pending")},3000);}}catch(e){}})();</script><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://knobvpnvbvdgogkmldby.supabase.co" crossorigin><script src="/theme.js?v=bms49"></script><link rel="manifest" href="/manifest.json?v=bms49"><link rel="icon" href="/favicon.ico?v=bms49" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=bms49"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=bms49"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=bms49">
 <meta charset="utf-8"><meta name="description" content="BMS by Branleash — Business Management System by HiFive Matrix: HRMS, accounting, inventory, POS, booking, payroll, support and branches, in your own language.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0a7d4f">
@@ -22,7 +22,7 @@
 input,select,textarea{font-family:Arial,sans-serif}
 @media(max-width:760px){.sidebar{position:fixed;bottom:0;left:0;right:0;width:auto;flex-direction:row;overflow-x:auto;padding:8px;z-index:50}
 .sidebar .brand,.sidebar .brandsub,.logout{display:none}.sidebar a{white-space:nowrap;padding:9px 11px}
-.main{padding:16px 14px 90px}}.da-table{width:100%;border-collapse:collapse;font-size:14px}.da-table th,.da-table td{border-bottom:1px solid #e2eee6;padding:8px;text-align:start}.da-table th{color:var(--bms-button,#0a7d4f)}canvas{max-width:100%}@media print{.sidebar,.topbar,#blFooter{display:none}.main{max-width:none}}</style><script src="/conn.js?v=bms47"></script><script src="/media.js?v=bms47"></script><script src="/world-channels.js?v=bms47"></script><script src="/bms.js?v=bms47"></script><link rel="stylesheet" href="/audit-fix.css?v=bms47"></head>
+.main{padding:16px 14px 90px}}.da-table{width:100%;border-collapse:collapse;font-size:14px}.da-table th,.da-table td{border-bottom:1px solid #e2eee6;padding:8px;text-align:start}.da-table th{color:var(--bms-button,#0a7d4f)}canvas{max-width:100%}@media print{.sidebar,.topbar,#blFooter{display:none}.main{max-width:none}}</style><script src="/conn.js?v=bms49"></script><script src="/media.js?v=bms49"></script><script src="/world-channels.js?v=bms49"></script><script src="/bms.js?v=bms49"></script><link rel="stylesheet" href="/audit-fix.css?v=bms49"></head>
 <body><div class="layout"><aside class="sidebar"><div class="brand">BMS by Branleash</div><div class="brandsub">Business, On Your Command</div><a href="/dashboard.html">Dashboard</a><a href="/reports.html">Reports</a><a class="active" href="/data-analyst.html">Data Analyst</a><button class="logout" onclick="location.href='/login.html'">Logout</button></aside>
 <main class="main"><h1>Data Analyst</h1><p>Upload Excel or CSV, or use your BMS records. One click gives dashboard, report and forecast.</p>
 <div class="panel" id="aiAskPanel" style="border:2px solid var(--bms-button,#0a7d4f)">
@@ -40,7 +40,8 @@ input,select,textarea{font-family:Arial,sans-serif}
 <button type="button" onclick="askAI('growth')">How much growth is there?</button>
 <button type="button" onclick="askAI('anomaly')">Anything unusual?</button>
 <button type="button" onclick="askAI('bestcust')">Who is the best customer?</button>
-<button type="button" onclick="askAI('summary')">Give me the full summary</button></p>
+<button type="button" onclick="askAI('summary')">Give me the full summary</button>
+<button type="button" onclick="askAI('areamonth')">Area month-wise growth</button></p>
 <p><b>Try a template:</b>
 <button type="button" onclick="loadTemplate('sales')">Sales</button>
 <button type="button" onclick="loadTemplate('marketing')">Marketing</button>
@@ -60,13 +61,17 @@ input,select,textarea{font-family:Arial,sans-serif}
 </div>
 <div class="panel"><label>Choose segment <select id="seg"><option>Retail</option><option>Pharmacy</option><option>Restaurant</option><option>Salon</option><option>Clinic</option><option>Distribution</option><option>Manufacturing</option><option>Agency</option></select></label>
 <p><label>Upload Excel / CSV <input type="file" id="file" accept=".csv,.tsv,.txt,.xlsx,.xls,.json"></label></p>
-<textarea id="csv" rows="7" style="width:100%" placeholder="Paste CSV data here">date,product,customer,sales,expense
+<p style="color:#555;font-size:13px">Excel with many sheets? All sheets are read and combined automatically — just give the command.</p>
+<div id="uploadProgress" aria-live="polite" style="display:none;background:#eef7f1;border:1px solid #cfe6d8;border-radius:10px;padding:12px;margin:10px 0"></div>
+<details id="rawDataWrap"><summary style="cursor:pointer;font-weight:700;color:var(--bms-button,#0a7d4f);padding:8px 0">Raw data — tap to view or paste</summary><textarea id="csv" rows="7" style="width:100%" placeholder="Paste CSV data here">date,product,customer,sales,expense
 2026-01-01,Tea,Ali,1200,300
 2026-02-01,Tea,Ali,1500,320
 2026-03-01,Coffee,Sara,2100,450
-2026-04-01,Tea,Sara,2600,500</textarea>
+2026-04-01,Tea,Sara,2600,500</textarea></details>
 <p><button onclick="analyse()">Analyse now</button> <button onclick="sample()">Use sample data</button> <button onclick="downloadReport()">Download report</button> <button onclick="downloadCSV()">Export CSV</button> <button onclick="printReport()">Print report</button></p>
 <p>Live connectors, scheduled refresh and team sharing are Coming Soon. Your data stays on this device.</p></div>
+<div class="panel" id="analysisResult" style="border:2px solid var(--bms-button,#0a7d4f)"><h2 style="margin:0;color:var(--bms-button,#0a7d4f)">✅ Analysis Result</h2><p id="resultSummary" style="margin:8px 0">Your analysed data is below — dashboard, graphs and download.</p><p style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" onclick="downloadExcel()" style="flex:1;min-width:160px;padding:14px;font-size:16px;font-weight:800;background:var(--bms-button,#0a7d4f);color:#fff;border:0;border-radius:12px;cursor:pointer">⬇ Download Excel</button><button type="button" onclick="downloadPDF()" style="flex:1;min-width:160px;padding:14px;font-size:16px;font-weight:800;background:#0b2a4a;color:#fff;border:0;border-radius:12px;cursor:pointer">⬇ Download PDF / Print</button></p></div>
+<div class="panel" id="areaMonthPanel" style="display:none"><h3>Area month-wise growth</h3><div id="areaMonthOut" style="overflow-x:auto"></div><canvas id="areaChart"></canvas><p><button type="button" onclick="downloadAreaMonth()">⬇ Download Excel</button></p></div>
 <div class="stats" id="stats"></div>
 <div class="panel"><h3>Sales trend</h3><canvas id="trendChart"></canvas></div>
 <div class="cards"><div class="card"><h4>Top products</h4><canvas id="barChart"></canvas><div id="products"></div></div>
@@ -95,5 +100,5 @@ input,select,textarea{font-family:Arial,sans-serif}
 <input id="formula" style="width:100%" value="SUM(sales)">
 <p><button onclick="runFormula()">Calculate</button></p><div id="formulaOut"></div></details>
 </main></div>
-<script src="/bms-analyst.js?v=bms47"></script>
-<script src="/lang.js?v=bms47"></script><script src="/support.js?v=bms47"></script><script src="branleash-hub.js?v=bms47" defer></script><script src="/audit-fix.js?v=bms47" defer></script><script src="/sidebar-fix.js?v=bms47" defer></script><div id="blFooter">BMS by Branleash — v47</div></body></html>
+<script src="/bms-analyst.js?v=bms49"></script>
+<script src="/lang.js?v=bms49"></script><script src="/support.js?v=bms49"></script><script src="branleash-hub.js?v=bms49" defer></script><script src="/audit-fix.js?v=bms49" defer></script><script src="/sidebar-fix.js?v=bms49" defer></script><div id="blFooter">BMS by Branleash — v49</div></body></html>

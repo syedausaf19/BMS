@@ -10,6 +10,8 @@ var SB_URL="https://knobvpnvbvdgogkmldby.supabase.co";
 var SB_KEY="sb_publishable_X6wRW5Z4zvMg-bndKplOcA_s9CcRtIa";
 var THIS_APP="BMS";
 function curApp(){return THIS_APP;}
+function tr(t){try{var l=localStorage.getItem("lang")||"en";var d=window.LM_DICT&&window.LM_DICT[l];return (d&&d[t])||t;}catch(e){return t;}}
+
 var STALE={"https://bms-locmedic.vercel.app":1,"https://cms-locmedic.vercel.app":1};
 function appUrl(k){try{var u=localStorage.getItem("branleash_url_"+k);if(u){var clean=u.replace(/\/$/,"");var other=Object.keys(APPS).some(function(x){return x!==k&&APPS[x].url===clean;});if(STALE[clean]||other||!/^https:\/\//i.test(clean)){localStorage.removeItem("branleash_url_"+k);u=null;}}var base=u?u.replace(/\/$/,""):APPS[k].url;var lg="en";try{lg=localStorage.getItem("lang")||"en";}catch(e){}return base+"/?lang="+encodeURIComponent(lg);}catch(e){return APPS[k].url+"/?lang=en";}}
 window.BranleashHub={apps:APPS,current:curApp,url:appUrl,
@@ -117,11 +119,11 @@ function applyGating(state){
   var label=a.querySelector("[data-bh-state]")||a.querySelector("em");
   if(open){
     a.href=appUrl(k)+"/"; /* root landing, never /hub.html */
-    if(label)label.textContent=here?"● Here":"Open ↗";
+    if(label)label.textContent=here?"● "+tr("Here"):tr("Open")+" ↗";
     a.removeAttribute("title"); a.style.opacity="";
   }else{
     a.href=here?"/subscription.html":appUrl(k)+"/subscription.html";
-    if(label)label.textContent=here?"● Here · Locked — Subscribe":"Locked — Subscribe";
+    if(label)label.textContent=here?"● "+tr("Here")+" · "+tr("Locked — Subscribe"):tr("Locked — Subscribe");
     a.title=k+" subscription needed — Subscribe to open this software";
     a.style.opacity="0.85";
   }
@@ -180,10 +182,10 @@ function mount(){
  var html='<div style="font-weight:800;font-size:16px">Branleash — One Window</div><div style="color:#5a6b62;margin:4px 0 10px">One account, same business, all software linked. You are in <b>'+cur+'</b>.</div>';
  Object.keys(APPS).forEach(function(k){
    var here=k===cur;
-   html+='<a data-bh-app="'+k+'" href="'+appUrl(k)+"/"+'" '+(here?'':'target="_blank" rel="noopener"')+' style="display:flex;justify-content:space-between;gap:8px;padding:10px 12px;margin:6px 0;border:1px solid '+(here?'#0a7d4f':'#e2eae5')+';border-radius:12px;text-decoration:none;color:#14201a;background:'+(here?'#eaf6f0':'#fff')+'"><span><b>'+k+'</b><br><small style="color:#5a6b62">'+APPS[k].name.split("—")[1]+'</small></span><span data-bh-state>'+(here?'● Here':'Open ↗')+'</span></a>';
+   html+='<a data-bh-app="'+k+'" href="'+appUrl(k)+"/"+'" '+(here?'':'target="_blank" rel="noopener"')+' style="display:flex;justify-content:space-between;gap:8px;padding:10px 12px;margin:6px 0;border:1px solid '+(here?'#0a7d4f':'#e2eae5')+';border-radius:12px;text-decoration:none;color:#14201a;background:'+(here?'#eaf6f0':'#fff')+'"><span><b>'+k+'</b><br><small style="color:#5a6b62">'+APPS[k].name.split("—")[1]+'</small></span><span data-bh-state>'+(here?'● '+tr('Here'):tr('Open')+' ↗')+'</span></a>';
  });
  html+='<a href="https://branleash-ai.vercel.app/?lang="+(localStorage.getItem("lang")||"en")+" target="_blank" rel="noopener" style="display:flex;justify-content:space-between;gap:8px;padding:10px 12px;margin:6px 0;border:1px solid var(--bms-button,#0a7d4f);border-radius:12px;text-decoration:none;color:inherit;background:var(--bms-bg1,#eaf6f0)"><span><b>Branleash AI</b><br><small style="color:#5a6b62">Included with every software</small></span><span>Open \u2197</span></a>';
- html+='<a href="/hub.html" style="display:block;text-align:center;margin-top:10px;background:var(--bms-button,#0a7d4f);color:var(--bms-on-button,#fff);padding:11px;border-radius:12px;text-decoration:none;font-weight:700">Branleash Hub — data flow &amp; handoffs</a>';
+ html+='<a href="/hub.html" style="display:block;text-align:center;margin-top:10px;background:var(--bms-button,#0a7d4f);color:var(--bms-on-button,#fff);padding:11px;border-radius:12px;text-decoration:none;font-weight:700">'+tr("Branleash Hub")+' — '+tr("Data flow & handoffs")+'</a>';
  p.innerHTML=html;
  b.onclick=function(){p.style.display=p.style.display==="none"?"block":"none";};
  document.body.appendChild(p); document.body.appendChild(b);

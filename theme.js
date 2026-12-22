@@ -248,7 +248,7 @@ window.supabase={createClient:function(){return{auth:{getSession:function(){retu
           sel.value = localStorage.getItem("lang") || "en";
           sel.onchange = function () {
             if (typeof window.setLang === "function") window.setLang(sel.value);
-            else { try { localStorage.setItem("lang", sel.value); } catch (e) {} location.reload(); }
+            else { try { localStorage.setItem("lang", sel.value); } catch (e) {} var u=new URL(location.href); u.searchParams.set("lang", sel.value); location.href=u.toString(); }
           };
           host.appendChild(sel);
         }
@@ -315,7 +315,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 (function(){
 "use strict";
 var LANGS=[["en","English"],["ur","اردو (Urdu)"],["ar","العربية (Arabic)"],["fa","فارسی (Persian)"],["hi","हिन्दी (Hindi)"],["bn","বাংলা (Bengali)"],["es","Español"],["fr","Français"],["pt","Português"],["tr","Türkçe"],["id","Bahasa Indonesia"],["zh","中文 (Mandarin)"],["ru","Русский"],["de","Deutsch"],["ja","日本語"]];
-if(typeof window.setLang!=="function"){window.setLang=function(l){try{localStorage.setItem("lang",l);}catch(e){}location.reload();};}
+if(typeof window.setLang!=="function"){window.setLang=function(l){try{localStorage.setItem("lang",l);}catch(e){}var u=new URL(location.href);u.searchParams.set("lang",l);location.href=u.toString();};}
 function signedIn(){try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&/^sb-.*-auth-token$/.test(k)){var v=localStorage.getItem(k)||"";if(v.indexOf("access_token")>-1)return true;}}}catch(e){}return false;}
 function css(){
  if(document.getElementById("bl-click-fix"))return;
