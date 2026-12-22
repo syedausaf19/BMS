@@ -270,7 +270,7 @@ window.supabase={createClient:function(){return{auth:{getSession:function(){retu
           if (map["announcement_image"]) {
             bar.style.padding = "0";
             var img = document.createElement("img");
-            img.src = map["announcement_image"]; img.alt = map["announcement_text"] || "Announcement";
+            img.src = map["announcement_image"]; img.alt = map["announcement_text"] || ((window.LM_DICT&&window.LM_DICT[window.__bmsLang||localStorage.getItem("lang")||"en"]||{}).Announcement||"Announcement");
             img.style.cssText = "display:block;width:100%;max-height:220px;object-fit:cover";
             if (map["announcement_link"]) { var a = document.createElement("a"); a.href = map["announcement_link"]; a.appendChild(img); bar.appendChild(a); }
             else bar.appendChild(img);

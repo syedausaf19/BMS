@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><script>/*v45 no-flash: dictionary loads synchronously in head, page stays hidden until translated — no English flash*/(function(){try{var ok=["en","ur","ar","fa","hi","bn","es","fr","pt","tr","id","zh","ru","de","ja"];var q=new URLSearchParams(location.search).get("lang");var l=(q&&ok.indexOf(q)>-1)?q:(localStorage.getItem("lang")||"en");if(q&&ok.indexOf(q)>-1)localStorage.setItem("lang",q);window.__bmsLang=l;if(l!=="en"){document.documentElement.classList.add("i18n-pending");document.write('<style>html.i18n-pending body{visibility:hidden!important}</style>');document.write('<script src="/dict-'+l+'.js?v=bms45"><\/script>');setTimeout(function(){document.documentElement.classList.remove("i18n-pending")},3000);}}catch(e){}})();</script><script src="/theme.js?v=bms45"></script><link rel="manifest" href="/manifest.json?v=bms45"><link rel="icon" href="/favicon.ico?v=bms45" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=bms45"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=bms45"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=bms45">
+<head><script>/*v46 no-flash: dictionary loads synchronously in head, page stays hidden until translated — no English flash*/(function(){try{var ok=["en","ur","ar","fa","hi","bn","es","fr","pt","tr","id","zh","ru","de","ja"];var q=new URLSearchParams(location.search).get("lang");var l=(q&&ok.indexOf(q)>-1)?q:(localStorage.getItem("lang")||"en");if(q&&ok.indexOf(q)>-1)localStorage.setItem("lang",q);window.__bmsLang=l;if(l!=="en"){document.documentElement.classList.add("i18n-pending");document.write('<style>html.i18n-pending body{visibility:hidden!important}</style>');document.write('<script src="/dict-'+l+'.js?v=bms46"><\/script>');setTimeout(function(){document.documentElement.classList.remove("i18n-pending")},3000);}}catch(e){}})();</script><script src="/theme.js?v=bms46"></script><link rel="manifest" href="/manifest.json?v=bms46"><link rel="icon" href="/favicon.ico?v=bms46" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=bms46"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=bms46"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=bms46">
 <meta charset="utf-8">
 <meta name="description" content="BMS by Branleash — Business Management System by HiFive Matrix: HRMS, accounting, inventory, POS, booking, payroll, support and branches, in your own language.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -91,7 +91,7 @@ button:has(>img[src*="s2/favicons"]) img{width:20px!important;height:20px!import
 h1 img[src*="s2/favicons"],h3 img[src*="s2/favicons"],b img[src*="s2/favicons"]{vertical-align:-4px!important}
 label img[src*="s2/favicons"]{vertical-align:-3px!important}
 </style>
-<script src="/conn.js?v=bms45"></script><script src="/media.js?v=bms45"></script><script src="/world-channels.js?v=bms45"></script><script src="/bms.js?v=bms45"></script><link rel="stylesheet" href="/audit-fix.css?v=bms45"></head>
+<script src="/conn.js?v=bms46"></script><script src="/media.js?v=bms46"></script><script src="/world-channels.js?v=bms46"></script><script src="/bms.js?v=bms46"></script><link rel="stylesheet" href="/audit-fix.css?v=bms46"></head>
 <body><div data-identity-banner style="background:#0b3d5c;color:#fff;padding:10px 16px;font:600 15px system-ui,sans-serif;text-align:center" data-i18n="bms_identity_banner">🏢 BMS = inside your business: 🧑‍💼 staff · 🧮 accounts · 📦 stock · 🛒 POS · 📅 bookings &nbsp;|&nbsp; 🤝 Customer follow-up &amp; pipeline = CMS</div>
 
 <div class="topbar">
@@ -306,9 +306,11 @@ const promos = [
   "💰 Full calculation before every payment — never spend blindly!"
 ];
 let promoIdx = 0;
+function promoText(i){ const l=window.__bmsLang||localStorage.getItem("lang")||"en"; const d=(window.LM_DICT&&window.LM_DICT[l])||{}; return d[promos[i]]||promos[i]; }
+document.getElementById("promoBar").innerText = promoText(0);
 setInterval(() => {
   promoIdx = (promoIdx + 1) % promos.length;
-  document.getElementById("promoBar").innerText = promos[promoIdx];
+  document.getElementById("promoBar").innerText = promoText(promoIdx);
 }, 4000);
 async function loadHome(){
   try {
@@ -317,14 +319,14 @@ async function loadHome(){
     let _hidden = []; try { _hidden = JSON.parse(_map["hidden_items"] || "[]"); } catch(e) {}
     const _packs = [["Base","bms_pkg_base_price"],["Advance","bms_pkg_advance_price"],["Pro","bms_pkg_pro_price"]];
     const _shown = _packs.filter(p => !_hidden.includes(p[0].toLowerCase())).map(p => [p[0], parseFloat(_map[p[1]]) > 0 ? _map[p[1]] : ({Base:72,Advance:149,Pro:199}[p[0]])]);
-    if (_shown.length) document.getElementById("priceText").innerHTML = _shown.map(p => '<span style="display:block;font-size:30px;line-height:1.5">' + p[0] + " $" + String(parseFloat(p[1])).replace(/[^0-9.]/g,"") + '<span style="font-size:16px;">/month</span></span>').join("");
+    if (_shown.length) document.getElementById("priceText").innerHTML = _shown.map(p => '<span style="display:block;font-size:30px;line-height:1.5">' + (((window.LM_DICT&&window.LM_DICT[window.__bmsLang||localStorage.getItem('lang')||'en'])||{})[p[0]]||p[0]) + " $" + String(parseFloat(p[1])).replace(/[^0-9.]/g,"") + '<span style="font-size:16px;">'+(((window.LM_DICT&&window.LM_DICT[window.__bmsLang||localStorage.getItem('lang')||'en'])||{})['/month']||'/month')+'</span></span>').join("");
   } catch(e) {}
   try {
     const { data: reviews } = await sb.from("reviews").select("*").eq("approved", true).order("created_at", { ascending:false }).limit(6);
     if (reviews && reviews.length > 0){
       document.getElementById("reviews").style.display = "";
       document.getElementById("reviewGrid").innerHTML = reviews.map(r =>
-        '<div class="review"><div class="stars">' + "★".repeat(r.rating||5) + '</div><p>"' + (r.review_text||"") + '"</p><span style="color:#888;font-size:13px;">Verified customer</span></div>'
+        '<div class="review"><div class="stars">' + "★".repeat(r.rating||5) + '</div><p>"' + (r.review_text||"") + '"</p><span style="color:#888;font-size:13px;">"+(((window.LM_DICT&&window.LM_DICT[window.__bmsLang||localStorage.getItem('lang')||'en'])||{})['Verified customer']||'Verified customer')+"</span></div>'
       ).join("");
     }
   } catch(e) {}
@@ -333,7 +335,7 @@ loadHome();
 // If user arrived from an email verification link, finish sign-in on the login page
 if (location.hash.indexOf("access_token") >= 0) { window.location.href = "/login.html" + location.hash; }
 </script>
-<script src="/support.js?v=bms45"></script>
+<script src="/support.js?v=bms46"></script>
 <script>
 // PWA: register service worker + Install App button
 if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/sw.js").catch(function(){}); }
@@ -353,7 +355,7 @@ if (/iphone|ipad|ipod/i.test(navigator.userAgent) && !window.matchMedia("(displa
 }
 window.addEventListener("appinstalled", function(){ document.querySelectorAll("[data-install-btn]").forEach(function(b){ b.style.display = "none"; }); });
 </script>
-<script src="lang.js?v=bms45"></script>
-<p style="text-align:center;color:#555;font-weight:bold;padding:16px;">Business, On Your Command.</p><script src="/bms15.js?v=bms45"></script>
-<script src="/bms18.js?v=bms45"></script><script src="branleash-hub.js?v=bms45" defer></script><script src="/pro.js?v=bms45"></script><script src="/audit-fix.js?v=bms45" defer></script><script src="/sidebar-fix.js?v=bms45" defer></script><div id="blFooter">BMS by Branleash — v45</div></body>
+<script src="lang.js?v=bms46"></script>
+<p style="text-align:center;color:#555;font-weight:bold;padding:16px;">Business, On Your Command.</p><script src="/bms15.js?v=bms46"></script>
+<script src="/bms18.js?v=bms46"></script><script src="branleash-hub.js?v=bms46" defer></script><script src="/pro.js?v=bms46"></script><script src="/audit-fix.js?v=bms46" defer></script><script src="/sidebar-fix.js?v=bms46" defer></script><div id="blFooter">BMS by Branleash — v46</div></body>
 </html>
