@@ -12544,7 +12544,7 @@ window.LM_KEY = (typeof window !== "undefined" && window.BMS_SUPABASE_KEY) ? win
     document.querySelectorAll("#lmGuideBar a,#lmGuideBar span").forEach(function(el){var t=el.textContent.trim();if(dict[t])el.textContent=dict[t];});
     var _sb=document.getElementById("sbBtn"); if(_sb&&dict["Support"]&&_sb.textContent!=="\u{1F4AC} "+dict["Support"]) _sb.textContent="\u{1F4AC} "+dict["Support"];
     var _bh=document.getElementById("bhBtn"); if(_bh&&dict["Branleash Hub"]&&_bh.textContent!=="\u2B22 "+dict["Branleash Hub"]) _bh.textContent="\u2B22 "+dict["Branleash Hub"];
-    var _ft=document.getElementById("blFooter"); if(_ft&&dict["BMS by Branleash \u2014 v46"]&&_ft.textContent!==dict["BMS by Branleash \u2014 v46"]) _ft.textContent=dict["BMS by Branleash \u2014 v46"];
+    var _ft=document.getElementById("blFooter"); if(_ft&&dict["BMS by Branleash \u2014 v47"]&&_ft.textContent!==dict["BMS by Branleash \u2014 v47"]) _ft.textContent=dict["BMS by Branleash \u2014 v47"];
     if(window.renderBmsPlans&&!window.__bmsPlansLang){window.__bmsPlansLang=lang;try{renderBmsPlans();}catch(e){}}
     if(window.renderPrices&&!window.__bmsPricesLang){window.__bmsPricesLang=lang;try{renderPrices();}catch(e){}}
     document.querySelectorAll("[title],[aria-label]").forEach(function(el){["title","aria-label"].forEach(function(a){var v=el.getAttribute(a);if(v&&dict[v.trim()])el.setAttribute(a,dict[v.trim()]);});});
@@ -12567,7 +12567,7 @@ window.LM_KEY = (typeof window !== "undefined" && window.BMS_SUPABASE_KEY) ? win
   } else {
     /* fallback only if head sync load failed: async load, still hidden until applied */
     var sc = document.createElement("script");
-    sc.src = "/dict-" + lang + ".js?v=bms46";
+    sc.src = "/dict-" + lang + ".js?v=bms47";
     sc.onload = function(){ start(); unhide(); };
     sc.onerror = function(){ unhide(); };
     document.head.appendChild(sc);
