@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><script>/*v43 no-flash: dictionary loads synchronously in head, page stays hidden until translated — no English flash*/(function(){try{var ok=["en","ur","ar","fa","hi","bn","es","fr","pt","tr","id","zh","ru","de","ja"];var q=new URLSearchParams(location.search).get("lang");var l=(q&&ok.indexOf(q)>-1)?q:(localStorage.getItem("lang")||"en");if(q&&ok.indexOf(q)>-1)localStorage.setItem("lang",q);window.__bmsLang=l;if(l!=="en"){document.documentElement.classList.add("i18n-pending");document.write('<style>html.i18n-pending body{visibility:hidden!important}</style>');document.write('<script src="/dict-'+l+'.js?v=bms43"><\/script>');setTimeout(function(){document.documentElement.classList.remove("i18n-pending")},3000);}}catch(e){}})();</script><script src="/theme.js?v=bms43"></script><link rel="manifest" href="/manifest.json?v=bms43"><link rel="icon" href="/favicon.ico?v=bms43" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=bms43"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=bms43"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=bms43">
+<head><script>/*v44 no-flash: dictionary loads synchronously in head, page stays hidden until translated — no English flash*/(function(){try{var ok=["en","ur","ar","fa","hi","bn","es","fr","pt","tr","id","zh","ru","de","ja"];var q=new URLSearchParams(location.search).get("lang");var l=(q&&ok.indexOf(q)>-1)?q:(localStorage.getItem("lang")||"en");if(q&&ok.indexOf(q)>-1)localStorage.setItem("lang",q);window.__bmsLang=l;if(l!=="en"){document.documentElement.classList.add("i18n-pending");document.write('<style>html.i18n-pending body{visibility:hidden!important}</style>');document.write('<script src="/dict-'+l+'.js?v=bms44"><\/script>');setTimeout(function(){document.documentElement.classList.remove("i18n-pending")},3000);}}catch(e){}})();</script><script src="/theme.js?v=bms44"></script><link rel="manifest" href="/manifest.json?v=bms44"><link rel="icon" href="/favicon.ico?v=bms44" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icon-bms-32.png?v=bms44"><link rel="icon" type="image/png" sizes="192x192" href="/icon-bms-192.png?v=bms44"><link rel="apple-touch-icon" sizes="180x180" href="/icon-bms-180.png?v=bms44">
 <meta charset="utf-8">
 <meta name="description" content="BMS by Branleash — Business Management System by HiFive Matrix: HRMS, accounting, inventory, POS, booking, payroll, support and branches, in your own language.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -33,8 +33,8 @@
   .barwrap { background:#eee; height:8px; border-radius:6px; overflow:hidden; }
   #strengthBar { height:8px; width:0%; background:red; transition:.3s; }
   #msg { font-weight:bold; }
-  .lang { text-align:right; }
-  .lang select { width:auto; padding:8px; }
+  .lang { direction:ltr; text-align:right; margin-bottom:6px; } .lang label{font-weight:700;color:#065f3c;margin-right:6px}
+  .lang select { width:auto; max-width:100%; min-height:44px; padding:8px; }
   label { font-size:14px; color:#333; }
 
   body { background: linear-gradient(160deg, #0b2a4a 0%, var(--bms-button,#0a7d4f) 130%) !important; }
@@ -81,11 +81,11 @@ button:has(>img[src*="s2/favicons"]) img{width:20px!important;height:20px!import
 h1 img[src*="s2/favicons"],h3 img[src*="s2/favicons"],b img[src*="s2/favicons"]{vertical-align:-4px!important}
 label img[src*="s2/favicons"]{vertical-align:-3px!important}
 </style>
-<script src="/conn.js?v=bms43"></script><script src="/media.js?v=bms43"></script><script src="/world-channels.js?v=bms43"></script><script src="/bms.js?v=bms43"></script><link rel="stylesheet" href="/audit-fix.css?v=bms43"></head>
+<script src="/conn.js?v=bms44"></script><script src="/media.js?v=bms44"></script><script src="/world-channels.js?v=bms44"></script><script src="/bms.js?v=bms44"></script><link rel="stylesheet" href="/audit-fix.css?v=bms44"></head>
 <body>
 <div class="card">
   <div class="lang">
-    <select id="lang" onchange="setLang(this.value)">
+    <label for="lang">🌐</label><select id="lang" aria-label="Language" onchange="setLang(this.value)">
       <option value="en">English</option><option value="ur">اردو (Urdu)</option><option value="ar">العربية (Arabic)</option>
       <option value="fa">فارسی (Persian)</option><option value="hi">हिन्दी (Hindi)</option><option value="bn">বাংলা (Bengali)</option>
       <option value="es">Español</option><option value="fr">Français</option><option value="pt">Português</option>
@@ -1368,7 +1368,7 @@ sb.auth.getSession().then(({ data }) => {
   if (data.session) checkBusiness();
 });
 </script>
-<script src="/support.js?v=bms43"></script>
+<script src="/support.js?v=bms44"></script>
 <script>
 // PWA: register service worker + Install App button
 if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/sw.js").catch(function(){}); }
@@ -1383,7 +1383,7 @@ async function installApp(){
 }
 window.addEventListener("appinstalled", function(){ document.querySelectorAll("[data-install-btn]").forEach(function(b){ b.style.display = "none"; }); });
 </script>
-<script src="lang.js?v=bms43"></script>
-<p style="text-align:center;color:#555;font-weight:bold;padding:16px;">Business, On Your Command.</p><script src="/bms15.js?v=bms43"></script>
-<script src="/bms18.js?v=bms43"></script><script src="branleash-hub.js?v=bms43" defer></script><script src="/pro.js?v=bms43"></script><script src="/sidebar-fix.js?v=bms43" defer></script><div id="blFooter">BMS by Branleash — v43</div></body>
-<script src="/audit-fix.js?v=bms43" defer></script></html>
+<script src="lang.js?v=bms44"></script>
+<p style="text-align:center;color:#555;font-weight:bold;padding:16px;">Business, On Your Command.</p><script src="/bms15.js?v=bms44"></script>
+<script src="/bms18.js?v=bms44"></script><script src="branleash-hub.js?v=bms44" defer></script><script src="/pro.js?v=bms44"></script><script src="/sidebar-fix.js?v=bms44" defer></script><div id="blFooter">BMS by Branleash — v44</div></body>
+<script src="/audit-fix.js?v=bms44" defer></script></html>

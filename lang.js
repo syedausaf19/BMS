@@ -12513,7 +12513,7 @@ window.LM_KEY = (typeof window !== "undefined" && window.BMS_SUPABASE_KEY) ? win
         if (!n.parentElement) return NodeFilter.FILTER_REJECT;
         var tag = n.parentElement.tagName;
         if (tag === "SCRIPT" || tag === "STYLE" || tag === "TEXTAREA" || tag === "INPUT") return NodeFilter.FILTER_REJECT;
-        var tv = n.nodeValue; if (lookup(tv.trim()) || tv.indexOf("points for every") !== -1 || tv.indexOf("Channel:") !== -1) return NodeFilter.FILTER_ACCEPT;
+        var tv = n.nodeValue; if (lookup(tv.trim()) || tv.indexOf("points for every") !== -1 || tv.indexOf("Channel:") !== -1 || /\b(Base|Advance|Pro)\b/.test(tv)) return NodeFilter.FILTER_ACCEPT;
         for (var i=0;i<PHRASES43.length;i++){ if (tv.indexOf(PHRASES43[i]) !== -1) return NodeFilter.FILTER_ACCEPT; }
         return NodeFilter.FILTER_REJECT;
       }
@@ -12533,6 +12533,7 @@ window.LM_KEY = (typeof window !== "undefined" && window.BMS_SUPABASE_KEY) ? win
         var pt = lookup(p) || lookup(p.replace(/:$/, ""));
         if (pt && val.indexOf(p) !== -1) { val = val.replace(p, pt + (p.endsWith(":") ? ":" : "")); changed = true; }
       });
+      ["Base","Advance","Pro"].forEach(function(p){ var pt=dict[p]; if(pt&&pt!==p){ var re=new RegExp("\\b"+p+"\\b","g"); if(re.test(val)){ val=val.replace(re,pt); changed=true; } } });
       if (changed) node.nodeValue = val;
     });
     document.querySelectorAll("[placeholder]").forEach(function(el){
@@ -12543,7 +12544,7 @@ window.LM_KEY = (typeof window !== "undefined" && window.BMS_SUPABASE_KEY) ? win
     document.querySelectorAll("#lmGuideBar a,#lmGuideBar span").forEach(function(el){var t=el.textContent.trim();if(dict[t])el.textContent=dict[t];});
     var _sb=document.getElementById("sbBtn"); if(_sb&&dict["Support"]&&_sb.textContent!=="\u{1F4AC} "+dict["Support"]) _sb.textContent="\u{1F4AC} "+dict["Support"];
     var _bh=document.getElementById("bhBtn"); if(_bh&&dict["Branleash Hub"]&&_bh.textContent!=="\u2B22 "+dict["Branleash Hub"]) _bh.textContent="\u2B22 "+dict["Branleash Hub"];
-    var _ft=document.getElementById("blFooter"); if(_ft&&dict["BMS by Branleash \u2014 v43"]&&_ft.textContent!==dict["BMS by Branleash \u2014 v43"]) _ft.textContent=dict["BMS by Branleash \u2014 v43"];
+    var _ft=document.getElementById("blFooter"); if(_ft&&dict["BMS by Branleash \u2014 v44"]&&_ft.textContent!==dict["BMS by Branleash \u2014 v44"]) _ft.textContent=dict["BMS by Branleash \u2014 v44"];
     if(window.renderBmsPlans&&!window.__bmsPlansLang){window.__bmsPlansLang=lang;try{renderBmsPlans();}catch(e){}}
     if(window.renderPrices&&!window.__bmsPricesLang){window.__bmsPricesLang=lang;try{renderPrices();}catch(e){}}
     document.querySelectorAll("[title],[aria-label]").forEach(function(el){["title","aria-label"].forEach(function(a){var v=el.getAttribute(a);if(v&&dict[v.trim()])el.setAttribute(a,dict[v.trim()]);});});
@@ -12566,7 +12567,7 @@ window.LM_KEY = (typeof window !== "undefined" && window.BMS_SUPABASE_KEY) ? win
   } else {
     /* fallback only if head sync load failed: async load, still hidden until applied */
     var sc = document.createElement("script");
-    sc.src = "/dict-" + lang + ".js?v=bms43";
+    sc.src = "/dict-" + lang + ".js?v=bms44";
     sc.onload = function(){ start(); unhide(); };
     sc.onerror = function(){ unhide(); };
     document.head.appendChild(sc);

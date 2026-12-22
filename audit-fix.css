@@ -521,7 +521,10 @@ html[dir="rtl"] body .pricebox ul{text-align:start}
 html[lang="ur"] body{word-spacing:.30em} html[lang="ur"] h1,html[lang="ur"] h2,html[lang="ur"] h3{word-spacing:.22em}
 html[lang="ar"] body,html[lang="fa"] body{word-spacing:.14em}
 .sb-btn{width:auto!important;height:auto!important;border-radius:999px!important;padding:11px 16px!important;font-size:14px!important;font-weight:700}
-#blFooter{text-align:center;padding:18px;font-weight:700;color:#0b3d2a}
+#blFooter{text-align:center;padding:18px;font-weight:700;color:#0b3d2a;word-spacing:.14em;line-height:1.9}
+footer{word-spacing:.12em;line-height:1.9} footer a{margin:0 7px;display:inline-block}
+html[lang="ur"] footer,html[lang="ur"] #blFooter{word-spacing:.3em}
+html[lang="ar"] footer,html[lang="fa"] footer{word-spacing:.16em}
 body:has(.login-card),body:has(.auth-card){display:flex;flex-direction:column;align-items:center}
 .login-card,.auth-card{margin-inline:auto!important}
 
