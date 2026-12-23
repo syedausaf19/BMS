@@ -359,6 +359,7 @@ function css(){
   "html[dir=rtl] .sb-btn,html[dir=rtl] .sb-panel{right:18px!important;left:auto!important}",
   "html[dir=rtl] #lmGuideBar{left:auto!important;right:auto!important}",
  "@media(max-width:760px){body{padding-bottom:300px!important}.sb-btn{bottom:92px!important}.sb-panel{bottom:208px!important;max-height:calc(100dvh - 228px)}#bhBtn{bottom:158px!important}#bhPanel{bottom:208px!important;max-height:calc(100dvh - 228px)}#lmGuideBar{position:relative!important;bottom:auto!important;left:auto!important;right:auto!important;max-width:94vw!important;justify-content:center;margin:14px auto!important}#blTranslateBtn{bottom:92px!important;left:14px!important;right:auto!important;max-width:calc(100vw - 110px)!important}body>.topbar{padding:12px!important}body>.topbar nav{order:3;flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none}body>.topbar nav a{flex:0 0 auto}}",
+ "@media(max-width:760px){#bhBtn,.sb-btn,#bmsAskAI{transition:transform .25s ease,opacity .25s ease}html.bl-stack-hide #bhBtn,html.bl-stack-hide .sb-btn,html.bl-stack-hide #bmsAskAI{transform:translateY(240px)!important;opacity:0!important;pointer-events:none!important}}",
  ".bl-public-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:linear-gradient(90deg,var(--bms-sidebar-deep,#043d27),var(--bms-sidebar-end,#065f3c));color:var(--bms-on-sidebar,#fff);padding:12px 16px;border-radius:14px;margin:0 0 18px}",
  ".bl-public-bar a{color:var(--bms-on-sidebar,#fff)!important;text-decoration:none;font-weight:700;padding:8px 10px}",
  ".bl-public-bar select{background:#fff!important;color:#14201a!important;padding:9px;border-radius:8px;border:0;max-width:170px}"
@@ -403,3 +404,15 @@ function run(){
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);else run();
 })();
+
+/* v54 mobile: fixed Ask AI/Hub/Support stack must not cover the hero or
+   its buttons on the first screen. On phones the stack stays hidden until
+   the customer scrolls a little, then slides in on the physical right. */
+(function(){try{
+  function upd(){var hide=window.innerWidth<=760&&window.scrollY<220;
+    document.documentElement.classList.toggle("bl-stack-hide",hide);}
+  upd();
+  window.addEventListener("scroll",upd,{passive:true});
+  window.addEventListener("resize",upd);
+  document.addEventListener("DOMContentLoaded",upd);
+}catch(e){}})();

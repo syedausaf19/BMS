@@ -373,6 +373,231 @@ function downloadCSV(){download("bms-data-analyst-data.csv",$("csv").value,"text
 function printReport(){window.print()}
 
 
+
+/* ---------- Own Excel (.xlsx) reader + writer: no CDN, works offline ----------
+   Root fix v54: the SheetJS CDN script could fail to load (slow/blocked
+   network) and the upload then silently left the old sample result on
+   screen. Reading and writing Excel now happens on-device with this code,
+   so a customer's sheet is analysed even with no internet after login. */
+function _xmlUnesc(s){return String(s==null?"":s).replace(/&lt;/g,"<").replace(/&gt;/g,">")
+  .replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&#(\d+);/g,function(m,n){return String.fromCharCode(+n)})
+  .replace(/&#x([0-9a-fA-F]+);/g,function(m,n){return String.fromCharCode(parseInt(n,16))}).replace(/&amp;/g,"&");}
+function _xmlEsc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function _colToNum(letters){var n=0;for(var i=0;i<letters.length;i++)n=n*26+(letters.charCodeAt(i)-64);return n-1;}
+function _numToCol(n){var s="";n++;while(n>0){var m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26);}return s;}
+function _decodeCell(ref){var m=String(ref).replace(/\$/g,"").match(/^([A-Z]+)(\d+)$/i);
+  return m?{c:_colToNum(m[1].toUpperCase()),r:+m[2]-1}:{c:0,r:0};}
+async function _unzip(buf){
+  var dv=new DataView(buf),u8=new Uint8Array(buf),files={},eocd=-1;
+  for(var i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-66000);i--){
+    if(dv.getUint32(i,true)===0x06054b50){eocd=i;break;}}
+  if(eocd<0)throw new Error("This is not a readable .xlsx file. Please save it as .xlsx or CSV and try again.");
+  var count=dv.getUint16(eocd+10,true),off=dv.getUint32(eocd+16,true);
+  for(var n=0;n<count;n++){
+    if(dv.getUint32(off,true)!==0x02014b50)break;
+    var method=dv.getUint16(off+10,true),csize=dv.getUint32(off+20,true);
+    var nlen=dv.getUint16(off+28,true),elen=dv.getUint16(off+30,true),clen=dv.getUint16(off+32,true);
+    var lho=dv.getUint32(off+42,true);
+    var name=new TextDecoder().decode(u8.subarray(off+46,off+46+nlen));
+    var lnlen=dv.getUint16(lho+26,true),lelen=dv.getUint16(lho+28,true);
+    var start=lho+30+lnlen+lelen,comp=u8.subarray(start,start+csize);
+    if(method===0)files[name]=comp.slice();
+    else if(method===8){
+      if(typeof DecompressionStream==="undefined")throw new Error("This browser cannot open .xlsx files. Please save the sheet as CSV and upload that.");
+      var stream=new Blob([comp]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+      files[name]=new Uint8Array(await new Response(stream).arrayBuffer());
+    }
+    off+=46+nlen+elen+clen;
+  }
+  return files;
+}
+function _zipStore(entries){ /* entries: [{name,text}] stored (no compression) */
+  var enc=new TextEncoder(),parts=[],central=[],offset=0;
+  function crc32(bytes){var table=crc32.t;if(!table){table=crc32.t=[];for(var i=0;i<256;i++){var c=i;
+    for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;table[i]=c>>>0;}}
+    var crc=0xFFFFFFFF;for(var j=0;j<bytes.length;j++)crc=table[(crc^bytes[j])&0xFF]^(crc>>>8);
+    return (crc^0xFFFFFFFF)>>>0;}
+  entries.forEach(function(e){
+    var name=enc.encode(e.name),data=enc.encode(e.text),crc=crc32(data);
+    var lh=new DataView(new ArrayBuffer(30));
+    lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);
+    lh.setUint32(14,crc,true);lh.setUint32(18,data.length,true);lh.setUint32(22,data.length,true);
+    lh.setUint16(26,name.length,true);
+    parts.push(new Uint8Array(lh.buffer),name,data);
+    var ch=new DataView(new ArrayBuffer(46));
+    ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);
+    ch.setUint16(8,0x0800,true);ch.setUint32(16,crc,true);
+    ch.setUint32(20,data.length,true);ch.setUint32(24,data.length,true);
+    ch.setUint16(28,name.length,true);ch.setUint32(42,offset,true);
+    central.push(new Uint8Array(ch.buffer),name);
+    offset+=30+name.length+data.length;
+  });
+  var centralSize=central.reduce(function(s,p){return s+p.length},0);
+  var eo=new DataView(new ArrayBuffer(22));
+  eo.setUint32(0,0x06054b50,true);eo.setUint16(8,entries.length,true);eo.setUint16(10,entries.length,true);
+  eo.setUint32(12,centralSize,true);eo.setUint32(16,offset,true);
+  return new Blob(parts.concat(central,[new Uint8Array(eo.buffer)]),
+    {type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+}
+function _sheetXml(rows){ /* rows: array of objects or arrays */
+  var cols=[];
+  rows.forEach(function(r){if(Array.isArray(r)){for(var i=0;i<r.length;i++)if(cols.indexOf(i)<0)cols.push(i);}
+    else Object.keys(r).forEach(function(k){if(cols.indexOf(k)<0)cols.push(k);});});
+  var aoa=[];
+  if(rows.length&&!Array.isArray(rows[0]))aoa.push(cols.slice());
+  rows.forEach(function(r){aoa.push(cols.map(function(c){return Array.isArray(r)?r[c]:r[c];}));});
+  var out=['<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
+    '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>'];
+  aoa.forEach(function(row,ri){
+    out.push('<row r="'+(ri+1)+'">');
+    row.forEach(function(v,ci){
+      if(v==null||v==="")return;
+      var ref=_numToCol(ci)+(ri+1);
+      if(typeof v==="number"&&isFinite(v))out.push('<c r="'+ref+'"><v>'+v+'</v></c>');
+      else out.push('<c r="'+ref+'" t="inlineStr"><is><t xml:space="preserve">'+_xmlEsc(String(v).slice(0,32000))+'</t></is></c>');
+    });
+    out.push('</row>');
+  });
+  out.push('</sheetData></worksheet>');
+  return out.join("");
+}
+function writeXlsx(sheets,fileName){ /* sheets: [{name,rows}] */
+  var used={},names=sheets.map(function(s,i){
+    var n=String(s.name||("Sheet"+(i+1))).replace(/[\\\/\?\*\[\]:]/g," ").slice(0,31)||("Sheet"+(i+1));
+    var base=n,k=2;while(used[n.toLowerCase()])n=base.slice(0,28)+" "+(k++);used[n.toLowerCase()]=1;return n;});
+  var entries=[
+    {name:"[Content_Types].xml",text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'+
+      names.map(function(_,i){return '<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>';}).join("")+'</Types>'},
+    {name:"_rels/.rels",text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+    {name:"xl/workbook.xml",text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'+
+      names.map(function(n,i){return '<sheet name="'+_xmlEsc(n)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>';}).join("")+'</sheets></workbook>'},
+    {name:"xl/_rels/workbook.xml.rels",text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
+      names.map(function(_,i){return '<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>';}).join("")+'</Relationships>'}
+  ];
+  sheets.forEach(function(s,i){entries.push({name:"xl/worksheets/sheet"+(i+1)+".xml",text:_sheetXml(s.rows||[])});});
+  var a=document.createElement("a");a.href=URL.createObjectURL(_zipStore(entries));a.download=fileName;a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+}
+async function readXlsx(buf){
+  var files=await _unzip(buf),dec=new TextDecoder();
+  function txt(name){return files[name]?dec.decode(files[name]):"";}
+  var shared=[];
+  var ss=txt("xl/sharedStrings.xml");
+  if(ss){var siRe=/<si>([\s\S]*?)<\/si>/g,m;
+    while((m=siRe.exec(ss))){var parts=[],tRe=/<t[^>]*>([\s\S]*?)<\/t>/g,t;
+      while((t=tRe.exec(m[1])))parts.push(_xmlUnesc(t[1]));
+      shared.push(parts.join(""));}}
+  /* date styles: built-in date format ids + custom formats containing y/m/d */
+  var dateStyles={};
+  var styles=txt("xl/styles.xml");
+  if(styles){
+    var custom={};var nfRe=/<numFmt[^>]*numFmtId="(\d+)"[^>]*formatCode="([^"]*)"/g,nf;
+    while((nf=nfRe.exec(styles)))custom[nf[1]]=_xmlUnesc(nf[2]);
+    var xfs=(styles.match(/<cellXfs[^>]*>([\s\S]*?)<\/cellXfs>/)||[])[1]||"";
+    var xfRe=/<xf[^>]*numFmtId="(\d+)"[^>]*>/g,xf,idx=0;
+    while((xf=xfRe.exec(xfRe.lastIndex===0?xfs:xfs))){
+      var id=+xf[1];
+      if((id>=14&&id<=22)||(custom[id]&&/[ymd]/i.test(custom[id].replace(/"[^"]*"/g,""))))dateStyles[idx]=1;
+      idx++;if(idx>500)break;}
+  }
+  var wb=txt("xl/workbook.xml"),rels=txt("xl/_rels/workbook.xml.rels"),relMap={};
+  /* attribute order differs between Excel/LibreOffice/openpyxl — parse
+     each tag's attributes separately instead of assuming an order */
+  (rels.match(/<Relationship\b[^>]*>/g)||[]).forEach(function(tag){
+    var id=(tag.match(/\bId="([^"]+)"/)||[])[1],tg=(tag.match(/\bTarget="([^"]+)"/)||[])[1];
+    if(id&&tg)relMap[id]=tg;});
+  var sheets=[];
+  (wb.match(/<sheet\b[^>]*>/g)||[]).forEach(function(tag){
+    var nm=(tag.match(/\bname="([^"]*)"/)||[])[1]||"Sheet";
+    var rid=(tag.match(/r:id="([^"]+)"/)||[])[1]||"";
+    var target=relMap[rid]||"";
+    var path=target.charAt(0)==="/"?target.slice(1):("xl/"+target.replace(/^\.\//,""));
+    sheets.push({name:_xmlUnesc(nm),path:path});
+  });
+  if(!sheets.length)throw new Error("No sheets were found in this Excel file.");
+  sheets.forEach(function(sh){
+    var xml=txt(sh.path),aoa=[],formulas={},merges=[];
+    var mgRe=/<mergeCell[^>]*ref="([A-Z]+\d+):([A-Z]+\d+)"/g,mg;
+    while((mg=mgRe.exec(xml)))merges.push({s:_decodeCell(mg[1]),e:_decodeCell(mg[2])});
+    var rowRe=/<row[^>]*>([\s\S]*?)<\/row>|<row[^>]*\/>/g,rowM;
+    while((rowM=rowRe.exec(xml))){
+      var inner=rowM[1]||"";
+      var cRe=/<c\s+([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g,cm;
+      while((cm=cRe.exec(inner))){
+        var attrs=cm[1],body=cm[2]||"";
+        var ref=(attrs.match(/r="([A-Z]+\d+)"/)||[])[1];if(!ref)continue;
+        var pos=_decodeCell(ref);
+        var type=(attrs.match(/t="([^"]+)"/)||[])[1]||"n";
+        var styleIdx=(attrs.match(/s="(\d+)"/)||[])[1];
+        var f=(body.match(/<f[^>]*>([\s\S]*?)<\/f>/)||[])[1];
+        var v=(body.match(/<v>([\s\S]*?)<\/v>/)||[])[1];
+        var val="";
+        if(type==="s"&&v!=null)val=shared[+v]||"";
+        else if(type==="inlineStr"){var ps=[],tRe2=/<t[^>]*>([\s\S]*?)<\/t>/g,t2;
+          while((t2=tRe2.exec(body)))ps.push(_xmlUnesc(t2[1]));val=ps.join("");}
+        else if(type==="str")val=_xmlUnesc(v||"");
+        else if(type==="b")val=(v==="1"||v==="true")?"TRUE":"FALSE";
+        else if(type==="e")val=_xmlUnesc(v||"#ERROR");
+        else if(v!=null&&v!==""){
+          var numv=parseFloat(v);
+          if(styleIdx!=null&&dateStyles[+styleIdx]&&isFinite(numv)&&numv>20000&&numv<80000){
+            var d=new Date(Math.round((numv-25569)*86400000));
+            val=d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0")+"-"+String(d.getUTCDate()).padStart(2,"0");
+          }else val=isFinite(numv)?String(numv):_xmlUnesc(v);
+        }
+        aoa[pos.r]=aoa[pos.r]||[];aoa[pos.r][pos.c]=val;
+        if(f)formulas[ref]=_xmlUnesc(f);
+      }
+    }
+    for(var r=0;r<aoa.length;r++){aoa[r]=aoa[r]||[];
+      for(var c=0;c<aoa[r].length;c++)if(aoa[r][c]==null)aoa[r][c]="";}
+    sh.aoa=aoa;sh.formulas=formulas;sh.merges=merges;delete sh.path;
+  });
+  return sheets;
+}
+/* Real PDF download (no print dialog needed): plain text report, multi-page. */
+function downloadPdfReport(title,lines,fileName){
+  var wrapped=[];
+  lines.forEach(function(line){
+    var s=String(line==null?"":line).replace(/[^\x20-\x7E]/g," ");
+    while(s.length>96){var cut=s.lastIndexOf(" ",96);if(cut<40)cut=96;
+      wrapped.push(s.slice(0,cut));s=s.slice(cut).replace(/^\s+/,"");}
+    wrapped.push(s);
+  });
+  var pages=[];for(var i=0;i<wrapped.length;i+=46)pages.push(wrapped.slice(i,i+46));
+  if(!pages.length)pages=[[]];
+  function escPdf(s){return s.replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)");}
+  var objects=[],offsets=[];
+  function addObj(body){objects.push(body);return objects.length;}
+  var fontId=addObj("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>");
+  var boldId=addObj("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>");
+  var pageIds=[],contentIds=[];
+  pages.forEach(function(pageLines,pi){
+    var stream="BT /F2 16 Tf 48 792 Td ("+escPdf(pi===0?title:title+" (continued)")+") Tj ET\n";
+    stream+="BT /F1 10.5 Tf 48 762 Td 14 TL\n";
+    pageLines.forEach(function(l){stream+="("+escPdf(l)+") Tj T*\n";});
+    stream+="ET\nBT /F1 8 Tf 48 30 Td (BMS by Branleash - Data Analyst report - page "+(pi+1)+" of "+pages.length+") Tj ET";
+    contentIds.push(addObj("<< /Length "+stream.length+" >>\nstream\n"+stream+"\nendstream"));
+    pageIds.push(null);
+  });
+  var pagesId=objects.length+pages.length+1;
+  pages.forEach(function(_,pi){
+    pageIds[pi]=addObj("<< /Type /Page /Parent "+pagesId+" 0 R /MediaBox [0 0 595 842] "+
+      "/Resources << /Font << /F1 "+fontId+" 0 R /F2 "+boldId+" 0 R >> >> /Contents "+contentIds[pi]+" 0 R >>");
+  });
+  addObj("<< /Type /Pages /Kids ["+pageIds.map(function(id){return id+" 0 R";}).join(" ")+"] /Count "+pages.length+" >>");
+  var catalogId=addObj("<< /Type /Catalog /Pages "+pagesId+" 0 R >>");
+  var pdf="%PDF-1.4\n";
+  objects.forEach(function(body,i){offsets[i]=pdf.length;pdf+=(i+1)+" 0 obj\n"+body+"\nendobj\n";});
+  var xref=pdf.length;
+  pdf+="xref\n0 "+(objects.length+1)+"\n0000000000 65535 f \n";
+  offsets.forEach(function(o){pdf+=String(o).padStart(10,"0")+" 00000 n \n";});
+  pdf+="trailer\n<< /Size "+(objects.length+1)+" /Root "+catalogId+" 0 R >>\nstartxref\n"+xref+"\n%%EOF";
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([pdf],{type:"application/pdf"}));a.download=fileName;a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+}
+
 /* ---------- Excel: every sheet read + combined (chunked, with progress) ---------- */
 function yieldFrame(){return new Promise(function(r){setTimeout(r,0)})}
 function setProgress(txt,pct){var el=$("uploadProgress");if(!el)return;el.style.display="block";
@@ -386,10 +611,9 @@ function evalSheetFormula(f,aoa,ws){
      =A2+B2, =A2*1.17, =COUNT(..), =MIN/MAX(..). No eval of arbitrary text. */
   try{
     var expr=String(f||"").replace(/^=/,"").trim();
-    function cellVal(ref){var rc=XLSX.utils.decode_cell(ref.replace(/\$/g,""));
+    function cellVal(ref){var rc=_decodeCell(ref);
       var row=aoa[rc.r]||[];var v=num(row[rc.c]);return isFinite(v)?v:0;}
-    function rangeVals(a,b){var ra=XLSX.utils.decode_cell(a.replace(/\$/g,"")),
-      rb=XLSX.utils.decode_cell(b.replace(/\$/g,"")),out=[];
+    function rangeVals(a,b){var ra=_decodeCell(a),rb=_decodeCell(b),out=[];
       for(var r=Math.min(ra.r,rb.r);r<=Math.max(ra.r,rb.r);r++)
         for(var c=Math.min(ra.c,rb.c);c<=Math.max(ra.c,rb.c);c++){
           var v=num((aoa[r]||[])[c]);if(isFinite(v))out.push(v);}
@@ -407,8 +631,8 @@ function evalSheetFormula(f,aoa,ws){
     return (typeof val==="number"&&isFinite(val))?val:null;
   }catch(e){return null;}
 }
-async function combineWorkbook(wb,onProgress){
-  var names=wb.SheetNames||[];
+async function combineWorkbook(sheetList,onProgress){
+  var names=sheetList.map(function(s){return s.name});
   if(names.length>LIMITS.sheets)throw new Error("This workbook has "+names.length+" sheets. The browser version can combine up to "+LIMITS.sheets+" sheets at once — please split the file, or use cloud analysis when it opens (Coming Soon). Nothing was analysed, so no wrong result is shown.");
   var all=[],sheets=[],skipped=[],totalRows=0;
   var aggregate=/^(summary|total|totals|overall|grand[ _-]?total|dashboard|index|contents?|cover)$/i;
@@ -416,21 +640,22 @@ async function combineWorkbook(wb,onProgress){
     var name=names[si];
     if(onProgress)onProgress("Reading sheet "+(si+1)+" of "+names.length+": "+name,Math.round(si/names.length*80));
     await yieldFrame();
-    var ws=wb.Sheets[name];if(!ws)continue;
-    var aoa=XLSX.utils.sheet_to_json(ws,{header:1,defval:"",raw:false});
+    var sh=sheetList[si];if(!sh)continue;
+    var aoa=sh.aoa.map(function(r){return r.slice()});
     /* formula cells without a cached value + error cells (#DIV/0! etc):
        evaluate simple formulas ourselves, blank errors and count them */
-    Object.keys(ws).forEach(function(addr){if(addr[0]==="!")return;var cell=ws[addr];
-      var rc=XLSX.utils.decode_cell(addr);aoa[rc.r]=aoa[rc.r]||[];
-      if(cell.t==="e"||/^#(DIV|VALUE|REF|NAME|N\/A|NUM|NULL)/.test(String(aoa[rc.r][rc.c]||""))){
-        aoa[rc.r][rc.c]="";state.messy=state.messy||{};state.messy.formulaErrors=(state.messy.formulaErrors||0)+1;return;}
-      if(cell.f&&(cell.v==null||cell.v==="")){
-        var fv=evalSheetFormula(cell.f,aoa,ws);
+    aoa.forEach(function(row,ri){row.forEach(function(v,ci){
+      if(/^#(DIV|VALUE|REF|NAME|N\/A|NUM|NULL|ERROR)/.test(String(v||""))){
+        aoa[ri][ci]="";state.messy=state.messy||{};state.messy.formulaErrors=(state.messy.formulaErrors||0)+1;}});});
+    Object.keys(sh.formulas||{}).forEach(function(addr){
+      var rc=_decodeCell(addr);aoa[rc.r]=aoa[rc.r]||[];
+      if(aoa[rc.r][rc.c]==null||aoa[rc.r][rc.c]===""){
+        var fv=evalSheetFormula(sh.formulas[addr],aoa,null);
         if(fv!=null&&isFinite(fv))aoa[rc.r][rc.c]=String(fv);}});
     /* merged cells: a merge spanning most of the width in the top rows is a
        title, not data — clear it; other merges fill the whole range */
     var sheetWidth=0;aoa.forEach(function(r){if(r.length>sheetWidth)sheetWidth=r.length});
-    (ws["!merges"]||[]).forEach(function(mg){var v=(aoa[mg.s.r]||[])[mg.s.c];
+    (sh.merges||[]).forEach(function(mg){var v=(aoa[mg.s.r]||[])[mg.s.c];
       var isTitle=mg.s.r<3&&(mg.e.c-mg.s.c+1)>=Math.max(3,sheetWidth*0.6);
       for(var r=mg.s.r;r<=mg.e.r;r++){aoa[r]=aoa[r]||[];
         for(var c=mg.s.c;c<=mg.e.c;c++){
@@ -479,17 +704,19 @@ window.__bmsCombineWorkbook=combineWorkbook;window.__bmsRowsToCSV=rowsToCSV;wind
 
 document.addEventListener("DOMContentLoaded",function(){
   var saved=null;try{saved=localStorage.getItem("bms-analyst-csv")}catch(e){}
-  if(saved)$("csv").value=saved;
+  if(saved)$("csv").value=saved;else $("csv").value=""; /* v54: no sample result shown as if it were the customer's data */
   $("file").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;
     (async function(){
       try{
         if(f.size>LIMITS.fileMB*1024*1024)throw new Error("This file is "+(f.size/1048576).toFixed(1)+" MB. The browser version can analyse up to "+LIMITS.fileMB+" MB safely — please split the file, or use cloud analysis when it opens (Coming Soon). Nothing was analysed, so no wrong result is shown.");
-        if(/\.(xlsx?|xlsb|ods)$/i.test(f.name)){
-          if(!window.XLSX){alert("Excel reader loading. Try again in a moment, or save as CSV.");return}
-          setProgress("Opening Excel file…",2);await yieldFrame();
+        if(/\.(xls|xlsb|ods)$/i.test(f.name)){
+          throw new Error("This older Excel format ("+f.name.split(".").pop()+") cannot be read on this device. In Excel use Save As and choose .xlsx or CSV, then upload again. Nothing was analysed, so no wrong result is shown.");
+        }
+        if(/\.xlsx$/i.test(f.name)){
+          setProgress("Opening Excel file on this device…",2);await yieldFrame();
           var buf=await f.arrayBuffer();
-          var wb=XLSX.read(buf,{type:"array",cellDates:true});
-          var combined=await combineWorkbook(wb,setProgress);
+          var sheetList=await readXlsx(buf);
+          var combined=await combineWorkbook(sheetList,setProgress);
           if(!combined.rows.length)throw new Error("No data rows were found in any sheet of this Excel file.");
           setProgress("Analysing "+combined.rows.length.toLocaleString()+" rows from "+combined.sheets.length+" sheets…",94);
           await yieldFrame();
@@ -509,13 +736,19 @@ document.addEventListener("DOMContentLoaded",function(){
         setProgress("✅ Done — file ready. Now write your command in Step 2 and press Run.",100);
         gotoCommand();
       }catch(err){
-        setProgress("⚠️ "+(err&&err.message?err.message:"This file could not be read. Please check the file and try again."),null);
-        var out=$("aiAnswer");if(out)out.innerHTML="<p>"+esc(err&&err.message?err.message:"This file could not be read.")+"</p>";
+        /* v54: never leave an old/sample result looking like this file's
+           result — clear the result area and say plainly what happened. */
+        state.rows=[];state.last=null;state.areaMonth=null;
+        var msg=err&&err.message?err.message:"This file could not be read. Please check the file and try again.";
+        setProgress("⚠️ "+msg,null);
+        var rs=$("resultSummary");if(rs)rs.textContent="⚠️ "+msg;
+        var out=$("aiAnswer");if(out)out.innerHTML="<p>"+esc(msg)+"</p>";
+        var amp=$("areaMonthPanel");if(amp)amp.style.display="none";
       }
     })();});
   ["pivotRow","pivotCol","pivotMeasure","pivotAgg"].forEach(function(id){
     var el=$(id);if(el)el.addEventListener("change",runPivot)});
-  analyse();
+  if(saved)analyse(); /* only the customer's own saved data auto-runs */
 });
 window.analyse=analyse;window.sample=sample;window.downloadReport=downloadReport;
 window.downloadCSV=downloadCSV;window.printReport=printReport;
@@ -677,37 +910,57 @@ function aiVoice(){
 window.askAI=askAI;window.aiVoice=aiVoice;
 function downloadExcel(){
   if(!state.rows.length)analyse();
-  if(window.XLSX&&state.rows.length){
-    var wb=XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(state.rows),"Data");
-    var sum=[{metric:"Rows",value:state.rows.length}];
-    if(state.lastCommand)sum.push({metric:"Your command",value:state.lastCommand});
-    if(state.lastAnswer)sum.push({metric:"Result",value:state.lastAnswer});
-    if(state.last)Object.keys(state.last).forEach(function(k){var v=state.last[k];if(typeof v==="number"||typeof v==="string")sum.push({metric:k,value:v})});
-    XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(sum),"Summary");
-    if(state.sheets&&state.sheets.length)XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(state.sheets),"Sheets Combined");
-    if(state.areaMonth&&state.areaMonth.rows.length)XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(state.areaMonth.rows),"Area Month Growth");
-    var pr=state.pro||proAnalyse();
-    if(pr){XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet([{headline:pr.headline,measure:pr.measure,rows:pr.rows,quality_score:pr.quality.score,total:pr.kpi.total,growth_pct:pr.kpi.growth,forecast_next:pr.forecast.length?pr.forecast[0].forecast:""}]),"Executive Summary");
-    XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet([pr.quality]),"Data Quality");
-    if(pr.trend.length)XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(pr.trend),"Trend MoM YoY");
-    if(pr.segments.length)XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(pr.segments),"Segments");
-    if(pr.forecast.length)XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(pr.forecast),"Forecast");
-    if(pr.correlations.length)XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(pr.correlations),"Correlations");
-    if(pr.anomalies.length)XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(pr.anomalies),"Anomalies");
-    XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(pr.recommendations.map(function(r,i){return{n:i+1,recommendation:r}})),"Recommendations");}
-    if(state.targetActual&&state.targetActual.rows.length)
-      XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(state.targetActual.rows),"Target vs Actual");
-    if(state.rootCause&&state.rootCause.drivers.length)
-      XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(state.rootCause.drivers),"Root Cause");
-    var _w=state.warnings||computeWarnings();
-    if(_w.length)XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(
-      _w.map(function(x){return{level:x.level,warning:x.text}})),"Data Warnings");
-    XLSX.writeFile(wb,"bms-data-analysis.xlsx");return;
+  if(!state.rows.length){alert("Upload your sheet first, then download the Excel report.");return;}
+  var sheets=[{name:"Data",rows:state.rows}];
+  var sum=[{metric:"Rows",value:state.rows.length}];
+  if(state.lastCommand)sum.push({metric:"Your command",value:state.lastCommand});
+  if(state.lastAnswer)sum.push({metric:"Result",value:state.lastAnswer});
+  if(state.last)Object.keys(state.last).forEach(function(k){var v=state.last[k];
+    if(typeof v==="number"||typeof v==="string")sum.push({metric:k,value:v});});
+  sheets.push({name:"Summary",rows:sum});
+  if(state.sheets&&state.sheets.length)sheets.push({name:"Sheets Combined",rows:state.sheets});
+  if(state.areaMonth&&state.areaMonth.rows.length)sheets.push({name:"Area Month Growth",rows:state.areaMonth.rows});
+  var pr=state.pro||proAnalyse();
+  if(pr){
+    sheets.push({name:"Executive Summary",rows:[{headline:pr.headline,measure:pr.measure,rows:pr.rows,
+      quality_score:pr.quality.score,total:pr.kpi.total,growth_pct:pr.kpi.growth,
+      forecast_next:pr.forecast.length?pr.forecast[0].forecast:""}]});
+    sheets.push({name:"Data Quality",rows:[pr.quality]});
+    if(pr.trend.length)sheets.push({name:"Trend MoM YoY",rows:pr.trend});
+    if(pr.segments.length)sheets.push({name:"Segments",rows:pr.segments});
+    if(pr.forecast.length)sheets.push({name:"Forecast",rows:pr.forecast});
+    if(pr.correlations.length)sheets.push({name:"Correlations",rows:pr.correlations});
+    if(pr.anomalies.length)sheets.push({name:"Anomalies",rows:pr.anomalies});
+    sheets.push({name:"Recommendations",rows:pr.recommendations.map(function(r,i){return{n:i+1,recommendation:r};})});
   }
-  downloadCSV();
+  if(state.targetActual&&state.targetActual.rows.length)
+    sheets.push({name:"Target vs Actual",rows:state.targetActual.rows});
+  if(state.rootCause&&state.rootCause.drivers.length)
+    sheets.push({name:"Root Cause",rows:state.rootCause.drivers});
+  var _w=state.warnings||computeWarnings();
+  if(_w.length)sheets.push({name:"Data Warnings",
+    rows:_w.map(function(x){return{level:x.level,warning:x.text};})});
+  writeXlsx(sheets,"bms-data-analysis.xlsx");
 }
-function downloadPDF(){if(!state.rows.length)analyse();window.print();}
+function downloadPDF(){
+  if(!state.rows.length)analyse();
+  if(!state.rows.length){alert("Upload your sheet first, then download the PDF report.");return;}
+  var lines=[];
+  var rs=$("resultSummary");if(rs&&rs.innerText)lines.push(rs.innerText,"");
+  if(state.lastCommand)lines.push("Your command: "+state.lastCommand,"");
+  var ans=$("aiAnswer");if(ans&&ans.innerText)lines.push.apply(lines,ans.innerText.split("\n"));
+  var area=$("areaMonthOut");
+  if(area&&area.innerText&&$("areaMonthPanel")&&$("areaMonthPanel").style.display!=="none"){
+    lines.push("","Area month-wise growth:");
+    area.querySelectorAll("tr").forEach(function(tr){
+      lines.push([].map.call(tr.children,function(td){return td.innerText;}).join("  |  "));});
+  }
+  var pro=$("proOut");
+  if(pro&&pro.innerText)lines.push("","Professional analysis:",pro.innerText.slice(0,6000));
+  lines.push("","Rows analysed: "+state.rows.length+
+    (state.sheets&&state.sheets.length?"  |  Sheets combined: "+state.sheets.length:""));
+  downloadPdfReport("BMS Data Analyst Report",lines,"bms-data-analysis.pdf");
+}
 window.downloadExcel=downloadExcel;window.downloadPDF=downloadPDF;
 
 
@@ -787,14 +1040,8 @@ function areaMonth(opts){
 }
 function downloadAreaMonth(){
   if(!state.areaMonth)areaMonth();
-  if(window.XLSX&&state.areaMonth&&state.areaMonth.rows.length){
-    var wb=XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(state.areaMonth.rows),"Area Month Growth");
-    XLSX.writeFile(wb,"bms-area-month-growth.xlsx");return;
-  }
-  if(state.areaMonth){var cols=Object.keys(state.areaMonth.rows[0]||{});
-    download("bms-area-month-growth.csv",cols.join(",")+"\n"+state.areaMonth.rows.map(function(r){
-      return cols.map(function(c){return r[c]}).join(",")}).join("\n"),"text/csv");}
+  if(state.areaMonth&&state.areaMonth.rows.length)
+    writeXlsx([{name:"Area Month Growth",rows:state.areaMonth.rows}],"bms-area-month-growth.xlsx");
 }
 window.areaMonth=areaMonth;window.downloadAreaMonth=downloadAreaMonth;
 
@@ -958,7 +1205,7 @@ function proRender(){
 window.proAnalyse=proAnalyse;window.proRender=proRender;
 
 
-/* ===== v53: fuzzy Roman Urdu/English commands, messy sheets, follow-up
+/* ===== v54: fuzzy Roman Urdu/English commands, messy sheets, follow-up
    context, auto chart, target vs actual, root-cause drilldown, report
    language (15), large files, saved/repeat commands, wrong-data warnings.
    Still simple 3 steps on top; all of this is underneath. ===== */
