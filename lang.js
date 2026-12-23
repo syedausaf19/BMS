@@ -12567,7 +12567,7 @@ window.LM_KEY = (typeof window !== "undefined" && window.BMS_SUPABASE_KEY) ? win
   } else {
     /* fallback only if head sync load failed: async load, still hidden until applied */
     var sc = document.createElement("script");
-    sc.src = "/dict-" + lang + ".js?v=bms49";
+    sc.src = "/dict-" + lang + ".js?v=bms52";
     sc.onload = function(){ start(); unhide(); };
     sc.onerror = function(){ unhide(); };
     document.head.appendChild(sc);

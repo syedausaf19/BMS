@@ -7,7 +7,13 @@ var $=function(id){return document.getElementById(id)};
 var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
 var fmt=function(n){if(!isFinite(n))return"—";return (Math.round(n*100)/100).toLocaleString("en-US",{maximumFractionDigits:2})};
 var pct=function(n){return isFinite(n)?fmt(n)+"%":"—"};
-var num=function(v){if(typeof v==="number")return v;var n=parseFloat(String(v==null?"":v).replace(/[^0-9.\-]/g,""));return isNaN(n)?NaN:n};
+var num=function(v){if(typeof v==="number")return v;var s=String(v==null?"":v).trim();if(!s)return NaN;
+  var neg=/^\(.*\)$/.test(s);if(neg)s=s.slice(1,-1);
+  var mult=1;var sm=s.match(/(lakh|lac|crore|cr|million|thousand|k|m)\s*$/i);
+  if(sm){var u=sm[1].toLowerCase();mult=(u==="lakh"||u==="lac")?100000:(u==="crore"||u==="cr")?10000000:(u==="million"||u==="m")?1000000:1000;
+    s=s.slice(0,sm.index);}
+  var n=parseFloat(s.replace(/[^0-9.\-]/g,""));if(isNaN(n))return NaN;
+  return (neg?-Math.abs(n):n)*mult;};
 function arrMax(a){var m=-Infinity;for(var i=0;i<a.length;i++)if(a[i]>m)m=a[i];return m}
 function arrMin(a){var m=Infinity;for(var i=0;i<a.length;i++)if(a[i]<m)m=a[i];return m}
 var state={rows:[],cols:[],numCols:[],catCols:[],dateCol:null,measure:null,expense:null,last:null,sheets:[],skippedSheets:[],areaMonth:null};
@@ -34,7 +40,19 @@ function parseCSV(t){
     var below=split(lines[i+1]||"").filter(function(c){return c&&!isNaN(num(c))}).length;
     var score=kw*5+text*2+Math.min(filled,20)+below-(i*0.25);
     if(score>best){best=score;hi=i}}
-  var seenH={},h=split(lines[hi]).map(function(x,j){var k=x.toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"")||("col"+(j+1));if(seenH[k])k=k+"_"+(j+1);seenH[k]=1;return k});
+  var rawH=split(lines[hi]);
+  /* two-row header (merged group row + sub-header): combine when the row
+     above has text and the header row alone has blanks/duplicates */
+  if(hi>0){var above=split(lines[hi-1]);
+    var aboveText=above.filter(function(c){return c&&isNaN(num(c))}).length;
+    var blanks=rawH.filter(function(c){return !c}).length;
+    var dupH=rawH.length-new Set(rawH.map(function(c){return c.toLowerCase()})).size;
+    if(aboveText>=2&&(blanks>0||dupH>0)){
+      var lastGroup="";
+      rawH=rawH.map(function(c,j){var g=(above[j]||"").trim();if(g)lastGroup=g;
+        return (lastGroup&&c&&lastGroup.toLowerCase()!==c.toLowerCase())?lastGroup+" "+c:(c||lastGroup);});
+    }}
+  var seenH={},h=rawH.map(function(x,j){var k=x.toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"")||("col"+(j+1));if(seenH[k])k=k+"_"+(j+1);seenH[k]=1;return k});
   return lines.slice(hi+1).filter(function(l){return split(l).some(function(c){return c})})
     .map(function(l){var c=split(l),o={};h.forEach(function(k,j){o[k]=c[j]==null?"":c[j]});return o});
 }
@@ -135,13 +153,14 @@ function hist(id,vals){
 }
 
 /* ---------- main analyse ---------- */
-function pickMeasure(cols){var pats=[/net.*(sale|revenue)/,/^(sales|revenue|amount|income)$/,/gross.*sale/,/sale/,/revenue/,/amount/,/income/,/total/,/value/,/qty|quantity|count/,/price/];
+function pickMeasure(cols){var pats=[/net.*add/,/net.*(sale|revenue)/,/^net/,/add/,/^(sales|revenue|amount|income)$/,/gross.*sale/,/sale/,/revenue/,/amount/,/income/,/total/,/value/,/qty|quantity|count/,/price/];
   for(var i=0;i<pats.length;i++){var hit=cols.filter(function(c){return pats[i].test(c)&&!/percent|pct|rate|growth|churn/.test(c)})[0];if(hit)return hit}
   return cols.filter(function(c){return !/percent|pct|rate|growth|year|month/.test(c)})[0]||cols[0]}
 function analyse(opts){
   if(opts&&opts.sheetInfo){state.sheets=opts.sheetInfo.sheets||[];state.skippedSheets=opts.sheetInfo.skipped||[]}
   else if(opts&&opts.clearSheets){state.sheets=[];state.skippedSheets=[]}
-  var rows=cleanRows(opts&&opts.rows?opts.rows:parseCSV($("csv").value));
+  var rows=cleanRows(opts&&opts.rows&&opts.rows.length?opts.rows:
+    (state.bigFile&&state.rows&&state.rows.length&&!(opts&&opts.fromUpload)?state.rows:parseCSV($("csv").value)));
   if(!rows.length){$("insight").innerHTML="<p>No data yet. Upload a file or use sample data.</p>";return}
   var prof=profile(rows);state.rows=rows;state.cols=prof.cols;state.numCols=prof.numCols;
   state.catCols=prof.catCols;state.dateCol=prof.dateCol;
@@ -257,9 +276,11 @@ function analyse(opts){
   if(rs)rs.textContent="✅ "+rows.length+" rows analysed · "+M+": "+fmt(st.sum)+" · "+pct(growth)+" growth"+(state.sheets.length?" · "+state.sheets.length+" sheets combined ("+state.sheets.map(function(x){return x.name}).join(", ")+")":"")+(state.skippedSheets.length?" · summary sheets not double-counted: "+state.skippedSheets.join(", "):"")+(opts&&opts.fileName?" · "+opts.fileName:"")+" — dashboard, graphs and download are below.";
   if(opts&&opts.fromUpload){
     var raw=$("rawDataWrap");if(raw)raw.removeAttribute("open");
-    var res=$("analysisResult");
-    if(res)setTimeout(function(){res.scrollIntoView({behavior:"smooth",block:"start"})},60);
+
   }
+  try{proRender()}catch(e){}
+  try{renderWarnings()}catch(e){}
+  try{autoChartRender()}catch(e){}
   try{if($("csv").value.length<2000000)localStorage.setItem("bms-analyst-csv",$("csv").value)}catch(e){}
 }
 
@@ -360,6 +381,32 @@ function csvCell(v){var t=String(v==null?"":v);return /[",\n]/.test(t)?'"'+t.rep
 function rowsToCSV(rows,cols){cols=cols||(rows.length?Object.keys(rows[0]):[]);
   return cols.join(",")+"\n"+rows.map(function(r){return cols.map(function(c){return csvCell(r[c])}).join(",")}).join("\n")}
 function isMonthName(v){return !!monthKey(v)}
+function evalSheetFormula(f,aoa,ws){
+  /* safe evaluator for simple sheet formulas: =SUM(A2:A9), =AVERAGE(..),
+     =A2+B2, =A2*1.17, =COUNT(..), =MIN/MAX(..). No eval of arbitrary text. */
+  try{
+    var expr=String(f||"").replace(/^=/,"").trim();
+    function cellVal(ref){var rc=XLSX.utils.decode_cell(ref.replace(/\$/g,""));
+      var row=aoa[rc.r]||[];var v=num(row[rc.c]);return isFinite(v)?v:0;}
+    function rangeVals(a,b){var ra=XLSX.utils.decode_cell(a.replace(/\$/g,"")),
+      rb=XLSX.utils.decode_cell(b.replace(/\$/g,"")),out=[];
+      for(var r=Math.min(ra.r,rb.r);r<=Math.max(ra.r,rb.r);r++)
+        for(var c=Math.min(ra.c,rb.c);c<=Math.max(ra.c,rb.c);c++){
+          var v=num((aoa[r]||[])[c]);if(isFinite(v))out.push(v);}
+      return out;}
+    expr=expr.replace(/(SUM|AVERAGE|AVG|COUNT|MIN|MAX)\(\s*([A-Z]+\$?\d+)\s*:\s*([A-Z]+\$?\d+)\s*\)/gi,
+      function(m,fn,a,b){var vals=rangeVals(a,b);if(!vals.length)return "0";
+        var s=vals.reduce(function(x,y){return x+y},0);
+        fn=fn.toUpperCase();
+        return String(fn==="SUM"?s:fn==="COUNT"?vals.length:fn==="MIN"?Math.min.apply(null,vals):
+          fn==="MAX"?Math.max.apply(null,vals):s/vals.length);});
+    expr=expr.replace(/\$?[A-Z]+\$?\d+/g,function(ref){return String(cellVal(ref));});
+    expr=expr.replace(/%/g,"/100");
+    if(!/^[\d\s+\-*/().]+$/.test(expr))return null;
+    var val=Function('"use strict";return('+expr+')')();
+    return (typeof val==="number"&&isFinite(val))?val:null;
+  }catch(e){return null;}
+}
 async function combineWorkbook(wb,onProgress){
   var names=wb.SheetNames||[];
   if(names.length>LIMITS.sheets)throw new Error("This workbook has "+names.length+" sheets. The browser version can combine up to "+LIMITS.sheets+" sheets at once — please split the file, or use cloud analysis when it opens (Coming Soon). Nothing was analysed, so no wrong result is shown.");
@@ -371,9 +418,24 @@ async function combineWorkbook(wb,onProgress){
     await yieldFrame();
     var ws=wb.Sheets[name];if(!ws)continue;
     var aoa=XLSX.utils.sheet_to_json(ws,{header:1,defval:"",raw:false});
-    /* merged cells: fill the whole merged range with the top-left value */
+    /* formula cells without a cached value + error cells (#DIV/0! etc):
+       evaluate simple formulas ourselves, blank errors and count them */
+    Object.keys(ws).forEach(function(addr){if(addr[0]==="!")return;var cell=ws[addr];
+      var rc=XLSX.utils.decode_cell(addr);aoa[rc.r]=aoa[rc.r]||[];
+      if(cell.t==="e"||/^#(DIV|VALUE|REF|NAME|N\/A|NUM|NULL)/.test(String(aoa[rc.r][rc.c]||""))){
+        aoa[rc.r][rc.c]="";state.messy=state.messy||{};state.messy.formulaErrors=(state.messy.formulaErrors||0)+1;return;}
+      if(cell.f&&(cell.v==null||cell.v==="")){
+        var fv=evalSheetFormula(cell.f,aoa,ws);
+        if(fv!=null&&isFinite(fv))aoa[rc.r][rc.c]=String(fv);}});
+    /* merged cells: a merge spanning most of the width in the top rows is a
+       title, not data — clear it; other merges fill the whole range */
+    var sheetWidth=0;aoa.forEach(function(r){if(r.length>sheetWidth)sheetWidth=r.length});
     (ws["!merges"]||[]).forEach(function(mg){var v=(aoa[mg.s.r]||[])[mg.s.c];
-      for(var r=mg.s.r;r<=mg.e.r;r++){aoa[r]=aoa[r]||[];for(var c=mg.s.c;c<=mg.e.c;c++)if(aoa[r][c]===""||aoa[r][c]==null)aoa[r][c]=v}});
+      var isTitle=mg.s.r<3&&(mg.e.c-mg.s.c+1)>=Math.max(3,sheetWidth*0.6);
+      for(var r=mg.s.r;r<=mg.e.r;r++){aoa[r]=aoa[r]||[];
+        for(var c=mg.s.c;c<=mg.e.c;c++){
+          if(isTitle){aoa[r][c]="";}
+          else if(aoa[r][c]===""||aoa[r][c]==null)aoa[r][c]=v;}}});
     aoa=aoa.filter(function(r){return r.some(function(c){return String(c).trim()!==""})});
     if(aoa.length<2){skipped.push(name+" (empty)");continue}
     if(aggregate.test(name.trim())&&names.length>1){skipped.push(name);continue}
@@ -422,7 +484,7 @@ document.addEventListener("DOMContentLoaded",function(){
     (async function(){
       try{
         if(f.size>LIMITS.fileMB*1024*1024)throw new Error("This file is "+(f.size/1048576).toFixed(1)+" MB. The browser version can analyse up to "+LIMITS.fileMB+" MB safely — please split the file, or use cloud analysis when it opens (Coming Soon). Nothing was analysed, so no wrong result is shown.");
-        if(/\.xlsx?$/i.test(f.name)){
+        if(/\.(xlsx?|xlsb|ods)$/i.test(f.name)){
           if(!window.XLSX){alert("Excel reader loading. Try again in a moment, or save as CSV.");return}
           setProgress("Opening Excel file…",2);await yieldFrame();
           var buf=await f.arrayBuffer();
@@ -431,20 +493,21 @@ document.addEventListener("DOMContentLoaded",function(){
           if(!combined.rows.length)throw new Error("No data rows were found in any sheet of this Excel file.");
           setProgress("Analysing "+combined.rows.length.toLocaleString()+" rows from "+combined.sheets.length+" sheets…",94);
           await yieldFrame();
-          $("csv").value=rowsToCSV(combined.rows,combined.cols);
+          state.bigFile=combined.rows.length>20000;
+          if(!state.bigFile)$("csv").value=rowsToCSV(combined.rows,combined.cols);
+          else $("csv").value=""; /* large file: rows stay in memory, textarea stays light */
           analyse({fromUpload:true,fileName:f.name,rows:combined.rows,sheetInfo:combined});
-          var ans=areaMonth();
-          if(ans&&ans.indexOf("not found")<0&&ans.indexOf("could be read")<0){
-            $("aiAnswer").innerHTML=ans;
-            var ap=$("areaMonthPanel");if(ap)setTimeout(function(){ap.scrollIntoView({behavior:"smooth",block:"start"})},120);
-          }
-          setProgress("✅ Done — "+combined.sheets.length+" sheets combined, "+combined.rows.length.toLocaleString()+" rows analysed.",100);
+          setProgress("✅ Done — "+combined.sheets.length+" sheets combined, "+combined.rows.length.toLocaleString()+" rows ready. Now write your command in Step 2 and press Run.",100);
+          gotoCommand();
           return;
         }
         setProgress("Reading file…",10);await yieldFrame();
-        var t=await f.text();$("csv").value=t;
-        analyse({fromUpload:true,fileName:f.name,clearSheets:true});
-        setProgress("✅ Done — file analysed.",100);
+        var t=await f.text();
+        state.bigFile=t.length>4000000;
+        if(!state.bigFile)$("csv").value=t;else $("csv").value="";
+        analyse({fromUpload:true,fileName:f.name,clearSheets:true,rows:state.bigFile?parseCSV(t):null});
+        setProgress("✅ Done — file ready. Now write your command in Step 2 and press Run.",100);
+        gotoCommand();
       }catch(err){
         setProgress("⚠️ "+(err&&err.message?err.message:"This file could not be read. Please check the file and try again."),null);
         var out=$("aiAnswer");if(out)out.innerHTML="<p>"+esc(err&&err.message?err.message:"This file could not be read.")+"</p>";
@@ -461,7 +524,7 @@ window.runPivot=runPivot;window.runQuery=runQuery;window.runFormula=runFormula;
 
 /* messy-data cleaning: trim, dedupe, date normalise, currency numbers */
 function cleanRows(rows){
-  var seen={},out=[],dup=0,trimmed=0;
+  var seen={},out=[],dup=0,trimmed=0,totalRows=0;
   rows.forEach(function(r){var o={};Object.keys(r).forEach(function(k){
     var nk=String(k).trim().toLowerCase().replace(/\s+/g,"_"),v=r[k];
     if(typeof v==="string"){var tv=v.trim();if(tv!==v)trimmed++;v=tv;
@@ -471,8 +534,15 @@ function cleanRows(rows){
       else if(/^[\d,]+(\.\d+)?$/.test(v)&&v.indexOf(",")>-1)v=v.replace(/,/g,"");
     }
     o[nk]=v;});
-    var key=JSON.stringify(o);if(seen[key]){dup++;return}seen[key]=1;out.push(o);});
-  state.cleaned={dup:dup,trimmed:trimmed,rows:out.length};
+    /* total/subtotal rows inside data would double-count — exclude + warn */
+    var labelCells=Object.keys(o).slice(0,4).map(function(k){return String(o[k]||"").trim().toLowerCase()});
+    if(labelCells.some(function(v){return /^(grand\s*)?(sub\s*)?total:?$/.test(v)||v==="subtotal";})){totalRows++;return}
+    var key=Object.keys(o).map(function(k){return o[k]}).join("\u0001");
+    if(seen[key]){dup++;return}seen[key]=1;out.push(o);});
+  state.cleaned={dup:dup,trimmed:trimmed,rows:out.length,totalRows:totalRows};
+  state.messyTotals=state.messyTotals||{dup:0,totalRows:0};
+  if(dup>state.messyTotals.dup)state.messyTotals.dup=dup;
+  if(totalRows>state.messyTotals.totalRows)state.messyTotals.totalRows=totalRows;
   var cn=document.getElementById("cleanNote");
   if(cn)cn.textContent="Auto-cleaned: "+out.length+" rows ready"+(dup?", "+dup+" duplicate rows removed":"")+" · columns auto-detected: "+(out.length?Object.keys(out[0]).join(", "):"—");
   return out;
@@ -496,10 +566,48 @@ ur:{top:"سب سے زیادہ بکنے والی پروڈکٹ",share:"کل کا �
 ar:{top:"الأكثر مبيعاً",share:"من الإجمالي",profit:"الربح",sales:"المبيعات",expense:"المصروفات",growth:"النمو من أول فترة لآخرها",fc:"توقّع الفترة القادمة",leave:"عملاء لم يظهروا في أحدث فترة",none:"لا أحد — كل عميل موجود في أحدث فترة.",report:"التقرير الكامل جاهز بالأسفل ويتم تنزيله الآن.",nodata:"أضف البيانات أولاً — ارفع Excel/CSV أو استخدم البيانات التجريبية ثم اسأل مجدداً.",unknown:"هذه هي الصورة الكاملة من بياناتك",margin:"الهامش"}};
 function aiLang(){try{return localStorage.getItem("lang")||"en"}catch(e){return "en"}}
 function aiT(){return AI_T[aiLang()]||AI_T.en}
+function gotoCommand(){var st=$("step2"),q=$("aiQ");
+  if(st)setTimeout(function(){st.scrollIntoView({behavior:"smooth",block:"start"});if(q)q.focus()},80)}
+function skeleton(w){return String(w).toLowerCase().replace(/[^a-z]/g,"").replace(/[aeiou]/g,"")}
+function commandSheet(q){
+  var names=(state.sheets||[]).map(function(x){return x.name});
+  state.rows.forEach(function(r){["sheet","region","area","exchange"].forEach(function(c){
+    if(r[c]&&names.indexOf(String(r[c]))<0)names.push(String(r[c]))})});
+  var words=q.split(/[^a-z]+/).filter(function(w){return w.length>=4});
+  for(var i=0;i<names.length;i++){var n=String(names[i]).toLowerCase();
+    if(q.indexOf(n)>-1)return names[i];
+    var sk=skeleton(n);
+    for(var j=0;j<words.length;j++)if(sk&&skeleton(words[j])===sk)return names[i];}
+  return null}
+function commandMeasure(q){
+  var cols=state.numCols||[];
+  var find=function(re){return cols.filter(function(c){return re.test(c)})[0]};
+  if(/net\s*add/.test(q))return find(/net.*add/)||find(/add/);
+  if(/\badd(s|ition)?\b/.test(q))return find(/add/);
+  if(/profit|munafa/.test(q))return find(/profit/);
+  if(/revenue|sale/.test(q))return find(/revenue|sale/);
+  if(/customer|subscriber/.test(q))return find(/customer|subscriber/);
+  return null}
 function askAI(intent){
-  var q=($("aiQ")?$("aiQ").value:"").toLowerCase(),t=aiT(),out=$("aiAnswer");
+  var rawQ=($("aiQ")?$("aiQ").value:"");
+  var q=normalizeCommand(rawQ),t=aiT(),out=$("aiAnswer");
+  state.lastCommandRaw=rawQ;
+  /* follow-up context: "aur Lahore ka bhi", "usi ka forecast", "why?" inherit
+     sheet/measure/intent from the previous command */
+  var isFollow=/\b(also|that|this|same|why|chart|download)\b/.test(q)&&
+    q.split(" ").length<=8&&state.ctx;
+  if(!intent&&/\b(save|repeat)\b/.test(q)&&/command|this|that/.test(q)&&rawQ.length<60){
+    if(state.ctx&&state.ctx.command){$("aiQ").value=state.ctx.command;saveCurrentCommand();return;}}
   if(!intent){
-    if(/area|exchange|region|branch|zone|sheet|علاق|شیٹ|تمام|سب/.test(q)&&/month|growth|mahin|wise|measure|calculate|بڑھ|ماہ/.test(q))intent="areamonth";
+    if(/target|actual|achievement|goal/.test(q))intent="target";
+    else if(/why|root|cause|reason|fall|decrease/.test(q)&&!/growth|month wise/.test(q))intent="rootcause";
+    else if(/\bchart\b/.test(q)&&q.split(" ").length<=6)intent="chart";
+    else if(/\bdownload\b/.test(q)&&q.split(" ").length<=6)intent="download";
+  }
+  if(!intent){
+    if(isFollow&&state.ctx.intent&&!/month|area|region|sheet|top|profit|forecast|report|growth|summary/.test(q))intent=state.ctx.intent;
+    else if(/month|mahin|wise/.test(q)&&/improv|growth|net\s*add|sheet|area|region|exchange|behtar/.test(q))intent="areamonth";
+    else if(/area|exchange|region|branch|zone|sheet|علاق|شیٹ|تمام|سب/.test(q)&&/month|growth|mahin|wise|measure|calculate|improv|بڑھ|ماہ/.test(q))intent="areamonth";
     else if(/month.?wise|mahina.*growth|growth.*mahina|regions?.*growth|growth.*regions?|sheets?.*growth|growth.*sheets?|sab.*growth|tamam.*growth|har.*region/.test(q))intent="areamonth";
     else if(/product|sell|top|bik|پروڈکٹ|منتج/.test(q))intent="top";
     else if(/profit|munafa|منافع|ربح|margin/.test(q))intent="profit";
@@ -511,8 +619,12 @@ function askAI(intent){
     else if(/best customer|top customer/.test(q))intent="bestcust";
     else intent="summary";
   }
-  if(state.sheets.length&&state.rows.length&&$("csv").value.length===state.csvLength)analyse({rows:state.rows});
+  if(state.bigFile&&state.rows.length)analyse({rows:state.rows});
+  else if(state.sheets.length&&state.rows.length&&$("csv").value.length===state.csvLength)analyse({rows:state.rows});
   else analyse();
+  var _cm=commandMeasureFuzzy(q);if(_cm)state.measure=_cm;
+  else if(isFollow&&state.ctx.measure&&(state.numCols||[]).indexOf(state.ctx.measure)>-1)state.measure=state.ctx.measure;
+  var _sheet=commandSheetFuzzy(q)||(isFollow&&state.ctx?state.ctx.sheet:null);
   if(!state.rows.length){out.innerHTML="<p>"+esc(t.nodata)+"</p>";return}
   var M=state.measure,vals=state.rows.map(function(r){return num(r[M])}).filter(isFinite),st=stats(vals);
   var exp=state.expense?state.rows.reduce(function(a,r){return a+(num(r[state.expense])||0)},0):0;
@@ -534,10 +646,23 @@ function askAI(intent){
   else if(intent==="bestcust"&&cust){var gc=groupSum(state.rows,cust,M);html="<p><b>"+esc(gc[0][0])+"</b> — "+fmt(gc[0][1])+" ("+pct(st.sum?gc[0][1]/st.sum*100:0)+" "+esc(t.share)+")</p>";barChart("barChart",gc);}
   else if(intent==="anomaly"){var sd=stats(vals).sd,mean=st.mean;var odd=state.rows.filter(function(r){return Math.abs(num(r[M])-mean)>2*sd});
     html="<p><b>"+odd.length+"</b> unusual rows (far from average "+fmt(mean)+")"+(odd.length?": "+esc(odd.slice(0,5).map(function(r){return fmt(num(r[M]))}).join(", ")):"")+"</p>";}
-  else if(intent==="areamonth"){html=areaMonth();}
+  else if(intent==="areamonth"){html=areaMonth({only:_sheet});}
+  else if(intent==="target"){html=targetActual(q,_sheet);}
+  else if(intent==="rootcause"){html=rootCause(_sheet);}
+  else if(intent==="chart"){autoChartRender();
+    html="<p>📊 "+esc(rl("autoChart"))+" — "+esc(state.measure)+"</p>";
+    var _aw=$("autoChartWrap");if(_aw)_aw.scrollIntoView({behavior:"smooth",block:"start"});}
+  else if(intent==="download"){html="<p>⬇ Downloading Excel report…</p>";out.innerHTML=html;downloadExcel();return;}
   else if(intent==="report"){html="<p>"+esc(t.report)+"</p>";out.innerHTML=html;downloadReport();return}
   else{var g2=dim?groupSum(state.rows,dim,M):[];html="<p><b>"+esc(t.unknown)+":</b> "+esc(t.sales)+" "+fmt(st.sum)+" · "+esc(t.profit)+" "+fmt(profit)+" · "+esc(t.growth)+" "+pct(growth)+(g2.length?" · "+esc(t.top)+": "+esc(g2[0][0]):"")+"</p>";}
+  if(isFollow&&state.ctx)html="<p style='color:#555'>🧭 "+esc(rl("context"))+": "+
+    esc([state.ctx.sheet,state.ctx.measure].filter(Boolean).join(" · "))+"</p>"+html;
   out.innerHTML=html;
+  state.lastCommand=rawQ||q;state.lastAnswer=out.textContent;
+  state.ctx={sheet:_sheet||(state.ctx&&isFollow?state.ctx.sheet:null),measure:state.measure,
+    intent:intent,command:rawQ||(state.ctx?state.ctx.command:"")};
+  if(rawQ)pushHistory(rawQ);
+  try{proRender();renderWarnings();autoChartRender();}catch(e){}
   var panel=$("analysisResult")||$("stats");if(panel)panel.scrollIntoView({behavior:"smooth",block:"start"});
 }
 function aiVoice(){
@@ -556,10 +681,28 @@ function downloadExcel(){
     var wb=XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(state.rows),"Data");
     var sum=[{metric:"Rows",value:state.rows.length}];
+    if(state.lastCommand)sum.push({metric:"Your command",value:state.lastCommand});
+    if(state.lastAnswer)sum.push({metric:"Result",value:state.lastAnswer});
     if(state.last)Object.keys(state.last).forEach(function(k){var v=state.last[k];if(typeof v==="number"||typeof v==="string")sum.push({metric:k,value:v})});
     XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(sum),"Summary");
     if(state.sheets&&state.sheets.length)XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(state.sheets),"Sheets Combined");
     if(state.areaMonth&&state.areaMonth.rows.length)XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(state.areaMonth.rows),"Area Month Growth");
+    var pr=state.pro||proAnalyse();
+    if(pr){XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet([{headline:pr.headline,measure:pr.measure,rows:pr.rows,quality_score:pr.quality.score,total:pr.kpi.total,growth_pct:pr.kpi.growth,forecast_next:pr.forecast.length?pr.forecast[0].forecast:""}]),"Executive Summary");
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet([pr.quality]),"Data Quality");
+    if(pr.trend.length)XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(pr.trend),"Trend MoM YoY");
+    if(pr.segments.length)XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(pr.segments),"Segments");
+    if(pr.forecast.length)XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(pr.forecast),"Forecast");
+    if(pr.correlations.length)XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(pr.correlations),"Correlations");
+    if(pr.anomalies.length)XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(pr.anomalies),"Anomalies");
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(pr.recommendations.map(function(r,i){return{n:i+1,recommendation:r}})),"Recommendations");}
+    if(state.targetActual&&state.targetActual.rows.length)
+      XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(state.targetActual.rows),"Target vs Actual");
+    if(state.rootCause&&state.rootCause.drivers.length)
+      XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(state.rootCause.drivers),"Root Cause");
+    var _w=state.warnings||computeWarnings();
+    if(_w.length)XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(
+      _w.map(function(x){return{level:x.level,warning:x.text}})),"Data Warnings");
     XLSX.writeFile(wb,"bms-data-analysis.xlsx");return;
   }
   downloadCSV();
@@ -581,8 +724,12 @@ function monthKey(v){
   m=s.match(/^(\d{4})$/);if(m)return m[1]+"-01";
   return null;
 }
-function areaMonth(){
+function areaMonth(opts){
   var rows=state.rows,M=state.measure;
+  if(opts&&opts.only){var only=String(opts.only).toLowerCase();
+    var f=rows.filter(function(r){return ["sheet","region","area","exchange"].some(function(c){
+      return r[c]!=null&&String(r[c]).toLowerCase()===only})});
+    if(f.length)rows=f;}
   var areaCol=state.cols.filter(function(c){return /^(region|area|exchange|city|branch|zone)$/.test(c)})[0]
     ||state.cols.filter(function(c){return /region|area|exchange|city|branch|zone/.test(c)})[0]
     ||state.catCols.filter(function(c){return /name/.test(c)})[0]||state.catCols[0];
@@ -650,5 +797,485 @@ function downloadAreaMonth(){
       return cols.map(function(c){return r[c]}).join(",")}).join("\n"),"text/csv");}
 }
 window.areaMonth=areaMonth;window.downloadAreaMonth=downloadAreaMonth;
+
+
+/* ===== v51 PRO ENGINE — JD-level analyst underneath the 3-step flow =====
+   SQL joins/window thinking (multi-sheet combine = join, MoM/YoY/MA = window),
+   Excel pivot/XLOOKUP/SUMIFS/PowerQuery cleaning, stats CI/hypothesis/regression/outliers,
+   PowerBI storytelling, pandas-style automation, business recommendation. */
+function normCdf(z){var t=1/(1+0.2316419*Math.abs(z));var d=0.3989423*Math.exp(-z*z/2);
+  var p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));
+  return z>0?1-p:p}
+function proAnalyse(){
+  var rows=state.rows;if(!rows.length)return null;
+  var M=state.measure,vals=rows.map(function(r){return num(r[M])}).filter(isFinite);
+  var st=stats(vals);if(!st.count)return null;
+  var prof=profile(rows);
+  var missing=prof.info.reduce(function(a,i){return a+i.missing},0);
+  var cells=rows.length*prof.cols.length||1;
+  var dup=state.cleaned?state.cleaned.dup:0;
+  var iqr=st.q3-st.q1,lo=st.q1-1.5*iqr,hi=st.q3+1.5*iqr;
+  var anoms=rows.map(function(r,i){return{row:i+1,value:num(r[M]),
+      label:String(r[state.catCols[0]]||r.sheet||r.region||"")}})
+    .filter(function(x){return isFinite(x.value)&&(x.value<lo||x.value>hi)});
+  var quality=Math.max(0,Math.round(100-(missing/cells*100)*1.5-Math.min(15,anoms.length/Math.max(1,rows.length)*100)));
+  var se=st.count>1?st.sd/Math.sqrt(st.count):0;
+  var ci={low:st.mean-1.96*se,high:st.mean+1.96*se};
+  /* trend series: month col / date col / wide month cols */
+  var series={};
+  var mCols=state.cols.filter(function(c){return /month|period|date/.test(c)});
+  var wide=state.cols.filter(function(c){return monthKey(c)});
+  rows.forEach(function(r){
+    if(wide.length>=2){wide.forEach(function(c){var mk=monthKey(c);
+      if(r[c]!=null&&String(r[c]).trim()!=="")series[mk]=(series[mk]||0)+(num(r[c])||0)})}
+    else{var mk=null;for(var i=0;i<mCols.length&&!mk;i++)mk=monthKey(r[mCols[i]]);
+      if(mk&&isFinite(num(r[M])))series[mk]=(series[mk]||0)+num(r[M])}
+  });
+  var months=Object.keys(series).sort();
+  var trend=months.map(function(m,i){var v=series[m],prev=i?series[months[i-1]]:null;
+    var yoy=i>=12?series[months[i-12]]:null;
+    var ma=i>=2?(series[months[i]]+series[months[i-1]]+series[months[i-2]])/3:null;
+    return{month:m,value:Math.round(v*100)/100,
+      mom:prev?(v-prev)/Math.abs(prev)*100:null,
+      yoy:yoy?(v-yoy)/Math.abs(yoy)*100:null,
+      ma3:ma!=null?Math.round(ma*100)/100:null}});
+  var tvals=trend.map(function(t){return t.value});
+  var reg=tvals.length>2?regress(tvals.map(function(_,i){return i}),tvals):null;
+  var residSd=0;
+  if(reg){residSd=Math.sqrt(tvals.reduce(function(s,v,i){var e=v-reg.predict(i);return s+e*e},0)/Math.max(1,tvals.length-2))}
+  var forecast=reg?[0,1,2].map(function(i){var p=reg.predict(tvals.length+i);
+    return{period:"+"+(i+1),forecast:Math.round(p*100)/100,
+      low:Math.round((p-1.96*residSd)*100)/100,high:Math.round((p+1.96*residSd)*100)/100}}):[];
+  var growth=tvals.length>1&&tvals[0]?(tvals[tvals.length-1]-tvals[0])/Math.abs(tvals[0])*100:null;
+  var cagr=tvals.length>1&&tvals[0]>0&&tvals[tvals.length-1]>0?
+    (Math.pow(tvals[tvals.length-1]/tvals[0],12/(tvals.length-1))-1)*100:null;
+  /* segments (SUMIFS / pivot thinking) */
+  var dim=state.catCols.filter(function(c){return !/sheet/.test(c)})[0]||state.catCols[0];
+  var segs=dim?groupSum(rows,dim,M):[];
+  var segTotal=segs.reduce(function(a,p){return a+p[1]},0)||st.sum||1;
+  var segments=segs.slice(0,15).map(function(p){return{segment:p[0],value:Math.round(p[1]*100)/100,
+    share:Math.round(p[1]/segTotal*10000)/100}});
+  var top3=segments.slice(0,3).reduce(function(a,s){return a+s.share},0);
+  /* correlation + best regression vs other numeric columns */
+  var corrs=[];
+  state.numCols.filter(function(c){return c!==M}).forEach(function(c){
+    var pairs=rows.map(function(r){return[num(r[M]),num(r[c])]})
+      .filter(function(p){return isFinite(p[0])&&isFinite(p[1])});
+    if(pairs.length>=4){var r=corr(pairs.map(function(p){return p[0]}),pairs.map(function(p){return p[1]}));
+      if(isFinite(r))corrs.push({column:c,correlation:Math.round(r*1000)/1000,r2:Math.round(r*r*1000)/1000,n:pairs.length})}
+  });
+  corrs.sort(function(a,b){return Math.abs(b.correlation)-Math.abs(a.correlation)});
+  /* hypothesis: first half vs second half (Welch) */
+  var hyp=null;
+  if(tvals.length>=4){var h=Math.floor(tvals.length/2),a=stats(tvals.slice(0,h)),b=stats(tvals.slice(h));
+    var sed=Math.sqrt(a.sd*a.sd/a.count+b.sd*b.sd/b.count);
+    if(sed>0){var z=(b.mean-a.mean)/sed,p=2*(1-normCdf(Math.abs(z)));
+      hyp={firstMean:Math.round(a.mean*100)/100,secondMean:Math.round(b.mean*100)/100,
+        change:a.mean?(b.mean-a.mean)/Math.abs(a.mean)*100:null,
+        pValue:Math.round(p*10000)/10000,significant:p<0.05}}}
+  /* recommendations */
+  var recs=[],recKeys=[];
+  if(quality<80)recs.push("Data quality is "+quality+"/100 — fix missing/duplicate values before trusting decisions.");
+  if(growth!=null&&growth<-5)recs.push("Trend is falling ("+pct(growth)+") — investigate the weakest segment/month first, do not wait.");
+  if(growth!=null&&growth>5)recs.push("Trend is growing ("+pct(growth)+") — protect what is working and repeat it in weaker segments.");
+  if(segments.length&&segments[0].share>50)recs.push("Risk: '"+segments[0].segment+"' alone is "+pct(segments[0].share)+" — one segment carries the result; diversify.");
+  if(segments.length>2)recs.push("Focus first on '"+segments[0].segment+"' (top, "+pct(segments[0].share)+"); review '"+segments[segments.length-1].segment+"' (bottom) — improve or stop it.");
+  if(anoms.length)recs.push(anoms.length+" outlier rows found — verify them; one wrong entry can bend the whole report.");
+  if(corrs.length&&Math.abs(corrs[0].correlation)>=0.5)recs.push("'"+corrs[0].column+"' moves strongly with "+M+" (r="+corrs[0].correlation+") — use it as an early-warning indicator. Correlation is not proof of cause.");
+  if(hyp)recs.push(hyp.significant?"The change between first and second half is statistically real (p="+hyp.pValue+"), not just noise.":
+    "The change between first and second half may be noise (p="+hyp.pValue+") — collect more periods before a big decision.");
+  if(forecast.length)recs.push("Plan next period around "+fmt(forecast[0].forecast)+" (likely range "+fmt(forecast[0].low)+" – "+fmt(forecast[0].high)+"), not a single exact number.");
+  var headline=(growth==null?"":growth>5?"Growing":growth<-5?"Falling":"Steady")+
+    " — "+M+" total "+fmt(st.sum)+(months.length?" over "+months.length+" months ("+months[0]+" → "+months[months.length-1]+")":"")+
+    (growth!=null?", "+pct(growth)+" first→last":"")+
+    (segments.length?", led by "+segments[0].segment+" ("+pct(segments[0].share)+")":"")+".";
+  /* recommendation keys for report-language rendering */
+  if(quality<80)recKeys.push({k:"quality",x:quality});
+  if(growth!=null&&growth<-5)recKeys.push({k:"falling",x:pct(growth)});
+  if(growth!=null&&growth>5)recKeys.push({k:"growing",x:pct(growth)});
+  if(segments.length&&segments[0].share>50)recKeys.push({k:"concentration",x:segments[0].segment});
+  if(segments.length>2)recKeys.push({k:"focus"});
+  if(anoms.length)recKeys.push({k:"outliers",x:anoms.length});
+  if(corrs.length&&Math.abs(corrs[0].correlation)>=0.5)recKeys.push({k:"correlation",x:corrs[0].column});
+  if(hyp)recKeys.push({k:hyp.significant?"hypReal":"hypNoise"});
+  if(forecast.length)recKeys.push({k:"forecastPlan"});
+  var pro={measure:M,rows:rows.length,sheets:(state.sheets||[]).length,headline:headline,
+    quality:{score:quality,missingCells:missing,missingPct:Math.round(missing/cells*10000)/100,
+      duplicatesRemoved:dup,outliers:anoms.length,columns:prof.cols.length},
+    kpi:{total:st.sum,mean:st.mean,median:st.median,min:st.min,max:st.max,sd:st.sd,cv:st.cv,
+      ci95Low:ci.low,ci95High:ci.high,growth:growth,cagr:cagr,top3Share:top3},
+    trend:trend,forecast:forecast,segments:segments,correlations:corrs.slice(0,8),
+    hypothesis:hyp,anomalies:anoms.slice(0,20),recommendations:recs,recKeys:recKeys,
+    regressionR2:reg?Math.round(reg.r2*1000)/1000:null};
+  state.pro=pro;return pro;
+}
+function proRender(){
+  var el=$("proOut");if(!el)return;
+  var p=proAnalyse();if(!p){el.innerHTML="";return}
+  var tbl=function(head,rowsHtml){return "<div style='overflow-x:auto'><table class='da-table'><tr>"+
+    head.map(function(h){return "<th>"+esc(h)+"</th>"}).join("")+"</tr>"+rowsHtml+"</table></div>"};
+  var headline=(p.kpi.growth==null?"":p.kpi.growth>5?rl("growing"):p.kpi.growth<-5?rl("falling"):rl("steady"))+
+    " — "+p.measure+" "+rl("total")+" "+fmt(p.kpi.total)+
+    (p.trend.length?" "+rl("over")+" "+p.trend.length+" "+rl("months")+" ("+p.trend[0].month+" → "+p.trend[p.trend.length-1].month+")":"")+
+    (p.kpi.growth!=null?", "+pct(p.kpi.growth)+" "+rl("firstToLast"):"")+
+    (p.segments.length?", "+rl("ledBy")+" "+p.segments[0].segment+" ("+pct(p.segments[0].share)+")":"")+".";
+  var h="<p style='font-size:17px'><b>📌 "+esc(headline)+"</b></p>";
+  h+="<div class='stats'>"+
+    [[rl("total")+" "+p.measure,fmt(p.kpi.total)],[rl("average"),fmt(p.kpi.mean)],[rl("median"),fmt(p.kpi.median)],
+     [rl("growth"),p.kpi.growth!=null?pct(p.kpi.growth):"—"],[rl("dataQuality"),p.quality.score+"/100"],
+     [rl("forecastNext"),p.forecast.length?fmt(p.forecast[0].forecast):"—"]]
+    .map(function(c){return "<div class='stat'><b>"+esc(c[1])+"</b><span>"+esc(c[0])+"</span></div>"}).join("")+"</div>";
+  h+="<h4>✅ "+esc(rl("quality"))+"</h4><p>"+esc(rl("score"))+" <b>"+p.quality.score+"/100</b> · "+p.rows+" "+esc(rl("rows"))+" · "+
+    p.quality.columns+" "+esc(rl("columns"))+(p.sheets?" · "+p.sheets+" "+esc(rl("sheetsCombined")):"")+
+    " · "+esc(rl("missingCells"))+" "+p.quality.missingCells+" ("+pct(p.quality.missingPct)+") · "+esc(rl("duplicatesRemoved"))+" "+
+    p.quality.duplicatesRemoved+" · "+esc(rl("outliers"))+" "+p.quality.outliers+"</p>";
+  if(p.trend.length)h+="<h4>📈 "+esc(rl("trend"))+"</h4>"+tbl(
+    [rl("month"),p.measure,"MoM %","YoY %","3-mo avg"],
+    p.trend.map(function(t){return "<tr><td>"+esc(t.month)+"</td><td>"+fmt(t.value)+"</td><td>"+
+      (t.mom!=null?pct(t.mom):"—")+"</td><td>"+(t.yoy!=null?pct(t.yoy):"—")+"</td><td>"+
+      (t.ma3!=null?fmt(t.ma3):"—")+"</td></tr>"}).join(""));
+  if(p.forecast.length)h+="<h4>🔮 "+esc(rl("forecast"))+"</h4>"+tbl(["Period","Forecast","Low","High"],
+    p.forecast.map(function(f){return "<tr><td>"+esc(f.period)+"</td><td>"+fmt(f.forecast)+"</td><td>"+
+      fmt(f.low)+"</td><td>"+fmt(f.high)+"</td></tr>"}).join(""))+
+    (p.regressionR2!=null?"<p>Trend fit R² = "+p.regressionR2+" (closer to 1 = steadier trend).</p>":"");
+  if(p.segments.length)h+="<h4>🏆 "+esc(rl("segments"))+"</h4>"+tbl([rl("segment"),p.measure,rl("share")+" %"],
+    p.segments.map(function(s){return "<tr><td>"+esc(s.segment)+"</td><td>"+fmt(s.value)+"</td><td>"+pct(s.share)+"</td></tr>"}).join(""));
+  h+="<h4>🧪 "+esc(rl("stats"))+"</h4><p>"+esc(rl("average"))+" "+fmt(p.kpi.mean)+" (95% confidence "+fmt(p.kpi.ci95Low)+" – "+fmt(p.kpi.ci95High)+
+    ") · Median "+fmt(p.kpi.median)+" · SD "+fmt(p.kpi.sd)+" · Variation (CV) "+pct(p.kpi.cv)+
+    (p.kpi.cagr!=null?" · Annualised growth (CAGR) "+pct(p.kpi.cagr):"")+"</p>";
+  if(p.hypothesis)h+="<p>First half average "+fmt(p.hypothesis.firstMean)+" → second half "+fmt(p.hypothesis.secondMean)+
+    " ("+pct(p.hypothesis.change)+") · p-value "+p.hypothesis.pValue+" → <b>"+
+    (p.hypothesis.significant?"real change, not noise":"may be noise")+"</b></p>";
+  if(p.correlations.length)h+="<h4>🔗 What moves with "+esc(p.measure)+"</h4>"+tbl(["Column","Correlation","R²","Rows"],
+    p.correlations.map(function(c){return "<tr><td>"+esc(c.column)+"</td><td>"+c.correlation+"</td><td>"+c.r2+"</td><td>"+c.n+"</td></tr>"}).join(""));
+  if(p.anomalies.length)h+="<h4>⚠️ "+esc(rl("outliers"))+"</h4>"+tbl(["Row","Value","Label"],
+    p.anomalies.slice(0,10).map(function(a){return "<tr><td>"+a.row+"</td><td>"+fmt(a.value)+"</td><td>"+esc(a.label)+"</td></tr>"}).join(""));
+  h+="<h4>🎯 "+esc(rl("recommendation"))+"</h4><ol>"+
+    (p.recKeys&&p.recKeys.length?p.recKeys.map(function(r){return "<li>"+esc(recText(r.k,r.x))+"</li>"}).join(""):
+     p.recommendations.map(function(r){return "<li>"+esc(r)+"</li>"}).join(""))+"</ol>";
+  el.innerHTML=h;
+}
+window.proAnalyse=proAnalyse;window.proRender=proRender;
+
+
+/* ===== v52: fuzzy Roman Urdu/English commands, messy sheets, follow-up
+   context, auto chart, target vs actual, root-cause drilldown, report
+   language (15), large files, saved/repeat commands, wrong-data warnings.
+   Still simple 3 steps on top; all of this is underneath. ===== */
+var RL_LANGS=["en","ur","ar","fa","hi","bn","es","fr","pt","tr","id","zh","ru","de","ja"];
+var RL={
+quality:["Data quality report","ڈیٹا کے معیار کی رپورٹ","تقرير جودة البيانات","گزارش کیفیت داده","डेटा गुणवत्ता रिपोर्ट","ডেটার মানের রিপোর্ট","Informe de calidad de datos","Rapport de qualité des données","Relatório de qualidade dos dados","Veri kalitesi raporu","Laporan kualitas data","数据质量报告","Отчёт о качестве данных","Datenqualitätsbericht","データ品質レポート"],
+trend:["Trend — month, MoM %, YoY %, 3-month average","رجحان — مہینہ، ماہانہ %، سالانہ %، 3 ماہ اوسط","الاتجاه — الشهر، شهري %، سنوي %، متوسط 3 أشهر","روند — ماه، ماهانه ٪، سالانه ٪، میانگین ۳ ماه","रुझान — महीना, मासिक %, वार्षिक %, 3-माह औसत","প্রবণতা — মাস, মাসিক %, বার্ষিক %, ৩-মাসের গড়","Tendencia — mes, mensual %, anual %, media de 3 meses","Tendance — mois, mensuel %, annuel %, moyenne 3 mois","Tendência — mês, mensal %, anual %, média de 3 meses","Eğilim — ay, aylık %, yıllık %, 3 aylık ortalama","Tren — bulan, bulanan %, tahunan %, rata-rata 3 bulan","趋势 — 月份、环比%、同比%、3个月平均","Тренд — месяц, мес. %, год. %, среднее за 3 мес.","Trend — Monat, MoM %, YoY %, 3-Monats-Schnitt","推移 — 月、前月比%、前年比%、3か月平均"],
+forecast:["Forecast (with likely range)","پیش گوئی (ممکنہ حد کے ساتھ)","التوقع (مع النطاق المحتمل)","پیش‌بینی (با بازه محتمل)","पूर्वानुमान (संभावित सीमा सहित)","পূর্বাভাস (সম্ভাব্য পরিসরসহ)","Pronóstico (con rango probable)","Prévision (avec fourchette probable)","Previsão (com faixa provável)","Tahmin (olası aralıkla)","Prakiraan (dengan rentang kemungkinan)","预测（含可能范围）","Прогноз (с вероятным диапазоном)","Prognose (mit wahrscheinlicher Spanne)","予測（可能性の範囲付き）"],
+segments:["Segments — who carries the result","حصے — نتیجہ کس کے سہارے ہے","الشرائح — من يحمل النتيجة","بخش‌ها — نتیجه بر دوش کیست","खंड — परिणाम किस पर टिका है","খণ্ড — ফলাফল কার ওপর নির্ভরশীল","Segmentos — quién sostiene el resultado","Segments — qui porte le résultat","Segmentos — quem sustenta o resultado","Segmentler — sonucu kim taşıyor","Segmen — siapa yang menopang hasil","分部 — 谁支撑着结果","Сегменты — кто несёт результат","Segmente — wer trägt das Ergebnis","セグメント — 結果を支えるのは誰か"],
+stats:["Statistics","شماریات","الإحصاءات","آمار","सांख्यिकी","পরিসংখ্যান","Estadísticas","Statistiques","Estatísticas","İstatistik","Statistik","统计","Статистика","Statistik","統計"],
+outliers:["Outliers to verify","جانچنے والے غیر معمولی اعداد","القيم الشاذة للتحقق","مقادیر پرت برای بررسی","जाँचने योग्य असामान्य मान","যাচাই করার মতো অস্বাভাবিক মান","Valores atípicos por verificar","Valeurs aberrantes à vérifier","Valores atípicos a verificar","Doğrulanacak aykırı değerler","Nilai pencilan untuk diverifikasi","待核实的异常值","Выбросы для проверки","Ausreißer zur Prüfung","確認すべき外れ値"],
+recommendation:["Recommendation — what to do next","سفارش — آگے کیا کرنا ہے","التوصية — ما الخطوة التالية","پیشنهاد — گام بعدی چیست","सिफ़ारिश — आगे क्या करें","সুপারিশ — এরপর কী করবেন","Recomendación — qué hacer ahora","Recommandation — que faire ensuite","Recomendação — o que fazer a seguir","Öneri — sıradaki adım","Rekomendasi — langkah berikutnya","建议 — 下一步做什么","Рекомендация — что делать дальше","Empfehlung — nächster Schritt","推奨 — 次にすべきこと"],
+targetActual:["Target vs actual","ہدف بمقابلہ اصل","الهدف مقابل الفعلي","هدف در برابر واقعی","लक्ष्य बनाम वास्तविक","লক্ষ্য বনাম প্রকৃত","Objetivo vs real","Objectif vs réel","Meta vs real","Hedef ve gerçekleşen","Target vs aktual","目标与实际","Цель и факт","Ziel und Ist","目標と実績"],
+rootCause:["Root cause — what moved the result","اصل وجہ — نتیجہ کس نے بدلا","السبب الجذري — ما الذي حرّك النتيجة","علت ریشه‌ای — چه چیزی نتیجه را جابه‌جا کرد","मूल कारण — परिणाम किसने बदला","মূল কারণ — ফলাফল কী বদলেছে","Causa raíz — qué movió el resultado","Cause racine — ce qui a fait bouger le résultat","Causa raiz — o que moveu o resultado","Kök neden — sonucu ne değiştirdi","Akar masalah — apa yang menggerakkan hasil","根本原因 — 什么改变了结果","Корневая причина — что изменило результат","Ursache — was das Ergebnis bewegt hat","根本原因 — 結果を動かしたもの"],
+warnings:["Check this data — possible problems","یہ ڈیٹا جانچیں — ممکنہ مسائل","تحقق من هذه البيانات — مشاكل محتملة","این داده را بررسی کنید — مشکلات احتمالی","यह डेटा जाँचें — संभावित समस्याएँ","এই ডেটা যাচাই করুন — সম্ভাব্য সমস্যা","Revise estos datos — posibles problemas","Vérifiez ces données — problèmes possibles","Verifique estes dados — possíveis problemas","Bu veriyi kontrol edin — olası sorunlar","Periksa data ini — kemungkinan masalah","检查此数据 — 可能的问题","Проверьте данные — возможные проблемы","Daten prüfen — mögliche Probleme","データ確認 — 考えられる問題"],
+autoChart:["Auto chart","خودکار گراف","رسم تلقائي","نمودار خودکار","स्वचालित चार्ट","স্বয়ংক্রিয় চার্ট","Gráfico automático","Graphique automatique","Gráfico automático","Otomatik grafik","Grafik otomatis","自动图表","Автографик","Automatisches Diagramm","自動グラフ"],
+total:["Total","کل","الإجمالي","مجموع","कुल","মোট","Total","Total","Total","Toplam","Total","总计","Итого","Gesamt","合計"],
+average:["Average","اوسط","المتوسط","میانگین","औसत","গড়","Promedio","Moyenne","Média","Ortalama","Rata-rata","平均","Среднее","Durchschnitt","平均"],
+median:["Median","درمیانی قدر","الوسيط","میانه","माध्यिका","মধ্যমা","Mediana","Médiane","Mediana","Medyan","Median","中位数","Медиана","Median","中央値"],
+growth:["Growth","بڑھوتری","النمو","رشد","वृद्धि","বৃদ্ধি","Crecimiento","Croissance","Crescimento","Büyüme","Pertumbuhan","增长","Рост","Wachstum","成長"],
+growing:["Growing","بڑھ رہا ہے","ينمو","در حال رشد","बढ़ रहा है","বাড়ছে","Creciendo","En croissance","Crescendo","Büyüyor","Bertumbuh","增长中","Растёт","Wachsend","成長中"],
+falling:["Falling","گر رہا ہے","يتراجع","در حال کاهش","गिर रहा है","কমছে","Cayendo","En baisse","Caindo","Düşüyor","Menurun","下降中","Падает","Fallend","下落中"],
+steady:["Steady","مستحکم","مستقر","ثابت","स्थिर","স্থির","Estable","Stable","Estável","Dengeli","Stabil","稳定","Стабильно","Stabil","安定"],
+month:["Month","مہینہ","الشهر","ماه","महीना","মাস","Mes","Mois","Mês","Ay","Bulan","月份","Месяц","Monat","月"],
+actual:["Actual","اصل","الفعلي","واقعی","वास्तविक","প্রকৃত","Real","Réel","Real","Gerçekleşen","Aktual","实际","Факт","Ist","実績"],
+target:["Target","ہدف","الهدف","هدف","लक्ष्य","লক্ষ্য","Objetivo","Objectif","Meta","Hedef","Target","目标","Цель","Ziel","目標"],
+variance:["Difference","فرق","الفرق","تفاوت","अंतर","পার্থক্য","Diferencia","Écart","Diferença","Fark","Selisih","差异","Разница","Differenz","差異"],
+achievement:["Achievement","حصول","الإنجاز","دستیابی","उपलब्धि","অর্জন","Logro","Réalisation","Alcance","Başarı","Pencapaian","达成率","Выполнение","Erreichung","達成率"],
+segment:["Segment","حصہ","الشريحة","بخش","खंड","খণ্ড","Segmento","Segment","Segmento","Segment","Segmen","分部","Сегмент","Segment","セグメント"],
+driver:["Driver","وجہ","المحرك","عامل","कारक","কারণ","Factor","Facteur","Fator","Etken","Pendorong","驱动因素","Драйвер","Treiber","要因"],
+change:["Change","تبدیلی","التغير","تغییر","बदलाव","পরিবর্তন","Cambio","Changement","Mudança","Değişim","Perubahan","变化","Изменение","Änderung","変化"],
+share:["Share","حصہ","الحصة","سهم","हिस्सा","অংশ","Participación","Part","Participação","Pay","Pangsa","份额","Доля","Anteil","割合"],
+context:["Context from your previous command","پچھلے حکم کا سیاق","سياق من أمرك السابق","زمینه از فرمان قبلی شما","पिछले आदेश का संदर्भ","আগের কমান্ডের প্রসঙ্গ","Contexto de su comando anterior","Contexte de votre commande précédente","Contexto do comando anterior","Önceki komutunuzdan bağlam","Konteks dari perintah sebelumnya","来自上一条命令的上下文","Контекст предыдущей команды","Kontext Ihres vorherigen Befehls","前回のコマンドの文脈"],
+rows:["rows","قطاریں","صفوف","ردیف","पंक्तियाँ","সারি","filas","lignes","linhas","satır","baris","行","строк","Zeilen","行"],
+columns:["columns","کالم","أعمدة","ستون","कॉलम","কলাম","columnas","colonnes","colunas","sütun","kolom","列","столбцов","Spalten","列"],
+score:["Score","اسکور","النقاط","امتیاز","स्कोर","স্কোর","Puntuación","Score","Pontuação","Skor","Skor","分数","Оценка","Wert","スコア"],
+missingCells:["missing cells","خالی خانے","خلايا مفقودة","خانه‌های خالی","खाली सेल","খালি ঘর","celdas vacías","cellules vides","células vazias","boş hücre","sel kosong","缺失单元格","пропущенных ячеек","fehlende Zellen","欠損セル"],
+duplicatesRemoved:["duplicates removed","نقلیں ہٹائی گئیں","تكرارات أزيلت","تکراری‌ها حذف شد","डुप्लिकेट हटाए गए","ডুপ্লিকেট সরানো হয়েছে","duplicados eliminados","doublons supprimés","duplicados removidos","yinelenenler kaldırıldı","duplikat dihapus","已删除重复项","дубликатов удалено","Duplikate entfernt","重複を削除"],
+sheetsCombined:["sheets combined","شیٹس ملائی گئیں","أوراق دُمجت","برگه‌ها ترکیب شد","शीटें जोड़ी गईं","শিট একত্রিত","hojas combinadas","feuilles combinées","planilhas combinadas","sayfa birleştirildi","lembar digabung","个工作表已合并","листов объединено","Blätter kombiniert","シートを結合"],
+forecastNext:["Forecast next","اگلی پیش گوئی","توقع التالي","پیش‌بینی بعدی","अगला पूर्वानुमान","পরবর্তী পূর্বাভাস","Próximo pronóstico","Prochaine prévision","Próxima previsão","Sonraki tahmin","Prakiraan berikutnya","下一期预测","Прогноз далее","Prognose nächste","次期予測"],
+dataQuality:["Data quality","ڈیٹا کا معیار","جودة البيانات","کیفیت داده","डेटा गुणवत्ता","ডেটার মান","Calidad de datos","Qualité des données","Qualidade dos dados","Veri kalitesi","Kualitas data","数据质量","Качество данных","Datenqualität","データ品質"],
+over:["over","پر","على مدى","در","में","জুড়ে","en","sur","em","boyunca","selama","共","за","über","にわたり"],
+months:["months","مہینے","أشهر","ماه","महीने","মাস","meses","mois","meses","ay","bulan","个月","месяцев","Monate","か月"],
+ledBy:["led by","سب سے آگے","بقيادة","پیشتاز","अग्रणी","শীর্ষে","liderado por","mené par","liderado por","önde","dipimpin","领先","лидирует","angeführt von","主導"],
+firstToLast:["first to last","پہلے سے آخر تک","من الأول للأخير","اول تا آخر","पहले से अंतिम","প্রথম থেকে শেষ","primero a último","premier à dernier","primeiro ao último","ilk-son","awal ke akhir","首末","первый к последнему","erster bis letzter","最初から最後"],
+noTarget:["No target found. Add a target column in the sheet, or write the target in your command — for example: target 200 every month.","ہدف نہیں ملا۔ شیٹ میں ہدف کا کالم شامل کریں، یا حکم میں ہدف لکھیں — مثلاً: ہر مہینے ہدف 200۔","لم يُعثر على هدف. أضف عمود هدف في الورقة أو اكتب الهدف في أمرك — مثال: الهدف 200 كل شهر.","هدفی یافت نشد. ستون هدف در برگه اضافه کنید یا هدف را در فرمان بنویسید — مثال: هدف ۲۰۰ هر ماه.","लक्ष्य नहीं मिला। शीट में लक्ष्य कॉलम जोड़ें या आदेश में लक्ष्य लिखें — उदाहरण: हर महीने लक्ष्य 200।","লক্ষ্য পাওয়া যায়নি। শিটে লক্ষ্যের কলাম যোগ করুন বা কমান্ডে লক্ষ্য লিখুন — যেমন: প্রতি মাসে লক্ষ্য 200।","No se encontró objetivo. Añada una columna de objetivo o escríbalo en su comando — ejemplo: objetivo 200 cada mes.","Aucun objectif trouvé. Ajoutez une colonne objectif ou écrivez-le dans votre commande — exemple : objectif 200 chaque mois.","Nenhuma meta encontrada. Adicione uma coluna de meta ou escreva-a no comando — exemplo: meta 200 por mês.","Hedef bulunamadı. Sayfaya hedef sütunu ekleyin veya komutunuza yazın — örnek: her ay hedef 200.","Target tidak ditemukan. Tambahkan kolom target di lembar, atau tulis target dalam perintah — contoh: target 200 setiap bulan.","未找到目标。在表格中添加目标列，或在命令中写明目标 — 例如：每月目标 200。","Цель не найдена. Добавьте столбец цели или укажите цель в команде — например: цель 200 каждый месяц.","Kein Ziel gefunden. Zielspalte hinzufügen oder Ziel im Befehl nennen — Beispiel: Ziel 200 pro Monat.","目標が見つかりません。シートに目標列を追加するか、コマンドに目標を書いてください — 例：毎月目標200。"],
+savedDone:["Command saved. Next time, one tap runs it again on the new file.","حکم محفوظ ہو گیا۔ اگلی بار ایک ٹیپ سے نئی فائل پر دوبارہ چلے گا۔","تم حفظ الأمر. في المرة القادمة، نقرة واحدة تشغّله على الملف الجديد.","فرمان ذخیره شد. دفعه بعد با یک ضربه روی فایل جدید اجرا می‌شود.","आदेश सहेजा गया। अगली बार एक टैप से नई फ़ाइल पर चलेगा।","কমান্ড সংরক্ষিত। পরেরবার এক ট্যাপে নতুন ফাইলে চলবে।","Comando guardado. La próxima vez, un toque lo ejecuta en el archivo nuevo.","Commande enregistrée. La prochaine fois, un appui la relance sur le nouveau fichier.","Comando salvo. Da próxima vez, um toque o executa no novo arquivo.","Komut kaydedildi. Bir dahaki sefere tek dokunuşla yeni dosyada çalışır.","Perintah disimpan. Lain kali, satu ketukan menjalankannya di file baru.","命令已保存。下次一键即可在新文件上运行。","Команда сохранена. В следующий раз один тап запустит её на новом файле.","Befehl gespeichert. Nächstes Mal startet ein Tipp ihn auf der neuen Datei.","コマンドを保存しました。次回はワンタップで新しいファイルに実行できます。"]
+};
+function rl(k){var a=RL[k]||[];var i=RL_LANGS.indexOf(aiLang());return a[i>-1?i:0]||a[0]||k;}
+var REC={
+quality:["Data quality is {x}/100 — fix missing/duplicate values before trusting decisions.","ڈیٹا کا معیار {x}/100 ہے — فیصلوں پر بھروسے سے پہلے خالی/نقلی اقدار درست کریں۔","جودة البيانات {x}/100 — أصلح القيم المفقودة/المكررة قبل الوثوق بالقرارات.","کیفیت داده {x}/100 است — پیش از اعتماد به تصمیم‌ها مقادیر خالی/تکراری را اصلاح کنید.","डेटा गुणवत्ता {x}/100 है — निर्णयों पर भरोसे से पहले खाली/डुप्लिकेट मान ठीक करें।","ডেটার মান {x}/100 — সিদ্ধান্তে ভরসার আগে খালি/ডুপ্লিকেট মান ঠিক করুন।","La calidad de datos es {x}/100 — corrija valores vacíos/duplicados antes de decidir.","Qualité des données {x}/100 — corrigez les valeurs vides/doublons avant de décider.","Qualidade dos dados {x}/100 — corrija valores vazios/duplicados antes de decidir.","Veri kalitesi {x}/100 — kararlara güvenmeden önce boş/yinelenen değerleri düzeltin.","Kualitas data {x}/100 — perbaiki nilai kosong/duplikat sebelum percaya keputusan.","数据质量 {x}/100 — 在信任决策前先修复缺失/重复值。","Качество данных {x}/100 — исправьте пропуски/дубликаты перед решениями.","Datenqualität {x}/100 — fehlende/Duplikate vor Entscheidungen korrigieren.","データ品質は{x}/100です — 判断を信頼する前に欠損・重複を修正してください。"],
+falling:["Trend is falling ({x}) — investigate the weakest segment/month first, do not wait.","رجحان گر رہا ہے ({x}) — سب سے کمزور حصے/مہینے کی پہلے جانچ کریں، انتظار نہ کریں۔","الاتجاه يتراجع ({x}) — حقّق في أضعف شريحة/شهر أولاً، لا تنتظر.","روند در حال کاهش است ({x}) — ابتدا ضعیف‌ترین بخش/ماه را بررسی کنید، منتظر نمانید.","रुझान गिर रहा है ({x}) — सबसे कमज़ोर खंड/महीने की पहले जाँच करें, प्रतीक्षा न करें।","প্রবণতা কমছে ({x}) — সবচেয়ে দুর্বল খণ্ড/মাস আগে যাচাই করুন, অপেক্ষা করবেন না।","La tendencia cae ({x}) — investigue primero el segmento/mes más débil, no espere.","La tendance baisse ({x}) — examinez d'abord le segment/mois le plus faible, n'attendez pas.","A tendência cai ({x}) — investigue primeiro o segmento/mês mais fraco, não espere.","Eğilim düşüyor ({x}) — önce en zayıf segment/ayı inceleyin, beklemeyin.","Tren menurun ({x}) — selidiki segmen/bulan terlemah dulu, jangan menunggu.","趋势下降（{x}）— 先调查最弱的分部/月份，不要等待。","Тренд падает ({x}) — сначала проверьте самый слабый сегмент/месяц, не ждите.","Trend fällt ({x}) — schwächstes Segment/Monat zuerst prüfen, nicht warten.","傾向は下落中（{x}）— 最も弱いセグメント/月を先に調べ、待たないでください。"],
+growing:["Trend is growing ({x}) — protect what is working and repeat it in weaker segments.","رجحان بڑھ رہا ہے ({x}) — جو چل رہا ہے اسے بچائیں اور کمزور حصوں میں دہرائیں۔","الاتجاه ينمو ({x}) — حافظ على ما يعمل وكرّره في الشرائح الأضعف.","روند در حال رشد است ({x}) — آنچه کار می‌کند حفظ و در بخش‌های ضعیف‌تر تکرار کنید.","रुझान बढ़ रहा है ({x}) — जो चल रहा है उसे बचाएँ और कमज़ोर खंडों में दोहराएँ।","প্রবণতা বাড়ছে ({x}) — যা কাজ করছে তা রক্ষা করুন ও দুর্বল খণ্ডে পুনরাবৃত্তি করুন।","La tendencia crece ({x}) — proteja lo que funciona y repítalo en segmentos débiles.","La tendance croît ({x}) — protégez ce qui marche et répétez-le dans les segments faibles.","A tendência cresce ({x}) — proteja o que funciona e repita nos segmentos fracos.","Eğilim büyüyor ({x}) — işe yarayanı koruyun ve zayıf segmentlerde tekrarlayın.","Tren bertumbuh ({x}) — jaga yang berhasil dan ulangi di segmen lemah.","趋势增长（{x}）— 保护有效做法并在弱分部重复。","Тренд растёт ({x}) — сохраняйте работающее и повторяйте в слабых сегментах.","Trend wächst ({x}) — Funktionierendes schützen und in schwachen Segmenten wiederholen.","傾向は成長中（{x}）— うまくいっていることを守り、弱いセグメントでも繰り返してください。"],
+concentration:["Risk: '{x}' alone carries most of the result — one segment carries it; diversify.","خطرہ: '{x}' اکیلا نتیجے کا بڑا حصہ اٹھائے ہوئے ہے — ایک حصے پر انحصار ہے؛ پھیلائیں۔","خطر: '{x}' وحده يحمل معظم النتيجة — شريحة واحدة تحملها؛ نوّع.","ریسک: «{x}» به‌تنهایی بیشتر نتیجه را حمل می‌کند — یک بخش وابسته است؛ متنوع کنید.","जोखिम: '{x}' अकेला परिणाम का बड़ा हिस्सा उठाए है — एक खंड पर निर्भरता; विविधता लाएँ।","ঝুঁকি: '{x}' একাই ফলাফলের বড় অংশ বহন করছে — এক খণ্ডের ওপর নির্ভরতা; ছড়িয়ে দিন।","Riesgo: '{x}' solo sostiene la mayor parte — un segmento lo carga; diversifique.","Risque : '{x}' porte seul l'essentiel — un segment le porte ; diversifiez.","Risco: '{x}' sozinho sustenta a maior parte — um segmento carrega; diversifique.","Risk: '{x}' tek başına sonucun çoğunu taşıyor — tek segmente bağımlılık; çeşitlendirin.","Risiko: '{x}' sendiri menopang sebagian besar hasil — satu segmen; diversifikasi.","风险：'{x}' 独自承担大部分结果 — 依赖单一分部；请多元化。","Риск: '{x}' один несёт большую часть результата — зависимость от сегмента; диверсифицируйте.","Risiko: '{x}' trägt allein den Großteil — ein Segment trägt es; diversifizieren.","リスク：「{x}」だけで結果の大半を担っています — 1セグメント依存です。分散してください。"],
+focus:["Focus first on the top segment; review the bottom one — improve it or stop it.","پہلے سب سے اوپر والے حصے پر توجہ دیں؛ سب سے نیچے والے کا جائزہ لیں — بہتر کریں یا بند کریں۔","ركّز أولاً على الشريحة الأعلى؛ راجع الأدنى — حسّنها أو أوقفها.","ابتدا بر بخش برتر تمرکز کنید؛ بخش پایینی را بررسی کنید — بهبود یا توقف.","पहले शीर्ष खंड पर ध्यान दें; निचले की समीक्षा करें — सुधारें या बंद करें।","আগে শীর্ষ খণ্ডে মনোযোগ দিন; নিচেরটি পর্যালোচনা করুন — উন্নত করুন বা বন্ধ করুন।","Concéntrese primero en el segmento superior; revise el inferior — mejórelo o deténgalo.","Concentrez-vous d'abord sur le segment supérieur ; revoyez le plus bas — améliorez-le ou arrêtez-le.","Foque primeiro no segmento superior; revise o inferior — melhore ou pare.","Önce üst segmente odaklanın; alt segmenti gözden geçirin — iyileştirin veya durdurun.","Fokus dulu pada segmen teratas; tinjau yang terbawah — perbaiki atau hentikan.","先关注顶部分部；审查底部分部 — 改进或停止。","Сначала верхний сегмент; нижний проверьте — улучшить или остановить.","Zuerst Top-Segment; unteres prüfen — verbessern oder stoppen.","まず上位セグメントに集中し、下位を見直してください — 改善するか止めるか。"],
+outliers:["{x} outlier rows found — verify them; one wrong entry can bend the whole report.","{x} غیر معمولی قطاریں ملیں — جانچیں؛ ایک غلط اندراج پوری رپورٹ بگاڑ سکتا ہے۔","وُجدت {x} صفوف شاذة — تحقق منها؛ إدخال خاطئ واحد قد يحرّف التقرير كله.","{x} ردیف پرت یافت شد — بررسی کنید؛ یک ورودی اشتباه کل گزارش را منحرف می‌کند.","{x} असामान्य पंक्तियाँ मिलीं — जाँचें; एक गलत प्रविष्टि पूरी रिपोर्ट बिगाड़ सकती है।","{x}টি অস্বাভাবিক সারি পাওয়া গেছে — যাচাই করুন; একটি ভুল এন্ট্রি পুরো রিপোর্ট বদলে দিতে পারে।","{x} filas atípicas — verifíquelas; un dato erróneo puede torcer todo el informe.","{x} lignes aberrantes — vérifiez-les ; une erreur peut fausser tout le rapport.","{x} linhas atípicas — verifique; um erro pode distorcer todo o relatório.","{x} aykırı satır bulundu — doğrulayın; tek yanlış giriş tüm raporu bozabilir.","{x} baris pencilan — verifikasi; satu entri salah bisa membelokkan laporan.","发现 {x} 行异常值 — 请核实；一条错误记录可能扭曲整个报告。","Найдено выбросов: {x} — проверьте; одна ошибка может исказить весь отчёт.","{x} Ausreißer-Zeilen — prüfen; ein Fehler kann den Bericht verzerren.","外れ値が{x}行あります — 確認してください。1件の誤りで全体が歪みます。"],
+correlation:["'{x}' moves strongly with the measure — use it as an early-warning indicator. Correlation is not proof of cause.","'{x}' پیمانے کے ساتھ مضبوطی سے چلتا ہے — اسے پیشگی انتباہ کے طور پر استعمال کریں۔ تعلق وجہ کا ثبوت نہیں۔","'{x}' يتحرك بقوة مع المقياس — استخدمه مؤشر إنذار مبكر. الارتباط ليس دليل سبب.","«{x}» با شاخص به‌شدت حرکت می‌کند — هشدار زودهنگام. همبستگی دلیل علت نیست.","'{x}' माप के साथ मज़बूती से चलता है — पूर्व चेतावनी संकेत बनाएँ। सहसंबंध कारण का प्रमाण नहीं।","'{x}' পরিমাপের সঙ্গে জোরালোভাবে চলে — আগাম সতর্কতা হিসেবে ব্যবহার করুন। সম্পর্ক কারণের প্রমাণ নয়।","'{x}' se mueve fuerte con la medida — úselo como alerta temprana. Correlación no es causa.","'{x}' bouge fortement avec la mesure — alerte précoce. Corrélation n'est pas cause.","'{x}' move-se fortemente com a medida — alerta precoce. Correlação não é causa.","'{x}' ölçüyle güçlü hareket ediyor — erken uyarı olarak kullanın. Korelasyon neden kanıtı değildir.","'{x}' bergerak kuat dengan ukuran — peringatan dini. Korelasi bukan bukti sebab.","'{x}' 与指标强相关 — 可作预警。相关不等于因果。","'{x}' сильно движется с показателем — ранний сигнал. Корреляция не доказывает причину.","'{x}' bewegt sich stark mit der Kennzahl — Frühwarnung. Korrelation ist kein Ursachenbeweis.","「{x}」は指標と強く連動します — 早期警告に。相関は原因の証明ではありません。"],
+hypReal:["The change between first and second half is statistically real, not just noise.","پہلے اور دوسرے نصف کے درمیان تبدیلی شماریاتی طور پر اصل ہے، صرف شور نہیں۔","التغير بين النصفين حقيقي إحصائياً، ليس مجرد ضجيج.","تغییر میان نیمه اول و دوم از نظر آماری واقعی است، نه فقط نویز.","पहले और दूसरे आधे के बीच बदलाव सांख्यिकीय रूप से वास्तविक है, केवल शोर नहीं।","প্রথম ও দ্বিতীয়ার্ধের পরিবর্তন পরিসংখ্যানগতভাবে বাস্তব, শুধু নয়েজ নয়।","El cambio entre mitades es estadísticamente real, no solo ruido.","Le changement entre les deux moitiés est statistiquement réel, pas du bruit.","A mudança entre as metades é estatisticamente real, não só ruído.","İlk ve ikinci yarı arasındaki değişim istatistiksel olarak gerçek, sadece gürültü değil.","Perubahan antara paruh pertama dan kedua nyata secara statistik, bukan sekadar noise.","前后半段的变化在统计上真实存在，不只是噪声。","Изменение между половинами статистически реально, не просто шум.","Änderung zwischen den Hälften ist statistisch real, nicht nur Rauschen.","前半と後半の変化は統計的に実在し、単なるノイズではありません。"],
+hypNoise:["The change between first and second half may be noise — collect more periods before a big decision.","پہلے اور دوسرے نصف کی تبدیلی شور ہو سکتی ہے — بڑے فیصلے سے پہلے مزید ادوار جمع کریں۔","قد يكون التغير بين النصفين ضجيجاً — اجمع فترات أكثر قبل قرار كبير.","تغییر میان دو نیمه ممکن است نویز باشد — پیش از تصمیم بزرگ دوره‌های بیشتری جمع کنید.","पहले-दूसरे आधे का बदलाव शोर हो सकता है — बड़े निर्णय से पहले और अवधि जुटाएँ।","দুই অর্ধের পরিবর্তন নয়েজ হতে পারে — বড় সিদ্ধান্তের আগে আরও সময়ের ডেটা নিন।","El cambio entre mitades puede ser ruido — reúna más periodos antes de decidir.","Le changement entre moitiés peut être du bruit — plus de périodes avant une grande décision.","A mudança entre metades pode ser ruído — mais períodos antes de decidir.","Yarılar arası değişim gürültü olabilir — büyük karardan önce daha çok dönem toplayın.","Perubahan antarparuh mungkin noise — kumpulkan periode lebih banyak sebelum keputusan besar.","前后半段变化可能是噪声 — 重大决策前先收集更多期数据。","Изменение между половинами может быть шумом — соберите больше периодов.","Änderung zwischen Hälften kann Rauschen sein — mehr Perioden vor großer Entscheidung.","前半・後半の変化はノイズかもしれません — 大きな判断前に期間を増やしてください。"],
+forecastPlan:["Plan next period around the forecast range, not a single exact number.","اگلے دور کی منصوبہ بندی پیش گوئی کی حد کے گرد کریں، ایک exact عدد پر نہیں۔","خطط للفترة القادمة حول نطاق التوقع، لا رقم واحد دقيق.","برای دوره بعد حول بازه پیش‌بینی برنامه‌ریزی کنید، نه یک عدد دقیق.","अगली अवधि की योजना पूर्वानुमान सीमा के आसपास बनाएँ, एक सटीक संख्या पर नहीं।","পরবর্তী সময়ের পরিকল্পনা পূর্বাভাসের পরিসর ঘিরে করুন, একক সংখ্যায় নয়।","Planifique el próximo periodo con el rango, no un número exacto.","Planifiez la prochaine période avec la fourchette, pas un chiffre exact.","Planeje o próximo período pela faixa, não um número exato.","Sonraki dönemi tahmin aralığına göre planlayın, tek kesin sayıya göre değil.","Rencanakan periode berikutnya di sekitar rentang prakiraan, bukan satu angka pasti.","按预测范围规划下一期，不要用单一精确数字。","Планируйте следующий период по диапазону прогноза, не по одному числу.","Nächste Periode um Prognosespanne planen, nicht um eine exakte Zahl.","次期は予測範囲で計画し、単一の正確な数値にしないでください。"]
+};
+function recText(k,x){var a=REC[k]||[];var i=RL_LANGS.indexOf(aiLang());var s=a[i>-1?i:0]||a[0]||k;
+  return x!==undefined?s.split("{x}").join(x):s;}
+var WARN={
+missing:["{x} missing cells — totals may be lower than reality.","{x} خالی خانے — کل اصل سے کم ہو سکتا ہے۔","{x} خلايا مفقودة — قد تكون المجاميع أقل من الواقع.","{x} خانه خالی — مجموع‌ها ممکن است کمتر از واقعیت باشد.","{x} खाली सेल — कुल वास्तविक से कम हो सकता है।","{x}টি খালি ঘর — মোট বাস্তবের চেয়ে কম হতে পারে।","{x} celdas vacías — los totales pueden ser menores que la realidad.","{x} cellules vides — les totaux peuvent être sous la réalité.","{x} células vazias — totais podem ficar abaixo da realidade.","{x} boş hücre — toplamlar gerçeğin altında olabilir.","{x} sel kosong — total bisa lebih rendah dari kenyataan.","{x} 个缺失单元格 — 总计可能低于实际。","Пропущено ячеек: {x} — итоги могут быть ниже реальности.","{x} fehlende Zellen — Summen können unter der Realität liegen.","欠損セル{x}件 — 合計が実態より小さい可能性があります。"],
+duplicates:["{x} duplicate rows were removed so they are not counted twice.","{x} نقلی قطاریں ہٹائی گئیں تاکہ دو بار نہ گنی جائیں۔","أزيلت {x} صفوف مكررة حتى لا تُحسب مرتين.","{x} ردیف تکراری حذف شد تا دو بار شمرده نشود.","{x} डुप्लिकेट पंक्तियाँ हटाई गईं ताकि दो बार न गिनी जाएँ।","{x}টি ডুপ্লিকেট সারি সরানো হয়েছে যাতে দুবার না গোনা হয়।","Se eliminaron {x} filas duplicadas para no contarlas dos veces.","{x} lignes en double supprimées pour ne pas compter deux fois.","{x} linhas duplicadas removidas para não contar duas vezes.","{x} yinelenen satır iki kez sayılmaması için kaldırıldı.","{x} baris duplikat dihapus agar tidak dihitung dua kali.","已删除 {x} 行重复数据，避免重复计算。","Удалено дубликатов: {x}, чтобы не считать дважды.","{x} Duplikat-Zeilen entfernt, damit sie nicht doppelt zählen.","重複{x}行を削除し、二重計上を防ぎました。"],
+totalRows:["{x} total/subtotal rows inside the data were excluded — counting them would double the result.","ڈیٹا کے اندر {x} کل/ذیلی کل قطاریں خارج کی گئیں — گننے سے نتیجہ دوگنا ہو جاتا۔","استُبعدت {x} صفوف مجموع/مجموع فرعي — عدّها يضاعف النتيجة.","{x} ردیف مجموع/زیرمجموع کنار گذاشته شد — شمردن آن‌ها نتیجه را دو برابر می‌کرد.","{x} कुल/उप-कुल पंक्तियाँ बाहर रखी गईं — गिनने से परिणाम दोगुना होता।","{x}টি মোট/উপমোট সারি বাদ দেওয়া হয়েছে — গুনলে ফল দ্বিগুণ হতো।","Se excluyeron {x} filas de total/subtotal — contarlas duplicaría el resultado.","{x} lignes total/sous-total exclues — les compter doublerait le résultat.","{x} linhas de total/subtotal excluídas — contá-las dobraria o resultado.","{x} toplam/ara toplam satırı hariç tutuldu — saymak sonucu ikiye katlardı.","{x} baris total/subtotal dikecualikan — menghitungnya menggandakan hasil.","已排除 {x} 行总计/小计 — 计入会使结果翻倍。","Исключено строк итого/подитога: {x} — иначе результат удвоился бы.","{x} Gesamt-/Zwischensummen-Zeilen ausgeschlossen — sonst doppelt.","合計/小計{x}行を除外しました — 数えると結果が倍になります。"],
+formulaErrors:["{x} formula cells had errors (like #DIV/0!) and were left blank — check those cells in Excel.","{x} فارمولا خانوں میں خرابی تھی (جیسے #DIV/0!) اور خالی چھوڑے گئے — Excel میں جانچیں۔","{x} خلايا صيغ بها أخطاء (مثل #DIV/0!) وتُركت فارغة — تحقق منها في Excel.","{x} خانه فرمول خطا داشت (مانند #DIV/0!) و خالی ماند — در Excel بررسی کنید.","{x} फ़ॉर्मूला सेल में त्रुटि थी (जैसे #DIV/0!) और खाली छोड़े गए — Excel में जाँचें।","{x}টি ফর্মুলা ঘরে ত্রুটি ছিল (যেমন #DIV/0!) ও খালি রাখা হয়েছে — Excel-এ যাচাই করুন।","{x} celdas con fórmula tenían errores (como #DIV/0!) y quedaron vacías — revíselas en Excel.","{x} cellules de formule en erreur (ex. #DIV/0!) laissées vides — vérifiez dans Excel.","{x} células de fórmula com erros (ex. #DIV/0!) ficaram vazias — verifique no Excel.","{x} formül hücresinde hata vardı (#DIV/0! gibi) ve boş bırakıldı — Excel'de kontrol edin.","{x} sel rumus error (seperti #DIV/0!) dan dikosongkan — periksa di Excel.","{x} 个公式单元格有错误（如 #DIV/0!）已留空 — 请在 Excel 中检查。","Ячеек с ошибками формул: {x} (например #DIV/0!) — оставлены пустыми, проверьте в Excel.","{x} Formelzellen mit Fehlern (z. B. #DIV/0!) leer gelassen — in Excel prüfen.","数式エラー（#DIV/0!など）が{x}件あり空白にしました — Excelで確認してください。"],
+monthGaps:["Some months are missing in the series ({x}) — growth may look bigger than it is.","سلسلے میں کچھ مہینے غائب ہیں ({x}) — بڑھوتری اصل سے بڑی لگ سکتی ہے۔","بعض الأشهر مفقودة في السلسلة ({x}) — قد يبدو النمو أكبر مما هو.","برخی ماه‌ها در سری نیست ({x}) — رشد ممکن است بزرگ‌تر به نظر برسد.","श्रृंखला में कुछ महीने गायब हैं ({x}) — वृद्धि असल से बड़ी लग सकती है।","সিরিজে কিছু মাস নেই ({x}) — বৃদ্ধি আসলের চেয়ে বড় মনে হতে পারে।","Faltan meses en la serie ({x}) — el crecimiento puede parecer mayor.","Des mois manquent dans la série ({x}) — la croissance peut sembler plus grande.","Faltam meses na série ({x}) — o crescimento pode parecer maior.","Seride bazı aylar eksik ({x}) — büyüme olduğundan büyük görünebilir.","Beberapa bulan hilang dalam seri ({x}) — pertumbuhan bisa tampak lebih besar.","序列中缺少一些月份（{x}）— 增长可能显得比实际大。","В ряду не хватает месяцев ({x}) — рост может казаться больше.","Monate fehlen in der Reihe ({x}) — Wachstum kann größer wirken.","系列に欠けた月があります（{x}）— 成長が実際より大きく見える場合があります。"],
+negative:["{x} negative values in the measure — correct if these are returns/losses, otherwise check the sheet.","پیمانے میں {x} منفی اقدار — واپسی/نقصان ہو تو درست، ورنہ شیٹ جانچیں۔","{x} قيم سالبة في المقياس — صحيحة إن كانت مرتجعات/خسائر، وإلا تحقق من الورقة.","{x} مقدار منفی در شاخص — اگر برگشت/زیان است درست، وگرنه برگه را بررسی کنید.","माप में {x} ऋणात्मक मान — वापसी/हानि हो तो सही, वरना शीट जाँचें।","পরিমাপে {x}টি ঋণাত্মক মান — ফেরত/ক্ষতি হলে ঠিক, নইলে শিট যাচাই করুন।","{x} valores negativos — correctos si son devoluciones/pérdidas; si no, revise la hoja.","{x} valeurs négatives — correct si retours/pertes, sinon vérifiez la feuille.","{x} valores negativos — correto se devoluções/perdas; senão verifique a planilha.","Ölçüde {x} negatif değer — iade/kayıpsa doğru, değilse sayfayı kontrol edin.","{x} nilai negatif — benar jika retur/kerugian, jika tidak periksa lembar.","指标中有 {x} 个负值 — 若为退货/亏损则正常，否则请检查表格。","Отрицательных значений: {x} — верно для возвратов/убытков, иначе проверьте лист.","{x} negative Werte — korrekt bei Retouren/Verlusten, sonst Blatt prüfen.","指標に負の値が{x}件 — 返品/損失なら正常、そうでなければ確認してください。"],
+blankMeasure:["{x} rows have a blank measure value and add nothing to the total.","{x} قطاروں میں پیمانہ خالی ہے اور کل میں کچھ نہیں جوڑتیں۔","{x} صفوف قيمة مقياسها فارغة ولا تضيف شيئاً للمجموع.","{x} ردیف مقدار شاخص خالی دارد و به مجموع چیزی نمی‌افزاید.","{x} पंक्तियों में माप खाली है और कुल में कुछ नहीं जोड़तीं।","{x}টি সারিতে পরিমাপ খালি ও মোটে কিছু যোগ করে না।","{x} filas tienen la medida vacía y no suman al total.","{x} lignes ont la mesure vide et n'ajoutent rien au total.","{x} linhas têm a medida vazia e nada somam ao total.","{x} satırda ölçü boş ve toplama bir şey katmıyor.","{x} baris nilai ukurannya kosong dan tidak menambah total.","{x} 行指标为空，不计入总计。","Строк с пустым показателем: {x} — в итог не входят.","{x} Zeilen mit leerem Messwert zählen nicht zur Summe.","指標が空の行が{x}件あり、合計に加算されません。"],
+uncertain:["Measure chosen: {x}. If that is wrong, name the right column in your command.","منتخب پیمانہ: {x}۔ غلط ہو تو حکم میں درست کالم کا نام لکھیں۔","المقياس المختار: {x}. إن كان خاطئاً، سمِّ العمود الصحيح في أمرك.","شاخص انتخاب‌شده: {x}. اگر اشتباه است ستون درست را در فرمان نام ببرید.","चुना गया माप: {x}। गलत हो तो आदेश में सही कॉलम नाम लिखें।","নির্বাচিত পরিমাপ: {x}। ভুল হলে কমান্ডে সঠিক কলামের নাম লিখুন।","Medida elegida: {x}. Si es incorrecta, nombre la columna correcta en su comando.","Mesure choisie : {x}. Si c'est faux, nommez la bonne colonne dans votre commande.","Medida escolhida: {x}. Se estiver errada, nomeie a coluna certa no comando.","Seçilen ölçü: {x}. Yanlışsa komutunuzda doğru sütunu yazın.","Ukuran dipilih: {x}. Jika salah, sebut kolom yang benar dalam perintah.","所选指标：{x}。若不正确，请在命令中写明正确列名。","Выбран показатель: {x}. Если неверно, назовите нужный столбец в команде.","Gewählte Kennzahl: {x}. Falls falsch, richtige Spalte im Befehl nennen.","選択した指標：{x}。違う場合はコマンドで正しい列名を指定してください。"],
+skipped:["Summary sheet(s) not double-counted: {x}.","خلاصہ شیٹ دو بار نہیں گنی گئی: {x}۔","أوراق الملخص لم تُحسب مرتين: {x}.","برگه خلاصه دو بار شمرده نشد: {x}.","सारांश शीट दो बार नहीं गिनी गई: {x}।","সারাংশ শিট দুবার গোনা হয়নি: {x}।","Hojas de resumen no contadas dos veces: {x}.","Feuilles de résumé non comptées deux fois : {x}.","Planilhas de resumo não contadas duas vezes: {x}.","Özet sayfaları iki kez sayılmadı: {x}.","Lembar ringkasan tidak dihitung dua kali: {x}.","汇总表未重复计算：{x}。","Сводные листы не посчитаны дважды: {x}.","Zusammenfassungs-Blätter nicht doppelt gezählt: {x}.","集計シートは二重計上していません：{x}。"],
+future:["{x} rows are dated in the future — check the dates.","{x} قطاریں مستقبل کی تاریخ کی ہیں — تاریخیں جانچیں۔","{x} صفوف بتاريخ مستقبلي — تحقق من التواريخ.","{x} ردیف تاریخ آینده دارد — تاریخ‌ها را بررسی کنید.","{x} पंक्तियाँ भविष्य की तारीख की हैं — तारीखें जाँचें।","{x}টি সারির তারিখ ভবিষ্যতের — তারিখ যাচাই করুন।","{x} filas tienen fecha futura — revise las fechas.","{x} lignes sont datées dans le futur — vérifiez les dates.","{x} linhas com data futura — verifique as datas.","{x} satır gelecek tarihli — tarihleri kontrol edin.","{x} baris bertanggal masa depan — periksa tanggalnya.","{x} 行日期在未来 — 请检查日期。","Строк с будущей датой: {x} — проверьте даты.","{x} Zeilen in der Zukunft datiert — Daten prüfen.","未来の日付の行が{x}件 — 日付を確認してください。"],
+outlierWarn:["{x} unusually high/low values — one wrong entry can bend the whole report.","{x} غیر معمولی اونچی/نیچی اقدار — ایک غلط اندراج پوری رپورٹ بگاڑ سکتا ہے۔","{x} قيم عالية/منخفضة بشكل غير عادي — إدخال خاطئ قد يحرّف التقرير.","{x} مقدار غیرعادی بالا/پایین — یک ورودی اشتباه گزارش را منحرف می‌کند.","{x} असामान्य ऊँचे/नीचे मान — एक गलत प्रविष्टि रिपोर्ट बिगाड़ सकती है।","{x}টি অস্বাভাবিক উঁচু/নিচু মান — একটি ভুল এন্ট্রি রিপোর্ট বদলে দিতে পারে।","{x} valores inusualmente altos/bajos — un error puede torcer el informe.","{x} valeurs anormalement hautes/basses — une erreur peut fausser le rapport.","{x} valores incomumente altos/baixos — um erro pode distorcer o relatório.","{x} olağandışı yüksek/düşük değer — tek yanlış giriş raporu bozabilir.","{x} nilai sangat tinggi/rendah — satu entri salah bisa membelokkan laporan.","{x} 个异常高/低值 — 一条错误记录可能扭曲报告。","Необычно высоких/низких значений: {x} — одна ошибка исказит отчёт.","{x} ungewöhnlich hohe/niedrige Werte — ein Fehler verzerrt den Bericht.","異常に高い/低い値が{x}件 — 1件の誤りで報告が歪みます。"]
+};
+function warnText(k,x){var a=WARN[k]||[];var i=RL_LANGS.indexOf(aiLang());var s=a[i>-1?i:0]||a[0]||k;
+  return x!==undefined?s.split("{x}").join(x):s;}
+
+/* ---- fuzzy command understanding: Roman Urdu + English + typos ---- */
+function lev(a,b){a=String(a);b=String(b);var m=a.length,n=b.length;if(!m)return n;if(!n)return m;
+  var prev=[],cur=[],i,j;for(j=0;j<=n;j++)prev[j]=j;
+  for(i=1;i<=m;i++){cur[0]=i;for(j=1;j<=n;j++){cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));}
+    var t=prev;prev=cur;cur=t;}return prev[n];}
+function fuzzyEq(a,b){if(a===b)return true;if(Math.abs(a.length-b.length)>2)return false;
+  var d=lev(a,b);return d<=(a.length>=7?2:1)||skeleton(a)===skeleton(b);}
+var SYN={mahina:"month",mahinay:"month",mahinon:"month",mahinawar:"month",ilaqa:"area",ilaqay:"area",
+behtari:"growth",behtar:"growth",barhotri:"growth",barha:"growth",izafa:"growth",kami:"decrease",
+kul:"total",tamam:"all",sab:"all",har:"all",batao:"show",dikhao:"show",bata:"show",kitna:"how much",
+kitni:"how much",kitnay:"how much",farokht:"sales",bikri:"sales",munafa:"profit",kharcha:"expense",
+kharchay:"expense",gahak:"customer",gahakun:"customer",agla:"next",aglay:"next",agli:"next",
+wajah:"why",kyun:"why",kyon:"why",hadaf:"target",asal:"actual",sirf:"only",bhi:"also",
+graph:"chart",tasveer:"chart",banao:"make",bana:"make",karo:"do",kar:"do",do2:"do",
+download2:"download",report2:"report",ausat:"average",sabse:"top",zyada:"most",zayada:"most",
+kam2:"less",gira:"fall",giri:"fall",giravat:"fall",nuksan:"loss",nuqsan:"loss",jama:"total",
+hisaab:"calculate",hisab:"calculate",sheet2:"sheet",wala:"",wali:"",walay:"",ka:"",ki:"",ke:"",ko:"",mein:"in",ma:"in",sy:"from",se:"from",aur:"and",ya:"or",hai:"",ha:"",hain:"",tha:"",thi:"",mujha:"me",mujhe:"me",meri:"my",mera:"my",is:"this",usi:"that",yeh:"this",wo:"that",woh:"that"};
+var KEYWORDS=["month","wise","growth","improvement","area","region","sheet","target","actual","forecast","report","chart","summary","download","average","total","profit","sales","expense","customer","product","top","why","cause","root","save","repeat","compare","difference","net","add","next","all","only","also","show","make","fall","decrease","increase","best","worst","anomaly","unusual","leaving","margin"];
+function normalizeCommand(raw){
+  var q=String(raw||"").toLowerCase().replace(/[_-]+/g," ");
+  var words=q.split(/[^a-z0-9%]+/).filter(Boolean);
+  var out=words.map(function(w){
+    if(SYN[w]!==undefined)return SYN[w];
+    if(w.length>=4&&!/^\d+$/.test(w)){
+      for(var i=0;i<KEYWORDS.length;i++){if(fuzzyEq(w,KEYWORDS[i]))return KEYWORDS[i];}
+    }
+    return w;
+  }).filter(Boolean);
+  return out.join(" ");
+}
+function commandSheetFuzzy(q){
+  var direct=commandSheet(q);if(direct)return direct;
+  var names=(state.sheets||[]).map(function(x){return x.name});
+  state.rows.forEach(function(r){["sheet","region","area","exchange"].forEach(function(c){
+    if(r[c]&&names.indexOf(String(r[c]))<0)names.push(String(r[c]))})});
+  var words=q.split(/[^a-z]+/).filter(function(w){return w.length>=4});
+  for(var i=0;i<names.length;i++){var n=String(names[i]).toLowerCase();
+    for(var j=0;j<words.length;j++)if(fuzzyEq(words[j],n))return names[i];}
+  return null;
+}
+function commandMeasureFuzzy(q){
+  var direct=commandMeasure(q);if(direct)return direct;
+  var words=q.split(/[^a-z]+/).filter(Boolean);
+  var cols=(state.numCols||[]).filter(function(c){return !/target|goal|hadaf|budget/.test(c)});
+  for(var i=0;i<cols.length;i++){var parts=cols[i].split("_").filter(function(p){return p.length>=3});
+    var hits=0;parts.forEach(function(p){if(words.some(function(w){return fuzzyEq(w,p)}))hits++;});
+    if(parts.length&&hits===parts.length)return cols[i];}
+  if(/net add|netad/.test(q.replace(/\s+/g,""))||words.some(function(w){return fuzzyEq(w,"net")})&&words.some(function(w){return fuzzyEq(w,"add")}))
+    return cols.filter(function(c){return /net.*add|add/.test(c)})[0]||null;
+  return null;
+}
+
+/* ---- wrong-data warnings ---- */
+function computeWarnings(){
+  var rows=state.rows,M=state.measure,out=[];
+  if(!rows.length||!M)return out;
+  var prof=profile(rows);
+  var missing=prof.info.reduce(function(a,i){return a+i.missing},0);
+  if(missing)out.push({level:missing/(rows.length*prof.cols.length)>0.25?"high":"med",text:warnText("missing",missing)});
+  var _dup=Math.max(state.cleaned?state.cleaned.dup:0,state.messyTotals?state.messyTotals.dup:0);
+  var _tot=Math.max(state.cleaned?state.cleaned.totalRows:0,state.messyTotals?state.messyTotals.totalRows:0);
+  if(_dup)out.push({level:"med",text:warnText("duplicates",_dup)});
+  if(_tot)out.push({level:"high",text:warnText("totalRows",_tot)});
+  if(state.messy&&state.messy.formulaErrors)out.push({level:"high",text:warnText("formulaErrors",state.messy.formulaErrors)});
+  if(state.skippedSheets&&state.skippedSheets.length)out.push({level:"med",text:warnText("skipped",state.skippedSheets.join(", "))});
+  var vals=rows.map(function(r){return num(r[M])});
+  var blank=vals.filter(function(v){return !isFinite(v)}).length;
+  if(blank)out.push({level:blank/rows.length>0.2?"high":"med",text:warnText("blankMeasure",blank)});
+  var neg=vals.filter(function(v){return isFinite(v)&&v<0}).length;
+  if(neg)out.push({level:"med",text:warnText("negative",neg)});
+  var st=stats(vals.filter(isFinite));
+  if(st.count>=8){var iqr=st.q3-st.q1,lo=st.q1-1.5*iqr,hi=st.q3+1.5*iqr;
+    var an=vals.filter(function(v){return isFinite(v)&&(v<lo||v>hi)}).length;
+    if(an)out.push({level:"med",text:warnText("outlierWarn",an)});}
+  /* month gaps + future dates */
+  var p=state.pro;
+  if(p&&p.trend&&p.trend.length>2){
+    var have={};p.trend.forEach(function(t){have[t.month]=1});
+    var first=p.trend[0].month,last=p.trend[p.trend.length-1].month,gaps=[];
+    var cur=first,guard=0;
+    while(cur<last&&guard++<240){var y=+cur.slice(0,4),mo=+cur.slice(5,7)+1;
+      if(mo>12){mo=1;y++;}cur=y+"-"+String(mo).padStart(2,"0");
+      if(cur<last&&!have[cur])gaps.push(cur);}
+    if(gaps.length)out.push({level:"med",text:warnText("monthGaps",gaps.slice(0,6).join(", "))});
+    var now=new Date(),nowKey=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0");
+    var fut=p.trend.filter(function(t){return t.month>nowKey}).length;
+    if(fut)out.push({level:"med",text:warnText("future",fut)});
+  }
+  if((state.numCols||[]).length>1)out.push({level:"low",text:warnText("uncertain",M)});
+  state.warnings=out;return out;
+}
+function renderWarnings(){
+  var el=$("dataWarnings");if(!el)return;
+  var w=computeWarnings();
+  if(!w.length){el.innerHTML="";el.style.display="none";return;}
+  el.style.display="block";
+  el.innerHTML="<h4 style='margin:0 0 8px;color:#9a5b00'>⚠️ "+esc(rl("warnings"))+"</h4>"+
+    w.map(function(x){return "<p style='margin:4px 0'>"+(x.level==="high"?"🔴":x.level==="med"?"🟠":"🔵")+" "+esc(x.text)+"</p>"}).join("");
+}
+
+/* ---- auto chart: shape of data decides ---- */
+function autoChartRender(){
+  var wrap=$("autoChartWrap"),cv=$("autoChart"),title=$("autoChartTitle");
+  if(!wrap||!cv||!state.rows.length)return;
+  var p=state.pro||proAnalyse();if(!p)return;
+  wrap.style.display="block";
+  if(p.trend&&p.trend.length>=3){
+    if(title)title.textContent="📊 "+rl("autoChart")+" — "+state.measure+" · "+rl("trend");
+    lineChart("autoChart",p.trend.map(function(t){return t.month}),
+      p.trend.map(function(t){return t.value}),
+      p.forecast&&p.forecast.length?[p.forecast[0].forecast]:[]);
+  }else if(p.segments&&p.segments.length){
+    if(title)title.textContent="📊 "+rl("autoChart")+" — "+state.measure+" · "+rl("segments");
+    if(p.segments.length<=6)donut("autoChart",p.segments.map(function(s){return[s.segment,s.value]}));
+    else barChart("autoChart",p.segments.map(function(s){return[s.segment,s.value]}));
+  }else{wrap.style.display="none";}
+}
+
+/* ---- target vs actual ---- */
+function targetActual(q,only){
+  var rows=state.rows,M=state.measure;
+  if(only){var o=String(only).toLowerCase();
+    var f=rows.filter(function(r){return ["sheet","region","area","exchange"].some(function(c){
+      return r[c]!=null&&String(r[c]).toLowerCase()===o})});
+    if(f.length)rows=f;}
+  var targetCol=(state.numCols||[]).filter(function(c){return /target|goal|hadaf|budget|plan/.test(c)&&c!==M})[0]||null;
+  var cmdTarget=null;
+  var m=String(q||"").match(/target\s*(?:of\s*)?([\d,]+(?:\.\d+)?)/);
+  if(m)cmdTarget=parseFloat(m[1].replace(/,/g,""));
+  if(!targetCol&&cmdTarget==null){state.targetActual=null;
+    return "<p>🎯 "+esc(rl("noTarget"))+"</p>";}
+  var mCols=state.cols.filter(function(c){return /month|period|date/.test(c)});
+  var byMonth={};
+  rows.forEach(function(r){var mk=null;for(var i=0;i<mCols.length&&!mk;i++)mk=monthKey(r[mCols[i]]);
+    var key=mk||String(r[state.catCols[0]]||"—");
+    byMonth[key]=byMonth[key]||{actual:0,target:0};
+    byMonth[key].actual+=num(r[M])||0;
+    byMonth[key].target+=cmdTarget!=null?0:(targetCol?(num(r[targetCol])||0):0);});
+  if(cmdTarget!=null)Object.keys(byMonth).forEach(function(k){byMonth[k].target=cmdTarget;});
+  var keys=Object.keys(byMonth).sort();
+  var flat=keys.map(function(k){var a=byMonth[k].actual,t=byMonth[k].target;
+    return {period:k,actual:Math.round(a*100)/100,target:Math.round(t*100)/100,
+      difference:Math.round((a-t)*100)/100,achievement:t?Math.round(a/t*10000)/100:null};});
+  var totA=flat.reduce(function(s,r){return s+r.actual},0),totT=flat.reduce(function(s,r){return s+r.target},0);
+  state.targetActual={rows:flat,measure:M,targetCol:targetCol,cmdTarget:cmdTarget,
+    totalActual:totA,totalTarget:totT,achievement:totT?totA/totT*100:null};
+  var body=flat.map(function(r){var ok=r.difference>=0;
+    return "<tr><td>"+esc(r.period)+"</td><td>"+fmt(r.actual)+"</td><td>"+fmt(r.target)+"</td><td style='color:"+(ok?"#0a7d4f":"#c0392b")+"'><b>"+(ok?"▲ +":"▼ ")+fmt(r.difference)+"</b></td><td>"+(r.achievement!=null?pct(r.achievement):"—")+"</td></tr>"}).join("");
+  var panel=$("areaMonthPanel"),out=$("areaMonthOut");
+  if(panel&&out){panel.style.display="block";
+    out.innerHTML="<h4 style='margin:0 0 8px'>🎯 "+esc(rl("targetActual"))+" — "+esc(M)+"</h4>"+
+      "<table class='da-table'><tr><th>"+esc(rl("month"))+"</th><th>"+esc(rl("actual"))+"</th><th>"+esc(rl("target"))+"</th><th>"+esc(rl("variance"))+"</th><th>"+esc(rl("achievement"))+"</th></tr>"+body+
+      "<tr><td><b>"+esc(rl("total"))+"</b></td><td><b>"+fmt(totA)+"</b></td><td><b>"+fmt(totT)+"</b></td><td><b>"+fmt(totA-totT)+"</b></td><td><b>"+(totT?pct(totA/totT*100):"—")+"</b></td></tr></table>";
+    barChart("areaChart",flat.map(function(r){return[r.period,r.actual]}));}
+  return "<p><b>🎯 "+esc(rl("targetActual"))+" ("+esc(M)+"):</b> "+esc(rl("actual"))+" "+fmt(totA)+
+    " · "+esc(rl("target"))+" "+fmt(totT)+" · "+esc(rl("achievement"))+" "+(totT?pct(totA/totT*100):"—")+
+    " · "+esc(rl("variance"))+" "+fmt(totA-totT)+".</p>";
+}
+
+/* ---- root-cause drilldown: who moved the change ---- */
+function rootCause(only){
+  var rows=state.rows,M=state.measure;
+  var mCols=state.cols.filter(function(c){return /month|period|date/.test(c)});
+  var areaCol=state.cols.filter(function(c){return /^(region|area|exchange|city|branch|zone|sheet)$/.test(c)})[0]
+    ||state.catCols[0];
+  var monthsSet={},cell={};
+  rows.forEach(function(r){var mk=null;for(var i=0;i<mCols.length&&!mk;i++)mk=monthKey(r[mCols[i]]);
+    if(!mk)return;monthsSet[mk]=1;
+    var a=areaCol?String(r[areaCol]||"—"):"—";
+    (cell[a]=cell[a]||{})[mk]=(cell[a][mk]||0)+(num(r[M])||0);});
+  var months=Object.keys(monthsSet).sort();
+  if(months.length<2||!Object.keys(cell).length){state.rootCause=null;
+    return "<p>"+esc(rl("rootCause"))+": month + area columns are needed for drilldown.</p>";}
+  var first=months[0],last=months[months.length-1];
+  var drivers=Object.keys(cell).map(function(a){
+    var f=cell[a][first]||0,l=cell[a][last]||0;
+    return {driver:a,first:f,last:l,change:l-f,
+      changePct:f?(l-f)/Math.abs(f)*100:null};}).sort(function(x,y){return Math.abs(y.change)-Math.abs(x.change)});
+  var totalChange=drivers.reduce(function(s,d){return s+d.change},0);
+  drivers.forEach(function(d){d.shareOfChange=totalChange?Math.round(d.change/totalChange*10000)/100:null;});
+  /* biggest single-month move */
+  var monthTotals=months.map(function(mo){return Object.keys(cell).reduce(function(s,a){return s+(cell[a][mo]||0)},0)});
+  var bigMove=null;
+  for(var i=1;i<months.length;i++){var d=monthTotals[i]-monthTotals[i-1];
+    if(!bigMove||Math.abs(d)>Math.abs(bigMove.change))bigMove={month:months[i],change:d,
+      pct:monthTotals[i-1]?d/Math.abs(monthTotals[i-1])*100:null};}
+  state.rootCause={drivers:drivers,first:first,last:last,totalChange:totalChange,biggestMove:bigMove,measure:M};
+  var body=drivers.slice(0,12).map(function(d){var ok=d.change>=0;
+    return "<tr><td><b>"+esc(d.driver)+"</b></td><td>"+fmt(d.first)+"</td><td>"+fmt(d.last)+"</td><td style='color:"+(ok?"#0a7d4f":"#c0392b")+"'><b>"+(ok?"+":"")+fmt(d.change)+"</b></td><td>"+(d.changePct!=null?pct(d.changePct):"—")+"</td><td>"+(d.shareOfChange!=null?pct(d.shareOfChange):"—")+"</td></tr>"}).join("");
+  var panel=$("areaMonthPanel"),out=$("areaMonthOut");
+  if(panel&&out){panel.style.display="block";
+    out.innerHTML="<h4 style='margin:0 0 8px'>🔍 "+esc(rl("rootCause"))+" — "+esc(M)+" ("+esc(first)+" → "+esc(last)+")</h4>"+
+      "<table class='da-table'><tr><th>"+esc(rl("driver"))+"</th><th>"+esc(first)+"</th><th>"+esc(last)+"</th><th>"+esc(rl("change"))+"</th><th>%</th><th>"+esc(rl("share"))+"</th></tr>"+body+"</table>";
+    barChart("areaChart",drivers.slice(0,10).map(function(d){return[d.driver,Math.abs(d.change)]}));}
+  var top=drivers[0];
+  return "<p><b>🔍 "+esc(rl("rootCause"))+" ("+esc(M)+"):</b> "+esc(first)+" → "+esc(last)+
+    " · "+esc(rl("change"))+" "+fmt(totalChange)+
+    (top?" · "+esc(rl("driver"))+": <b>"+esc(top.driver)+"</b> "+(top.change>=0?"+":"")+fmt(top.change)+
+      (top.shareOfChange!=null?" ("+pct(top.shareOfChange)+" "+esc(rl("share"))+")":""):"")+
+    (bigMove?" · "+esc(bigMove.month)+": "+(bigMove.change>=0?"+":"")+fmt(bigMove.change):"")+".</p>";
+}
+
+/* ---- saved / repeat commands + history ---- */
+function loadSaved(){try{return JSON.parse(localStorage.getItem("bms-analyst-saved-commands")||"[]")}catch(e){return[]}}
+function storeSaved(a){try{localStorage.setItem("bms-analyst-saved-commands",JSON.stringify(a.slice(0,20)))}catch(e){}}
+function loadHistory(){try{return JSON.parse(localStorage.getItem("bms-analyst-command-history")||"[]")}catch(e){return[]}}
+function pushHistory(cmd){if(!cmd)return;var h=loadHistory().filter(function(x){return x!==cmd});
+  h.unshift(cmd);try{localStorage.setItem("bms-analyst-command-history",JSON.stringify(h.slice(0,5)))}catch(e){}
+  renderSaved();}
+function renderSaved(){
+  var el=$("savedCommands");if(!el)return;
+  var saved=loadSaved(),hist=loadHistory();
+  if(!saved.length&&!hist.length){el.innerHTML="";return;}
+  var h="";
+  if(saved.length)h+="<p style='margin:10px 0 4px'><b>💾 Saved commands — one tap runs again on the new file:</b></p><p style='margin:0'>"+
+    saved.map(function(s,i){return "<button type='button' onclick='runSavedCommand("+i+")' style='margin:2px'>▶ "+esc(s.name||s.command)+"</button>"+
+      "<button type='button' onclick='deleteSavedCommand("+i+")' aria-label='Delete saved command' style='margin:2px'>✕</button>"}).join("")+"</p>";
+  if(hist.length)h+="<p style='margin:10px 0 4px;color:#555'><b>Recent:</b></p><p style='margin:0'>"+
+    hist.map(function(c){return "<button type='button' onclick='repeatCommand(this)' data-cmd=\""+esc(c)+"\" style='margin:2px'>"+esc(c.slice(0,60))+"</button>"}).join("")+"</p>";
+  el.innerHTML=h;
+}
+function saveCurrentCommand(){
+  var cmd=(($("aiQ")?$("aiQ").value:"")||state.lastCommandRaw||"").trim();
+  if(!cmd){var out=$("aiAnswer");if(out)out.innerHTML="<p>Write a command first, run it, then save it.</p>";return;}
+  var saved=loadSaved().filter(function(s){return s.command!==cmd});
+  saved.unshift({name:cmd.slice(0,50),command:cmd,at:new Date().toISOString()});
+  storeSaved(saved);renderSaved();
+  var out2=$("aiAnswer");if(out2)out2.innerHTML="<p>💾 "+esc(rl("savedDone"))+"</p>";
+}
+function runSavedCommand(i){var s=loadSaved()[i];if(!s)return;
+  if($("aiQ"))$("aiQ").value=s.command;askAI();}
+function deleteSavedCommand(i){var s=loadSaved();s.splice(i,1);storeSaved(s);renderSaved();}
+function repeatCommand(btn){var c=btn.getAttribute("data-cmd")||btn.textContent;
+  if($("aiQ"))$("aiQ").value=c;askAI();}
+window.saveCurrentCommand=saveCurrentCommand;window.runSavedCommand=runSavedCommand;
+window.deleteSavedCommand=deleteSavedCommand;window.repeatCommand=repeatCommand;
+window.normalizeCommand=normalizeCommand;window.computeWarnings=computeWarnings;
+window.targetActual=targetActual;window.rootCause=rootCause;
+document.addEventListener("DOMContentLoaded",function(){renderSaved();});
 
 })();

@@ -308,6 +308,13 @@ wInterest:["interest","سود","فائدة","بهره","ब्याज","সু
 wNet:["net salary","خالص تنخواہ","صافي الراتب","حقوق خالص","शुद्ध वेतन","নিট বেতন","salario neto","salaire net","salário líquido","net maaş","gaji bersih","净工资","чистая зарплата","Nettogehalt","手取り給与"],
 wEach:["each person","ہر شخص","كل شخص","هر نفر","प्रति व्यक्ति","প্রতি জন","cada persona","par personne","cada pessoa","kişi başı","per orang","每人","на человека","pro Person","1人あたり"],
 wBreakEven:["break-even units","بریک ایون اکائیاں","وحدات التعادل","واحد سربه‌سر","ब्रेक-ईवन इकाइयाँ","ব্রেক-ইভেন একক","unidades de equilibrio","unités au seuil","unidades de equilíbrio","başabaş adedi","unit titik impas","盈亏平衡数量","единиц безубыточности","Break-even-Stück","損益分岐数量"],
+executed:["Done — action completed.","ہو گیا — کام مکمل۔","تم — اكتمل الإجراء.","انجام شد — اقدام کامل شد.","हो गया — कार्य पूरा।","হয়ে গেছে — কাজ সম্পন্ন।","Hecho — acción completada.","Fait — action terminée.","Feito — ação concluída.","Tamam — işlem tamamlandı.","Selesai — tindakan selesai.","完成 — 操作已完成。","Готово — действие выполнено.","Erledigt — Aktion abgeschlossen.","完了 — アクションが完了しました。"],
+confirmBtn:["Confirm — do it","تصدیق — کر دیں","تأكيد — نفّذ","تأیید — انجام بده","पुष्टि — करें","নিশ্চিত — করুন","Confirmar — hacerlo","Confirmer — le faire","Confirmar — fazer","Onayla — yap","Konfirmasi — lakukan","确认 — 执行","Подтвердить — выполнить","Bestätigen — ausführen","確認 — 実行"],
+cancelBtn:["Cancel","منسوخ","إلغاء","لغو","रद्द करें","বাতিল","Cancelar","Annuler","Cancelar","İptal","Batal","取消","Отмена","Abbrechen","キャンセル"],
+approvalCard:["Approval needed first. Nothing has happened yet. Confirm only if this is exactly right:","پہلے منظوری لازم ہے۔ ابھی کچھ نہیں ہوا۔ صرف تب تصدیق کریں جب یہ بالکل درست ہو:","الموافقة مطلوبة أولاً. لم يحدث شيء بعد. أكّد فقط إن كان هذا صحيحاً تماماً:","ابتدا تأیید لازم است. هنوز چیزی نشده. فقط اگر دقیقاً درست است تأیید کنید:","पहले अनुमोदन ज़रूरी है। अभी कुछ नहीं हुआ। केवल तभी पुष्टि करें जब यह बिल्कुल सही हो:","আগে অনুমোদন দরকার। এখনো কিছু হয়নি। ঠিক হলেই নিশ্চিত করুন:","Se necesita aprobación primero. Aún no ha pasado nada. Confirme solo si es exacto:","Approbation d'abord. Rien ne s'est encore passé. Confirmez seulement si c'est exact :","Aprovação primeiro. Nada aconteceu ainda. Confirme só se estiver exato:","Önce onay gerekli. Henüz bir şey olmadı. Yalnızca tam doğruysa onaylayın:","Persetujuan dulu. Belum ada yang terjadi. Konfirmasi hanya jika tepat:","需要先批准。尚未发生任何事。仅当完全正确时才确认：","Сначала нужно подтверждение. Пока ничего не произошло. Подтверждайте, только если всё точно:","Zuerst Genehmigung nötig. Noch ist nichts geschehen. Nur bestätigen, wenn exakt richtig:","まず承認が必要です。まだ何も起きていません。正確な場合のみ確認してください："],
+notExecuted:["Not executed — I could not find that record/button on this page. Nothing was changed.","نہیں ہوا — اس صفحے پر وہ ریکارڈ/بٹن نہیں ملا۔ کچھ نہیں بدلا۔","لم يُنفّذ — لم أجد ذلك السجل/الزر في هذه الصفحة. لم يتغير شيء.","اجرا نشد — آن رکورد/دکمه در این صفحه یافت نشد. چیزی تغییر نکرد.","नहीं हुआ — इस पृष्ठ पर वह रिकॉर्ड/बटन नहीं मिला। कुछ नहीं बदला।","হয়নি — এই পেজে সেই রেকর্ড/বোতাম পাওয়া যায়নি। কিছু বদলায়নি।","No ejecutado — no encontré ese registro/botón aquí. Nada cambió.","Non exécuté — enregistrement/bouton introuvable ici. Rien n'a changé.","Não executado — registro/botão não encontrado aqui. Nada mudou.","Çalıştırılmadı — bu sayfada o kayıt/düğme bulunamadı. Hiçbir şey değişmedi.","Tidak dijalankan — catatan/tombol itu tidak ditemukan di halaman ini. Tidak ada yang berubah.","未执行 — 在此页找不到该记录/按钮。没有任何改变。","Не выполнено — запись/кнопка не найдена на этой странице. Ничего не изменилось.","Nicht ausgeführt — Datensatz/Button hier nicht gefunden. Nichts geändert.","未実行 — このページにその記録/ボタンが見つかりません。何も変わっていません。"],
+exported:["Exported the table on this page as CSV.","اس صفحے کی جدول CSV میں بھیج دی۔","تم تصدير جدول هذه الصفحة CSV.","جدول این صفحه CSV صادر شد.","इस पृष्ठ की तालिका CSV में भेजी।","এই পেজের টেবিল CSV রপ্তানি হয়েছে।","Tabla de esta página exportada como CSV.","Tableau de cette page exporté en CSV.","Tabela desta página exportada como CSV.","Bu sayfadaki tablo CSV olarak dışa aktarıldı.","Tabel halaman ini diekspor sebagai CSV.","已将此页表格导出为 CSV。","Таблица этой страницы экспортирована в CSV.","Tabelle dieser Seite als CSV exportiert.","このページの表をCSVに書き出しました。"],
+opening:["Opening","کھول رہا ہوں","أفتح","باز می‌کنم","खोल रहा हूँ","খুলছি","Abriendo","Ouverture","Abrindo","Açılıyor","Membuka","正在打开","Открываю","Öffne","開いています"],
 approvalsName:["Approvals","منظوریاں","الموافقات","تأییدها","अनुमोदन","অনুমোদন","Aprobaciones","Approbations","Aprovações","Onaylar","Persetujuan","审批","Согласования","Genehmigungen","承認"]
 };
 function t(k,m,x){var a=T[k]||[];var s=a[LANGS.indexOf(lang)]||a[0]||k;if(m)s=s.split("{m}").join(m);if(x!==undefined){s=s.split("{x}").join(x).split("{r}").join(x).split("{e}").join(x);}return s;}
@@ -418,11 +425,17 @@ function calc(raw){
  return null;
 }
 /* ---------- routing ---------- */
-var DANGER=["delete","remove","erase","pay now","make payment","send money","refund","approve and pay","hatao","mitao","delete karo","paisay bhejo","payment karo","منظور کر کے ادائیگی"];
+var DANGER=["delete","remove","erase","pay now","make payment","send money","refund","approve and pay","hatao","mitao","delete karo","paisay bhejo","payment karo","ada karo","adaigi","tankhwah do","salary pay","wapas karo","منظور کر کے ادائیگی","حذف","ادائیگی کرو"];
+function lev2(a,b){var m=a.length,n=b.length;if(!m)return n;if(!n)return m;
+ var prev=[],cur=[],i,j;for(j=0;j<=n;j++)prev[j]=j;
+ for(i=1;i<=m;i++){cur[0]=i;for(j=1;j<=n;j++)cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));
+  var tmp=prev;prev=cur;cur=tmp;}return prev[n];}
 function findModule(s){
  var best=null,bestScore=0;
+ var toks=s.split(/[^a-z]+/).filter(Boolean);
  MODS.forEach(function(m){var score=0;
-   m[4].split(" ").forEach(function(w){if(w.length>2&&s.indexOf(w)>-1)score+=w.length;});
+   m[4].split(" ").forEach(function(w){if(w.length>2&&s.indexOf(w)>-1)score+=w.length;
+     else if(w.length>=5&&toks.some(function(x){return Math.abs(x.length-w.length)<=1&&lev2(x,w)<=1;}))score+=w.length-1;});
    var nm=modName(m[0]).toLowerCase();if(nm.length>2&&s.indexOf(nm)>-1)score+=20;
    if(score>bestScore){bestScore=score;best=m;}});
  return bestScore>0?best:null;
@@ -476,18 +489,128 @@ function build(){
      b.className="ai-chip";b.textContent=c.label;
      b.onclick=function(){inp.value=c.label;answer(c.q);};chips.appendChild(b);});
  }
+ function esc2(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]});}
+ function pageTable(){var tables=[].slice.call(document.querySelectorAll("table"))
+   .filter(function(tb){return !tb.closest("#bmsAskAI")&&tb.querySelectorAll("tr").length>1;});
+   tables.sort(function(a,b){return b.querySelectorAll("tr").length-a.querySelectorAll("tr").length;});
+   return tables[0]||null;}
+ function exportTable(){
+   var tb=pageTable();if(!tb)return false;
+   var rows=[].slice.call(tb.querySelectorAll("tr")).map(function(tr){
+     return [].slice.call(tr.querySelectorAll("th,td")).map(function(c){
+       var v=(c.innerText||c.textContent||"").trim().replace(/\s+/g," ");
+       return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(",");});
+   var a=document.createElement("a");
+   a.href=URL.createObjectURL(new Blob([rows.join("\n")],{type:"text/csv"}));
+   a.download="bms-"+page.replace(".html","")+"-export.csv";a.click();
+   return true;}
+ function tableFormula(s){
+   /* "total of amount column" / "average salary column" over the page table:
+      choose the table whose header actually matches the command words */
+   var tables=[].slice.call(document.querySelectorAll("table"))
+     .filter(function(x){return !x.closest("#bmsAskAI")&&x.querySelectorAll("tr").length>1;});
+   if(!tables.length)return null;
+   var tb=null,bestScore=-1;
+   tables.forEach(function(x){
+     var h=[].slice.call(x.querySelectorAll("tr:first-child th"))
+       .map(function(c){return (c.innerText||c.textContent||"").trim().toLowerCase();});
+     var score=0;h.forEach(function(cell){cell.split(/[^a-z]+/).forEach(function(w){
+       if(w.length>2&&s.indexOf(w)>-1)score++;});});
+     if(score>bestScore){bestScore=score;tb=x;}});
+   if(!tb)return null;
+   var how=/average|mean|ausat/.test(s)?"avg":/count|kitnay|how many/.test(s)?"count":
+     /maximum|max|sab se zyada/.test(s)?"max":/minimum|min|sab se kam/.test(s)?"min":
+     /total|sum|kul|jama/.test(s)?"sum":null;
+   if(!how||!/column|table|list|record/.test(s))return null;
+   var head=[].slice.call(tb.querySelectorAll("tr:first-child th"))
+     .map(function(c){return (c.innerText||c.textContent||"").trim().toLowerCase();});
+   var col=-1,best=0;
+   head.forEach(function(h,i){var words=h.split(/[^a-z]+/).filter(function(w){return w.length>2});
+     var score=words.filter(function(w){return s.indexOf(w)>-1;}).length;
+     if(score>best){best=score;col=i;}});
+   if(col<0){ /* fall back: first mostly-numeric column */
+     var trs=[].slice.call(tb.querySelectorAll("tr")).slice(1);
+     for(var i=0;i<head.length;i++){var nums=trs.map(function(tr){
+       var c=tr.children[i];return c?parseFloat((c.innerText||c.textContent||"").replace(/[^0-9.\-]/g,"")):NaN;})
+       .filter(isFinite);if(nums.length>=Math.max(1,trs.length*0.6)){col=i;break;}}}
+   if(col<0)return null;
+   var vals=[].slice.call(tb.querySelectorAll("tr")).slice(1).map(function(tr){
+     var c=tr.children[col];return c?parseFloat((c.innerText||c.textContent||"").replace(/[^0-9.\-]/g,"")):NaN;})
+     .filter(isFinite);
+   if(!vals.length)return null;
+   var sum=vals.reduce(function(a,b){return a+b;},0);
+   var r=how==="avg"?sum/vals.length:how==="count"?vals.length:
+     how==="max"?Math.max.apply(null,vals):how==="min"?Math.min.apply(null,vals):sum;
+   return {r:r,eq:(head[col]||"column")+" · "+vals.length+" rows · "+how+" = "+fmt(r)};}
+ function findRowButton(kind,nameHint){
+   var btns=[].slice.call(document.querySelectorAll("button,a"))
+     .filter(function(b){return !b.closest("#bmsAskAI")&&getComputedStyle(b).display!=="none";});
+   var words=kind==="delete"?["delete","remove","🗑","hatao","mitao","delemp","delleave","del(","delrecord"]:
+     ["pay","payment","ada","record payment","mark paid","paid"];
+   var cands=btns.filter(function(b){
+     var txt=((b.innerText||b.textContent||"")+" "+(b.getAttribute("aria-label")||"")+" "+(b.title||"")+" "+(b.getAttribute("onclick")||"")).toLowerCase();
+     return words.some(function(w){return txt.indexOf(w)>-1;});});
+   if(nameHint){var named=cands.filter(function(b){
+     var row=b.closest("tr,li,.card,.panel,div");
+     return row&&((row.innerText||row.textContent||"").toLowerCase().indexOf(nameHint)>-1);});
+     if(named.length)return named[0];}
+   return cands.length===1?cands[0]:null;}
+ function approvalGate(kind,q,m){
+   var nameHint=null;
+   var nm=q.toLowerCase().match(/(?:delete|remove|hatao|mitao|pay|ada karo)\s+([a-z][a-z ]{1,30}?)(?:\s+ko|\s+record|\s*$)/);
+   if(nm)nameHint=nm[1].trim();
+   show("⚠ "+t("approvalCard")+"<br><b>"+esc2(q)+"</b>"+
+     "<br><button type='button' id='aiConfirm' style='margin:10px 8px 0 0;background:#b3261e'>"+t("confirmBtn")+"</button>"+
+     "<button type='button' id='aiCancel' style='margin-top:10px;background:#5b6b62'>"+t("cancelBtn")+"</button>"+
+     "<br><a href='/approvals.html'>"+t("openBtn",t("approvalsName"))+"</a>");
+   var rec={kind:kind,command:q,page:page,at:new Date().toISOString(),status:"pending-approval"};
+   try{var arr=JSON.parse(localStorage.getItem("bms_ai_approvals")||"[]");arr.unshift(rec);
+     localStorage.setItem("bms_ai_approvals",JSON.stringify(arr.slice(0,50)));}catch(e){}
+   ans.querySelector("#aiCancel").onclick=function(){rec.status="cancelled";
+     try{var a2=JSON.parse(localStorage.getItem("bms_ai_approvals")||"[]");
+       if(a2[0])a2[0].status="cancelled";localStorage.setItem("bms_ai_approvals",JSON.stringify(a2));}catch(e){}
+     show(t("cancelBtn")+" ✓");};
+   ans.querySelector("#aiConfirm").onclick=function(){
+     var btn=findRowButton(kind,nameHint);
+     if(!btn){rec.status="approved-not-found";
+       show("⚠ "+t("notExecuted")+(m?openLink(m):""));return;}
+     rec.status="approved-executed";
+     try{var a3=JSON.parse(localStorage.getItem("bms_ai_approvals")||"[]");
+       if(a3[0])a3[0].status=rec.status;localStorage.setItem("bms_ai_approvals",JSON.stringify(a3));}catch(e){}
+     btn.click();
+     show("✅ "+t("executed")+"<br>"+esc2(q));};
+ }
  function answer(raw){
-   var q=(raw||inp.value||"").trim();if(!q)return;
+   var q=(raw||inp.value||"").trim();if(!q){show(t("formulaHelp"));inp.focus();return;}
    var s=" "+q.toLowerCase()+" ";
    if(q==="calculations"){show(t("formulaHelp"));return;}
    var danger=DANGER.some(function(w){return s.indexOf(w)>-1;});
    var m=findModule(s)||modById(sel.value);
-   if(danger){show("⚠ "+t("approval")+"<br><a href='/approvals.html'>"+t("openBtn",t("approvalsName"))+"</a>");return;}
+   if(danger){approvalGate(/delete|remove|erase|hatao|mitao|حذف/.test(s)?"delete":"pay",q,m);return;}
+   /* execute: export / print / search / add / open */
+   if(/\b(export|download|csv|excel)\b/.test(s)&&exportTable()){show("✅ "+t("exported"));return;}
+   if(/\b(print|print karo)\b/.test(s)){show("✅ "+t("executed"));window.print();return;}
+   var tf=tableFormula(s);
+   if(tf){show("<b>"+t("result",null,fmt(tf.r))+"</b><br>"+t("howCalc",null,tf.eq));return;}
    var c=calc(q);
    if(c){show("<b>"+t("result",null,fmt(c.r))+"</b><br>"+t("howCalc",null,c.eq));return;}
+   if(/\b(search|find|dhundo|talash)\b/.test(s)){
+     var term=q.replace(/.*\b(search|find|dhundo|talash)\b\s*(for\s*)?/i,"").trim();
+     var inp2=document.querySelector("input[type=search],input[placeholder*=earch i],input[placeholder*=ilter i]");
+     if(inp2&&term){inp2.value=term;inp2.dispatchEvent(new Event("input",{bubbles:true}));
+       inp2.dispatchEvent(new Event("change",{bubbles:true}));inp2.focus();
+       show("✅ "+t("executed")+" — "+esc2(term));return;}}
+   if(/\b(add|new|naya|shamil)\b/.test(s)&&m&&m[1].split("#")[0]===page){
+     var addBtn=[].slice.call(document.querySelectorAll("button,a"))
+       .filter(function(b){return !b.closest("#bmsAskAI")&&
+         /add|new|\+/.test((b.innerText||"").toLowerCase());})[0];
+     if(addBtn){addBtn.click();show("✅ "+t("executed")+" — "+modName(m[0]));return;}}
    var helpMode=has(s,["how","help","explain","what is","samajh","kaisay","kaise","first","start","shuru","pehlay","pehle"]);
    if(m&&(helpMode||q.indexOf("how ")===0||q.indexOf("first ")===0)){
      show("<b>"+modName(m[0])+"</b> — "+modPurpose(m[0])+"<br>"+t("steps",modName(m[0]))+openLink(m));return;}
+   if(m&&/\b(open|kholo|show|dikhao|go|le jao|chalao)\b/.test(s)){
+     show(t("opening")+" "+modName(m[0])+"…");
+     location.href="/"+m[1];return;}
    if(m){show(t("routed",modName(m[0]))+"<br>"+modPurpose(m[0])+openLink(m));return;}
    show(t("notFound"));
  }
