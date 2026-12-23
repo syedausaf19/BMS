@@ -14,8 +14,8 @@
 var APP="bms", COLOR="#065f3c";
 var PUBLIC_HIDE=["index.html","login.html","subscription.html","checkout.html","hub.html","guide.html","faq.html","terms.html","reset-password.html","partner.html","bio.html","status.html","licence.html","reviews.html","services.html"];
 var BUILD_PAGES=["esign.html"];
-var NAV=[["dashboard.html", "Dashboard"], ["command.html", "Command Center"], ["modules.html", "Modules"], ["contacts.html", "Suppliers & Billing"], ["inventory.html", "Inventory"], ["pos.html", "Point of Sale (POS)"], ["accounting.html", "Accounting"], ["campaigns.html", "Sales & Invoices"], ["booking.html", "Appointments & Bookings"], ["hrms.html", "HRMS"], ["team.html", "Staff & Team"], ["payroll.html", "Payroll"], ["support-desk.html", "Support Desk"], ["branches.html", "Multi-branch"], ["qr-menu.html", "QR Menu"], ["loyalty.html", "Loyalty"], ["esign.html", "E-Sign"], ["approvals.html", "Approvals"], ["reports.html", "Reports"], ["data-analyst.html", "Data Analyst"], ["integrations.html", "Integrations"], ["subscription.html", "Subscription"], ["agency.html", "Agency"], ["reviews.html", "Reviews"], ["licence.html", "Licence & White-Label"], ["guide.html", "User Guide"], ["faq.html", "FAQs"], ["hub.html", "Branleash Hub"]];
-var ICON={"dashboard.html":"\u{1F3E0}","command.html":"\u{1F3AF}","modules.html":"\u{1F9E9}","contacts.html":"\u{1F91D}","inventory.html":"\u{1F4E6}","pos.html":"\u{1F6D2}","accounting.html":"\u{1F9EE}","campaigns.html":"\u{1F9FE}","booking.html":"\u{1F4C5}","hrms.html":"\u{1F465}","team.html":"\u{1F465}","payroll.html":"\u{1F4B5}","support-desk.html":"\u{1F3A7}","branches.html":"\u{1F3E2}","qr-menu.html":"\u{1F37D}\uFE0F","loyalty.html":"\u2B50","esign.html":"\u270D\uFE0F","approvals.html":"\u2705","reports.html":"\u{1F4CA}","data-analyst.html":"\u{1F4C8}","integrations.html":"\u{1F50C}","subscription.html":"\u{1F4B3}","agency.html":"\u{1F3E2}","reviews.html":"\u2B50","licence.html":"\u{1F3AB}","guide.html":"\u{1F4D6}","faq.html":"\u2753","hub.html":"\u2B22"};
+var NAV=[["dashboard.html", "Dashboard"], ["command.html", "Command Center"], ["modules.html", "Modules"], ["contacts.html", "Suppliers & Billing"], ["inventory.html", "Inventory"], ["pos.html", "Point of Sale (POS)"], ["accounting.html", "Accounting"], ["campaigns.html", "Sales & Invoices"], ["booking.html", "Appointments & Bookings"], ["hrms.html", "HRMS"], ["team.html", "Staff & Team"], ["payroll.html", "Payroll"], ["support-desk.html", "Support Desk"], ["branches.html", "Multi-branch"], ["qr-menu.html", "QR Generator"], ["loyalty.html", "Loyalty"], ["esign.html", "E-Sign"], ["approvals.html", "Approvals"], ["reports.html", "Reports"], ["data-analyst.html", "Data Analyst"], ["integrations.html", "Integrations"], ["subscription.html", "Subscription"], ["agency.html", "Agency"], ["reviews.html", "Reviews"], ["licence.html", "Licence & White-Label"], ["guide.html", "User Guide"], ["faq.html", "FAQs"], ["hub.html", "Branleash Hub"]];
+var ICON={"dashboard.html":"\u{1F3E0}","command.html":"\u{1F3AF}","modules.html":"\u{1F9E9}","contacts.html":"\u{1F91D}","inventory.html":"\u{1F4E6}","pos.html":"\u{1F6D2}","accounting.html":"\u{1F9EE}","campaigns.html":"\u{1F9FE}","booking.html":"\u{1F4C5}","hrms.html":"\u{1F465}","team.html":"\u{1F465}","payroll.html":"\u{1F4B5}","support-desk.html":"\u{1F3A7}","branches.html":"\u{1F3E2}","qr-menu.html":"\u{1F532}","loyalty.html":"\u2B50","esign.html":"\u270D\uFE0F","approvals.html":"\u2705","reports.html":"\u{1F4CA}","data-analyst.html":"\u{1F4C8}","integrations.html":"\u{1F50C}","subscription.html":"\u{1F4B3}","agency.html":"\u{1F3E2}","reviews.html":"\u2B50","licence.html":"\u{1F3AB}","guide.html":"\u{1F4D6}","faq.html":"\u2753","hub.html":"\u2B22"};
 var REAL={};NAV.forEach(function(n){REAL[n[0]]=n[1];});
 var page=(location.pathname.split("/").pop()||"index.html").toLowerCase();
 function signedIn(){try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i)||"";
@@ -143,7 +143,7 @@ function ensureLabels(){
   });
 }
 function ensureNav(){
-  /* v37: static sidebar me QR Menu/Loyalty/E-Sign/Hub nahi thay, pro-rail
+  /* v37: static sidebar me QR Generator/Loyalty/E-Sign/Hub nahi thay, pro-rail
      me Reviews/Licence nahi thay — har nav me wohi asal naam+icon. */
   var want=["qr-menu.html","loyalty.html","esign.html","data-analyst.html","reviews.html","licence.html","hub.html"];
   document.querySelectorAll(".sidebar,.pro-rail").forEach(function(bar){
@@ -335,7 +335,7 @@ var MODS=[
 ["quotation","campaigns.html#bms18Sales","segtab_quotation","📄","quotation quote estimate rate","discount 5% on 15000","15000 − 5%"],
 ["expense","accounting.html#expenses","segtab_expense","💸","expense kharcha rent bill cost","total 45000 12000 8000","45000+12000+8000"],
 ["leave","hrms.html#leave","segtab_leave","🕐","leave chutti shift roster holiday","26 x 8","26 × 8"],
-["qrmenu","qr-menu.html","segtab_qrmenu","🍽️","qr menu restaurant khana","split 3600 among 4","3600 ÷ 4"],
+["qrmenu","qr-menu.html","segtab_qrmenu","🔲","qr code generator product link whatsapp payment wifi contact location text menu label barcode scan restaurant khana","split 3600 among 4","3600 ÷ 4"],
 ["loyalty","loyalty.html","segtab_loyalty","⭐","loyalty points reward customer","2% of 25000","25000 × 2%"],
 ["esign","esign.html","segtab_esign","✍️","esign sign signature dastakhat document","roi investment 50000 return 65000","(65000−50000)÷50000×100"]
 ];

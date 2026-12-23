@@ -86,7 +86,7 @@
     "BMS by Branleash": "BMS بذریعہ بران لیش",
     "Yearly billing saves 20%. Prices are owner-adjustable and may change anytime.":
       "سالانہ بلنگ پر 20٪ بچت۔ قیمتیں مالک کی مرضی سے کسی بھی وقت تبدیل ہو سکتی ہیں۔",
-    "QR Menu": "QR مینو", "Loyalty": "وفاداری", "E-Sign": "ای دستخط",
+    "QR Generator": "QR مینو", "Loyalty": "وفاداری", "E-Sign": "ای دستخط",
     "Reviews": "جائزے", "Open menu": "مینو کھولیں",
     "Base — dashboard, inventory, sales & invoices, suppliers, reports":
       "بیس — ڈیش بورڈ، انوینٹری، فروخت اور رسیدیں، سپلائرز، رپورٹس",

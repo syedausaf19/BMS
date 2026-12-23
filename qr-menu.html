@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="en"><head><script>/*v52 no-flash: dictionary loads synchronously in head, page stays hidden until translated — no English flash*/(function(){try{var ok=["en","ur","ar","fa","hi","bn","es","fr","pt","tr","id","zh","ru","de","ja"];var q=new URLSearchParams(location.search).get("lang");var l=(q&&ok.indexOf(q)>-1)?q:(localStorage.getItem("lang")||"en");if(q&&ok.indexOf(q)>-1)localStorage.setItem("lang",q);window.__bmsLang=l;if(l!=="en"){document.documentElement.classList.add("i18n-pending");document.write('<style>html.i18n-pending body{visibility:hidden!important}</style>');document.write('<script src="/dict-'+l+'.js?v=bms52"><\/script>');setTimeout(function(){document.documentElement.classList.remove("i18n-pending")},3000);}}catch(e){}})();</script><script>try{var d=localStorage.getItem("lm_dark");document.documentElement.dataset.theme=(d==="1"||(d!=="0"&&matchMedia("(prefers-color-scheme: dark)").matches))?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#1d4ed8"><title>QR Menu — BMS by Branleash</title>
+<html lang="en"><head><script>/*v53 no-flash: dictionary loads synchronously in head, page stays hidden until translated — no English flash*/(function(){try{var ok=["en","ur","ar","fa","hi","bn","es","fr","pt","tr","id","zh","ru","de","ja"];var q=new URLSearchParams(location.search).get("lang");var l=(q&&ok.indexOf(q)>-1)?q:(localStorage.getItem("lang")||"en");if(q&&ok.indexOf(q)>-1)localStorage.setItem("lang",q);window.__bmsLang=l;if(l!=="en"){document.documentElement.classList.add("i18n-pending");document.write('<style>html.i18n-pending body{visibility:hidden!important}</style>');document.write('<script src="/dict-'+l+'.js?v=bms53"><\/script>');setTimeout(function(){document.documentElement.classList.remove("i18n-pending")},3000);}}catch(e){}})();</script><script>try{var d=localStorage.getItem("lm_dark");document.documentElement.dataset.theme=(d==="1"||(d!=="0"&&matchMedia("(prefers-color-scheme: dark)").matches))?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1d4ed8"><title>QR Generator — BMS by Branleash</title>
 <link rel="manifest" href="/manifest.json"><link rel="icon" href="/favicon.ico" sizes="any">
 <style>:root{--brand:#1d4ed8}</style><style>
 *{box-sizing:border-box}body{font-family:Arial,sans-serif;background:var(--brand-soft,#f2f7f4);margin:0;color:#17251e}
@@ -19,42 +19,571 @@ button.ghost,.btn.ghost{background:#fff;color:var(--brand,#0a7d4f);border:2px so
 .preview{border:2px dashed #c9d4cd;border-radius:14px;padding:26px;text-align:center;background:#fff}
 .muted{color:#4c5d53}canvas{border:1px solid #c9d4cd;border-radius:10px;background:#fff;touch-action:none;max-width:100%}
 @media(max-width:760px){h1{font-size:23px}.wrap{padding:14px 10px 50px}}
-</style><link rel="stylesheet" href="/audit-fix.css?v=bms52"></head>
+</style><link rel="stylesheet" href="/audit-fix.css?v=bms53"><style>
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.tabs button{background:#fff;color:var(--brand,#0a7d4f);border:2px solid var(--brand,#0a7d4f);margin:0}
+.tabs button.sel{background:var(--brand,#0a7d4f)!important;color:#fff!important}
+button.small{padding:6px 10px;font-size:13px;min-height:34px}
+.bulkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:12px}
+.bulkcell{border:1px solid #e2e8e4;border-radius:10px;padding:6px;background:#fff}
+.bulkcell canvas{width:100%;height:auto;border:0}
+#printArea{display:none}
+@media print{body.printing>*{display:none!important}body.printing>#printArea{display:block!important}
+ .printgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6mm}
+ .printgrid img{width:100%}}
+</style></head>
 <body><main class="wrap">
 <div class="top"><a class="btn ghost" href="/dashboard.html">← Dashboard</a><b>BMS by Branleash</b></div>
-<h1>QR Menu</h1>
-<p class="muted">Build, preview and download. Saved on this device.</p>
+<h1>QR Generator</h1>
+<p class="muted">Make a QR code for anything — product, link, WhatsApp, payment, Wi-Fi, contact, location, text or menu. Made on this device, no internet needed.</p>
 
-<div class="grid"><section class="panel"><h3>QR Menu</h3>
+<section class="panel"><h3>Tell AI what QR you want</h3>
+<div class="row"><input id="aiCmd" placeholder="e.g. WhatsApp 03001234567 message Hello, or product Shoes price 2500 code SH-1" style="flex:3 1 280px"><button onclick="aiMake()" style="flex:0 0 auto">Make it</button></div>
+</section>
+
+<div class="tabs" role="tablist" id="typeTabs">
+<button data-type="product" onclick="setType('product')">Product</button>
+<button data-type="link" onclick="setType('link')">Link</button>
+<button data-type="whatsapp" onclick="setType('whatsapp')">WhatsApp</button>
+<button data-type="payment" onclick="setType('payment')">Payment</button>
+<button data-type="wifi" onclick="setType('wifi')">Wi-Fi</button>
+<button data-type="contact" onclick="setType('contact')">Contact</button>
+<button data-type="location" onclick="setType('location')">Location</button>
+<button data-type="text" onclick="setType('text')">Text</button>
+<button data-type="menu" onclick="setType('menu')">Menu</button>
+</div>
+
+<div class="grid"><section class="panel">
+<div class="pane" data-pane="product"><h3>Product</h3>
+<label>Product name</label><input id="pName">
+<div class="row"><div><label>Product code / SKU</label><input id="pCode"></div>
+<div><label>Price</label><input id="pPrice" type="number" min="0"></div>
+<div><label>Currency</label><input id="pCur" value="Rs"></div></div>
+<label>Product link (optional)</label><input id="pLink" placeholder="https://">
+</div>
+<div class="pane" data-pane="link" hidden><h3>Link</h3>
+<label>Link / website</label><input id="lUrl" placeholder="https://">
+<label>Label title</label><input id="lTitle">
+</div>
+<div class="pane" data-pane="whatsapp" hidden><h3>WhatsApp</h3>
+<label>Phone number with country code</label><input id="wPhone" placeholder="923001234567">
+<label>Message (optional)</label><textarea id="wMsg" rows="3"></textarea>
+</div>
+<div class="pane" data-pane="payment" hidden><h3>Payment</h3>
+<label>Account title</label><input id="payTitle">
+<label>Bank / wallet name</label><input id="payBank">
+<label>Account number / IBAN</label><input id="payAcc">
+<div class="row"><div><label>Amount (optional)</label><input id="payAmt" type="number" min="0"></div>
+<div><label>Reference (optional)</label><input id="payRef"></div></div>
+<p class="muted">Scan shows payment details. It does not move money.</p>
+</div>
+<div class="pane" data-pane="wifi" hidden><h3>Wi-Fi</h3>
+<label>Network name (SSID)</label><input id="wifiSsid">
+<label>Password</label><input id="wifiPass">
+<label>Security</label><select id="wifiSec"><option value="WPA">WPA / WPA2</option><option value="WEP">WEP</option><option value="nopass">No password</option></select>
+</div>
+<div class="pane" data-pane="contact" hidden><h3>Contact</h3>
+<label>Full name</label><input id="cName">
+<label>Phone</label><input id="cPhone">
+<label>Email</label><input id="cEmail" type="email">
+<label>Address</label><input id="cAddr">
+<label>Website (optional)</label><input id="cWeb" placeholder="https://">
+</div>
+<div class="pane" data-pane="location" hidden><h3>Location</h3>
+<label>Place name (optional)</label><input id="locName">
+<div class="row"><div><label>Latitude</label><input id="locLat" type="number" step="any"></div>
+<div><label>Longitude</label><input id="locLng" type="number" step="any"></div></div>
+<label>Map link (optional)</label><input id="locLink" placeholder="https://">
+</div>
+<div class="pane" data-pane="text" hidden><h3>Text</h3>
+<label>Your text</label><textarea id="tText" rows="5"></textarea>
+</div>
+<div class="pane" data-pane="menu" hidden><h3>Menu</h3>
 <label>Business name</label><input id="bn2">
 <div class="row"><input id="mn" placeholder="Item"><input id="mp" placeholder="Price" type="number" min="0"><input id="mc" placeholder="Category"></div>
-<button onclick="addItem()">Add item</button><button class="ghost" onclick="window.print()">Print</button>
-<div id="items"></div><p id="msg" role="status"></p></section>
-<section class="panel"><h3>Preview</h3><div class="preview" id="pv"></div>
-<h3 style="margin-top:16px">QR code</h3><div style="text-align:center"><img id="qr" alt="QR code" width="220" height="220"></div>
-<p class="muted">QR code</p></section></div>
+<button onclick="addItem()">Add item</button>
+<div id="items"></div>
+</div>
 
+<h3 style="margin-top:22px">Label design</h3>
+<label>Label title</label><input id="labTitle">
+<label>Label line under QR (price or note)</label><input id="labLine">
+<div class="row"><div><label>QR colour</label><input id="labColor" type="color" value="#111111"></div>
+<div><label>Background colour</label><input id="labBg" type="color" value="#ffffff"></div>
+<div><label>PNG size</label><select id="labSize"><option value="512">512 × 512</option><option value="1024" selected>1024 × 1024</option><option value="2048">2048 × 2048</option></select></div></div>
+<label>Logo in middle (optional)</label><input id="labLogo" type="file" accept="image/*">
+<p id="msg" role="status"></p>
+</section>
+
+<section class="panel"><h3>Preview</h3>
+<div style="text-align:center"><canvas id="labelCanvas" width="640" height="800" style="max-width:100%;height:auto"></canvas></div>
+<div>
+<button onclick="downloadPNG()">Download PNG</button>
+<button class="ghost" onclick="printLabel()">Print label</button>
+<button class="ghost" onclick="copyPayload()">Copy QR content</button>
+<button class="ghost" onclick="saveQR()">Save QR</button>
+</div>
+<p class="muted">QR content (what scan shows):</p>
+<pre id="payloadOut" style="white-space:pre-wrap;word-break:break-all;background:#f6f8f6;border-radius:10px;padding:12px"></pre>
+<h3>My saved QR codes</h3><div id="savedList"></div>
+</section></div>
+
+<section class="panel"><h3>Bulk product QR codes</h3>
+<p class="muted">Upload Excel or CSV with columns: name, price, code. Or paste CSV below.</p>
+<label>Choose Excel / CSV file</label><input id="bulkFile" type="file" accept=".csv,.xlsx,.xls,.txt">
+<label>Paste CSV here</label><textarea id="bulkCsv" rows="5" placeholder="name,price,code"></textarea>
+<div>
+<button onclick="makeBulk()">Make bulk QR sheet</button>
+<button class="ghost" onclick="downloadSample()">Download sample CSV</button>
+<button class="ghost" onclick="printSheet()">Print QR sheet</button>
+<button class="ghost" onclick="downloadSheetPNG()">Download sheet PNG</button>
+</div>
+<p id="bulkMsg" role="status"></p>
+<div id="bulkGrid" class="bulkgrid"></div>
+</section>
 </main>
+<div id="printArea" hidden></div>
 <script>
+/* BMS on-device QR encoder: byte mode, ECC M (Q with logo), versions 1-20.
+   Written for BMS; no external service, no network. Returns module matrix. */
+var BMSQR=(function(){"use strict";
+var ECC_PER_BLOCK={M:[10,16,26,18,24,16,18,22,22,26,30,22,22,24,24,28,28,26,26,26],
+Q:[13,22,18,26,18,24,18,22,20,24,28,26,24,20,30,24,28,28,26,30]};
+var NUM_BLOCKS={M:[1,1,1,2,2,4,4,4,5,5,5,8,9,9,10,10,11,13,14,16],
+Q:[1,1,2,2,4,4,6,6,8,8,8,10,12,16,12,17,16,18,21,20]};
+var ALIGN=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],
+[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90]];
+var REMAINDER=[0,7,7,7,7,7,0,0,0,0,0,0,0,3,3,3,3,3,3,3];
+function rawModules(ver){var r=(16*ver+128)*ver+64+((ver>=2)?(25*ver-10)*ver-55:0);
+ if(ver>=7)r-=36; if(ver>=2){var na=Math.floor(ver/7)+2;r-=(na-1)*(na-1)*25+(na-1)*10+((ver>=7)?36:0);} return r;}
+/* The formula above is replaced below by the canonical one to avoid drift. */
+rawModules=function(ver){var result=(16*ver+128)*ver+64;
+ if(ver>=2){var numAlign=Math.floor(ver/7)+2;
+  result-=(25*numAlign-10)*numAlign-55;
+  if(ver>=7)result-=36;}
+ return result;};
+function dataCapacityBits(ver,ecc){return rawModules(ver)-ECC_PER_BLOCK[ecc][ver-1]*NUM_BLOCKS[ecc][ver-1]*8-REMAINDER[ver-1];}
+function utf8(str){var out=[];for(var i=0;i<str.length;i++){var c=str.codePointAt(i);if(c>0xFFFF)i++;
+ if(c<0x80)out.push(c);else if(c<0x800)out.push(0xC0|(c>>6),0x80|(c&63));
+ else if(c<0x10000)out.push(0xE0|(c>>12),0x80|((c>>6)&63),0x80|(c&63));
+ else out.push(0xF0|(c>>18),0x80|((c>>12)&63),0x80|((c>>6)&63),0x80|(c&63));}return out;}
+function rsDivisor(deg){var res=[];for(var i=0;i<deg-1;i++)res.push(0);res.push(1);var root=1;
+ for(var i=0;i<deg;i++){for(var j=0;j<res.length;j++){res[j]=gfMul(res[j],root);
+  if(j+1<res.length)res[j]^=res[j+1];}root=gfMul(root,0x02);}return res;}
+function rsRemainder(data,div){var res=div.map(function(){return 0;});
+ data.forEach(function(b){var factor=b^res.shift();res.push(0);
+  div.forEach(function(coef,i){res[i]^=gfMul(coef,factor);});});return res;}
+function gfMul(x,y){var z=0;for(var i=7;i>=0;i--){z=(z<<1)^((z>>>7)*0x11D);if(((y>>>i)&1)!==0)z^=x;}return z;}
+function encode(text,ecc){ecc=ecc||"M";var bytes=utf8(text);
+ var ver=0,capBits=0;
+ for(var v=1;v<=20;v++){var ccBits=(v<=9)?8:16;capBits=dataCapacityBits(v,ecc);
+  if(4+ccBits+bytes.length*8<=capBits){ver=v;break;}}
+ if(!ver)return null;
+ var bits=[];function push(val,len){for(var i=len-1;i>=0;i--)bits.push((val>>>i)&1);}
+ push(0x4,4);push(bytes.length,(ver<=9)?8:16);
+ bytes.forEach(function(b){push(b,8);});
+ var cap=dataCapacityBits(ver,ecc);
+ push(0,Math.min(4,cap-bits.length));
+ while(bits.length%8!==0)bits.push(0);
+ for(var pad=0xEC;bits.length<cap;pad^=0xEC^0x11)push(pad,8);
+ var dataBytes=[];for(var i=0;i<bits.length;i+=8){var b=0;for(var j=0;j<8;j++)b=(b<<1)|bits[i+j];dataBytes.push(b);}
+ /* split into blocks, ECC, interleave */
+ var numBlocks=NUM_BLOCKS[ecc][ver-1],eccLen=ECC_PER_BLOCK[ecc][ver-1];
+ var rawCodewords=Math.floor(rawModules(ver)/8);
+ var shortBlockLen=Math.floor(rawCodewords/numBlocks);
+ var longBlocks=rawCodewords%numBlocks;
+ var blocks=[],k=0,div=rsDivisor(eccLen);
+ for(var i2=0;i2<numBlocks;i2++){var datLen=shortBlockLen-eccLen+((i2>=numBlocks-longBlocks)?1:0);
+  var dat=dataBytes.slice(k,k+datLen);k+=datLen;
+  blocks.push({data:dat,ecc:rsRemainder(dat,div)});}
+ var result=[];
+ var maxData=Math.max.apply(null,blocks.map(function(b){return b.data.length;}));
+ for(var i3=0;i3<maxData;i3++)blocks.forEach(function(b){if(i3<b.data.length)result.push(b.data[i3]);});
+ for(var i4=0;i4<eccLen;i4++)blocks.forEach(function(b){result.push(b.ecc[i4]);});
+ return draw(ver,ecc,result);}
+function draw(ver,ecc,data){
+ var size=ver*4+17;
+ var mod=[],fn=[];
+ for(var y=0;y<size;y++){mod.push(new Array(size).fill(false));fn.push(new Array(size).fill(false));}
+ function set(x,y,dark){if(0<=x&&x<size&&0<=y&&y<size){mod[y][x]=dark;fn[y][x]=true;}}
+ /* timing */
+ for(var i=0;i<size;i++){set(6,i,i%2===0);set(i,6,i%2===0);}
+ /* finders */
+ function finder(x,y){for(var dy=-4;dy<=4;dy++)for(var dx=-4;dx<=4;dx++){
+   var dist=Math.max(Math.abs(dx),Math.abs(dy));
+   set(x+dx,y+dy,dist!==2&&dist!==4);}}
+ finder(3,3);finder(size-4,3);finder(3,size-4);
+ /* alignment */
+ var align=ALIGN[ver-1],n=align.length;
+ for(var a=0;a<n;a++)for(var b=0;b<n;b++){
+  if(!((a===0&&b===0)||(a===0&&b===n-1)||(a===n-1&&b===0))){
+   for(var dy=-2;dy<=2;dy++)for(var dx=-2;dx<=2;dx++)
+    set(align[b]+dx,align[a]+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1);}}
+ /* reserve format bits */
+ for(var i2=0;i2<6;i2++)set(8,i2,true);
+ set(8,7,true);set(8,8,true);set(7,8,true);
+ for(var i3=9;i3<15;i3++)set(14-i3,8,true);
+ for(var i4=0;i4<8;i4++)set(size-1-i4,8,true);
+ for(var i5=8;i5<15;i5++)set(8,size-15+i5,true);
+ set(8,size-8,true);
+ /* version info */
+ if(ver>=7){var rem=ver;for(var i6=0;i6<12;i6++)rem=(rem<<1)^((rem>>>11)*0x1F25);
+  var vbits=(ver<<12)|rem;
+  for(var i7=0;i7<18;i7++){var bit=((vbits>>>i7)&1)!==0;
+   set(size-11+(i7%3),Math.floor(i7/3),bit);set(Math.floor(i7/3),size-11+(i7%3),bit);}}
+ /* data placement */
+ var bits=[];data.forEach(function(b){for(var j=7;j>=0;j--)bits.push((b>>>j)&1);});
+ var idx=0;
+ for(var right=size-1;right>=1;right-=2){if(right===6)right=5;
+  for(var vert=0;vert<size;vert++)for(var j2=0;j2<2;j2++){
+   var x=right-j2,upward=((right+1)&2)===0,y=upward?size-1-vert:vert;
+   if(!fn[y][x]){mod[y][x]=idx<bits.length?bits[idx]===1:false;idx++;}}}
+ /* mask selection */
+ var best=null,bestPenalty=Infinity;
+ for(var mask=0;mask<8;mask++){
+  var cand=mod.map(function(row){return row.slice();});
+  for(var y2=0;y2<size;y2++)for(var x2=0;x2<size;x2++){
+   if(!fn[y2][x2]&&maskBit(mask,x2,y2))cand[y2][x2]=!cand[y2][x2];}
+  drawFormat(cand,size,ecc,mask);
+  var pen=penalty(cand,size);
+  if(pen<bestPenalty){bestPenalty=pen;best=cand;}}
+ return {version:ver,size:size,modules:best};}
+function maskBit(m,x,y){switch(m){
+ case 0:return (x+y)%2===0;case 1:return y%2===0;case 2:return x%3===0;
+ case 3:return (x+y)%3===0;case 4:return (Math.floor(y/2)+Math.floor(x/3))%2===0;
+ case 5:var p=x*y;return p%2+p%3===0;case 6:var p2=x*y;return (p2%2+p2%3)%2===0;
+ case 7:return ((x+y)%2+(x*y)%3)%2===0;}return false;}
+function drawFormat(mod,size,ecc,mask){
+ var data=({L:1,M:0,Q:3,H:2}[ecc]<<3)|mask,rem=data;
+ for(var i=0;i<10;i++)rem=(rem<<1)^((rem>>>9)*0x537);
+ var bits=((data<<10)|rem)^0x5412;
+ function get(i){return ((bits>>>i)&1)!==0;}
+ for(var i2=0;i2<=5;i2++)mod[i2][8]=get(i2);
+ mod[7][8]=get(6);mod[8][8]=get(7);mod[8][7]=get(8);
+ for(var i3=9;i3<15;i3++)mod[8][14-i3]=get(i3);
+ for(var i4=0;i4<8;i4++)mod[8][size-1-i4]=get(i4);
+ for(var i5=8;i5<15;i5++)mod[size-15+i5][8]=get(i5);
+ mod[size-8][8]=true;}
+function penalty(mod,size){var pen=0;
+ /* runs */
+ for(var y=0;y<size;y++){var run=1,col=mod[y][0];
+  for(var x=1;x<size;x++){if(mod[y][x]===col)run++;else{if(run>=5)pen+=run-2;run=1;col=mod[y][x];}}
+  if(run>=5)pen+=run-2;}
+ for(var x2=0;x2<size;x2++){var run2=1,col2=mod[0][x2];
+  for(var y2=1;y2<size;y2++){if(mod[y2][x2]===col2)run2++;else{if(run2>=5)pen+=run2-2;run2=1;col2=mod[y2][x2];}}
+  if(run2>=5)pen+=run2-2;}
+ /* 2x2 blocks */
+ for(var y3=0;y3<size-1;y3++)for(var x3=0;x3<size-1;x3++){
+  var c=mod[y3][x3];
+  if(c===mod[y3][x3+1]&&c===mod[y3+1][x3]&&c===mod[y3+1][x3+1])pen+=3;}
+ /* finder-like patterns */
+ for(var y4=0;y4<size;y4++)for(var x4=0;x4<size;x4++){
+  if(x4+6<size&&mod[y4][x4]&&!mod[y4][x4+1]&&mod[y4][x4+2]&&mod[y4][x4+3]&&mod[y4][x4+4]&&!mod[y4][x4+5]&&mod[y4][x4+6]&&
+    ((x4>=4&&!mod[y4][x4-1]&&!mod[y4][x4-2]&&!mod[y4][x4-3]&&!mod[y4][x4-4])||
+     (x4+11<=size&&!mod[y4][x4+7]&&!mod[y4][x4+8]&&!mod[y4][x4+9]&&!mod[y4][x4+10])))pen+=40;
+  if(y4+6<size&&mod[y4][x4]&&!mod[y4+1][x4]&&mod[y4+2][x4]&&mod[y4+3][x4]&&mod[y4+4][x4]&&!mod[y4+5][x4]&&mod[y4+6][x4]&&
+    ((y4>=4&&!mod[y4-1][x4]&&!mod[y4-2][x4]&&!mod[y4-3][x4]&&!mod[y4-4][x4])||
+     (y4+11<=size&&!mod[y4+7][x4]&&!mod[y4+8][x4]&&!mod[y4+9][x4]&&!mod[y4+10][x4])))pen+=40;}
+ /* balance */
+ var dark=0;mod.forEach(function(r){r.forEach(function(c){if(c)dark++;});});
+ var total=size*size,k=Math.ceil(Math.abs(dark*20-total*10)/total)-1;
+ pen+=k*10;return pen;}
+return {encode:encode,utf8:utf8};
+})();
+
 var $=function(id){return document.getElementById(id)};
-function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function load(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
-function download(name,text,type){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type||'text/html'}));a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},500)}
-function msg(t){var m=$('msg');if(m)m.textContent=t}
-
+function tr(en){try{var l=window.__bmsLang||localStorage.getItem('lang')||'en';
+ if(l!=='en'&&window.LM_DICT&&window.LM_DICT[l]&&window.LM_DICT[l][en])return window.LM_DICT[l][en];}catch(e){}return en;}
+function msg(t){$('msg').textContent=t||''}
+var curType='product',logoImg=null,curPayload='',curQR=null,bulkItems=[];
 var items=load('bms_menu',[]);
-function draw(){var groups={};items.forEach(function(x){(groups[x.c||'Menu']=groups[x.c||'Menu']||[]).push(x)});
-$('items').innerHTML=items.map(function(x,i){return '<div class="item"><b>'+esc(x.n)+'</b> — '+esc(x.p)+' <span class="muted">'+esc(x.c)+'</span> <button class="ghost" onclick="delItem('+i+')">Delete</button></div>'}).join('')||'<p class="muted">—</p>';
-var html='<h2>'+esc($('bn2').value||'Menu')+'</h2>';
-Object.keys(groups).forEach(function(g){html+='<h3>'+esc(g)+'</h3>'+groups[g].map(function(x){return '<p>'+esc(x.n)+' — <b>'+esc(x.p)+'</b></p>'}).join('')});
-$('pv').innerHTML=html;
-var text=($('bn2').value||'Menu')+'\n'+items.map(function(x){return x.n+' - '+x.p}).join('\n');
-$('qr').src='https://api.qrserver.com/v1/create-qr-code/?size=220x220&data='+encodeURIComponent(text)}
-function addItem(){if(!$('mn').value.trim()){msg('Item');return}
-items.push({n:$('mn').value.trim(),p:$('mp').value,c:$('mc').value.trim()});save('bms_menu',items);save('bms_menu_biz',$('bn2').value);
-$('mn').value='';$('mp').value='';draw();msg('Saved.')}
-function delItem(i){items.splice(i,1);save('bms_menu',items);draw()}
-$('bn2').value=load('bms_menu_biz','');$('bn2').oninput=draw;draw();
+function val(id){return ($(id).value||'').trim()}
+function normUrl(u){u=u.trim();if(!u)return '';if(!/^[a-z][a-z0-9+.-]*:\/\//i.test(u))u='https://'+u;return u;}
+function wifiEsc(s){return s.replace(/([\\;,:"])/g,'\\$1')}
+function payloadFor(type){
+ if(type==='product'){var n=val('pName'),c=val('pCode'),p=val('pPrice'),cur=val('pCur'),link=val('pLink');
+  if(link)return normUrl(link);
+  var lines=[];if(n)lines.push(n);if(c)lines.push('Code: '+c);
+  if(p)lines.push('Price: '+(cur?cur+' ':'')+p);return lines.join('\n');}
+ if(type==='link')return normUrl(val('lUrl'));
+ if(type==='whatsapp'){var ph=val('wPhone').replace(/\D/g,'');if(ph.indexOf('00')===0)ph=ph.slice(2);
+  if(!ph)return '';var m=val('wMsg');
+  return 'https://wa.me/'+ph+(m?'?text='+encodeURIComponent(m):'');}
+ if(type==='payment'){var l=[];if(val('payTitle'))l.push(val('payTitle'));
+  if(val('payBank'))l.push(val('payBank'));if(val('payAcc'))l.push(val('payAcc'));
+  if(val('payAmt'))l.push('Amount: '+val('payAmt'));if(val('payRef'))l.push('Ref: '+val('payRef'));
+  return l.join('\n');}
+ if(type==='wifi'){var ssid=val('wifiSsid');if(!ssid)return '';var sec=$('wifiSec').value;
+  if(sec==='nopass')return 'WIFI:T:nopass;S:'+wifiEsc(ssid)+';;';
+  return 'WIFI:T:'+sec+';S:'+wifiEsc(ssid)+';P:'+wifiEsc(val('wifiPass'))+';;';}
+ if(type==='contact'){if(!val('cName')&&!val('cPhone'))return '';
+  var v=['BEGIN:VCARD','VERSION:3.0'];
+  if(val('cName'))v.push('FN:'+val('cName'));
+  if(val('cPhone'))v.push('TEL:'+val('cPhone'));
+  if(val('cEmail'))v.push('EMAIL:'+val('cEmail'));
+  if(val('cAddr'))v.push('ADR:;;'+val('cAddr').replace(/;/g,','));
+  if(val('cWeb'))v.push('URL:'+normUrl(val('cWeb')));
+  v.push('END:VCARD');return v.join('\n');}
+ if(type==='location'){if(val('locLink'))return normUrl(val('locLink'));
+  var la=val('locLat'),lo=val('locLng');if(!la||!lo)return '';
+  return 'https://maps.google.com/?q='+encodeURIComponent(la+','+lo);}
+ if(type==='text')return val('tText');
+ if(type==='menu'){var biz=val('bn2')||'Menu';
+  return biz+'\n'+items.map(function(x){return x.n+' - '+x.p}).join('\n');}
+ return '';}
+function defaultTitle(){if(val('labTitle'))return val('labTitle');
+ if(curType==='product')return val('pName');
+ if(curType==='link')return val('lTitle');
+ if(curType==='menu')return val('bn2');
+ if(curType==='contact')return val('cName');
+ if(curType==='location')return val('locName');
+ if(curType==='wifi')return val('wifiSsid');
+ if(curType==='payment')return val('payTitle');
+ return '';}
+function defaultLine(){if(val('labLine'))return val('labLine');
+ if(curType==='product'&&val('pPrice'))return (val('pCur')?val('pCur')+' ':'')+val('pPrice');
+ if(curType==='payment'&&val('payAmt'))return val('payAmt');
+ return '';}
+function drawLabel(canvas,payload,title,line,color,bg,logo){
+ var W=canvas.width,titleH=title?Math.round(W*0.16):Math.round(W*0.04),
+ lineH=line?Math.round(W*0.15):Math.round(W*0.04);
+ canvas.height=W+titleH+lineH;
+ var ctx=canvas.getContext('2d');
+ ctx.fillStyle=bg;ctx.fillRect(0,0,W,canvas.height);
+ ctx.fillStyle=color;ctx.textAlign='center';ctx.textBaseline='middle';
+ if(title){ctx.font='700 '+Math.round(W*0.062)+'px Arial,sans-serif';
+  wrapText(ctx,title,W/2,titleH/2,W*0.92,Math.round(W*0.072),2);}
+ var qr=BMSQR.encode(payload,logo?'Q':'M');
+ if(!qr)return null;
+ var quiet=4,n=qr.size+quiet*2,cell=W/n;
+ ctx.fillStyle=color;
+ for(var y=0;y<qr.size;y++)for(var x=0;x<qr.size;x++)
+  if(qr.modules[y][x])ctx.fillRect(Math.floor((x+quiet)*cell),titleH+Math.floor((y+quiet)*cell),Math.ceil(cell),Math.ceil(cell));
+ if(logo){var ls=W*0.20,pad=W*0.018,cx=W/2,cy=titleH+W/2;
+  ctx.fillStyle='#ffffff';roundRect(ctx,cx-ls/2-pad,cy-ls/2-pad,ls+pad*2,ls+pad*2,W*0.03);ctx.fill();
+  ctx.drawImage(logo,cx-ls/2,cy-ls/2,ls,ls);}
+ if(line){ctx.fillStyle=color;ctx.font='800 '+Math.round(W*0.07)+'px Arial,sans-serif';
+  wrapText(ctx,line,W/2,titleH+W+lineH/2,W*0.92,Math.round(W*0.08),2);}
+ return qr;}
+function roundRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);
+ ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
+ ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function wrapText(ctx,text,cx,cy,maxW,lh,maxLines){
+ var words=String(text).split(/\s+/),lines=[],cur='';
+ words.forEach(function(w){var t=cur?cur+' '+w:w;
+  if(ctx.measureText(t).width>maxW&&cur){lines.push(cur);cur=w;}else cur=t;});
+ if(cur)lines.push(cur);lines=lines.slice(0,maxLines);
+ var startY=cy-(lines.length-1)*lh/2;
+ lines.forEach(function(l,i){ctx.fillText(l,cx,startY+i*lh,maxW);});}
+function refresh(){
+ curPayload=payloadFor(curType);
+ $('payloadOut').textContent=curPayload||'—';
+ var canvas=$('labelCanvas');canvas.width=640;
+ if(!curPayload){var ctx=canvas.getContext('2d');canvas.height=640;
+  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,640,640);
+  ctx.fillStyle='#8a978f';ctx.font='700 30px Arial';ctx.textAlign='center';
+  ctx.fillText('QR',320,320);curQR=null;return;}
+ curQR=drawLabel(canvas,curPayload,defaultTitle(),defaultLine(),$('labColor').value,$('labBg').value,logoImg);
+ if(!curQR)msg(tr('Too much text for one QR code. Shorten it or use a link.'));
+ else if($('msg').textContent===tr('Too much text for one QR code. Shorten it or use a link.'))msg('');}
+function setType(t){curType=t;
+ document.querySelectorAll('#typeTabs button').forEach(function(b){
+  var on=b.getAttribute('data-type')===t;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',on?'true':'false');});
+ document.querySelectorAll('.pane').forEach(function(p){p.hidden=p.getAttribute('data-pane')!==t;});
+ refresh();}
+function needPayload(){refresh();
+ if(!curPayload){msg(tr('Fill the needed fields first.'));return false;}
+ if(!curQR){msg(tr('Too much text for one QR code. Shorten it or use a link.'));return false;}
+ return true;}
+function downloadPNG(){if(!needPayload())return;
+ var c=document.createElement('canvas');c.width=Number($('labSize').value)||1024;
+ drawLabel(c,curPayload,defaultTitle(),defaultLine(),$('labColor').value,$('labBg').value,logoImg);
+ var a=document.createElement('a');a.download='qr-'+curType+'.png';
+ a.href=c.toDataURL('image/png');a.click();msg(tr('QR ready. Scan it with a phone camera to test.'));}
+function printLabel(){if(!needPayload())return;
+ var c=document.createElement('canvas');c.width=1024;
+ drawLabel(c,curPayload,defaultTitle(),defaultLine(),$('labColor').value,$('labBg').value,logoImg);
+ $('printArea').innerHTML='<img src="'+c.toDataURL('image/png')+'" style="width:88mm">';
+ document.body.classList.add('printing');window.print();
+ setTimeout(function(){document.body.classList.remove('printing')},400);}
+function copyPayload(){if(!needPayload())return;
+ function done(){msg(tr('Copied.'))}
+ if(navigator.clipboard&&navigator.clipboard.writeText)
+  navigator.clipboard.writeText(curPayload).then(done,function(){fallbackCopy();done();});
+ else{fallbackCopy();done();}}
+function fallbackCopy(){var t=document.createElement('textarea');t.value=curPayload;
+ document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(e){}t.remove();}
+var FIELD_IDS=['pName','pCode','pPrice','pCur','pLink','lUrl','lTitle','wPhone','wMsg','payTitle','payBank','payAcc','payAmt','payRef','wifiSsid','wifiPass','wifiSec','cName','cPhone','cEmail','cAddr','cWeb','locName','locLat','locLng','locLink','tText','bn2','labTitle','labLine','labColor','labBg','labSize'];
+function collectState(){var f={};FIELD_IDS.forEach(function(id){f[id]=$(id).value});
+ return {type:curType,fields:f,ts:Date.now()};}
+function restoreState(s){if(!s)return;
+ FIELD_IDS.forEach(function(id){if(s.fields&&s.fields[id]!=null)$(id).value=s.fields[id];});
+ setType(s.type||'product');}
+function saveQR(){if(!needPayload())return;
+ var list=load('bms_qr_saved',[]);var s=collectState();
+ s.name=defaultTitle()||curType;s.payload=curPayload;
+ list.unshift(s);list=list.slice(0,50);save('bms_qr_saved',list);
+ drawSaved();msg(tr('Saved.'));}
+function drawSaved(){var list=load('bms_qr_saved',[]);
+ $('savedList').innerHTML=list.length?list.map(function(s,i){
+  return '<div class="item"><b>'+esc(s.name||s.type)+'</b> <span class="muted">'+esc(s.type)+'</span> '+
+  '<button class="ghost small" onclick="loadSaved('+i+')">'+esc(tr('Load'))+'</button>'+
+  '<button class="ghost small" onclick="delSaved('+i+')">'+esc(tr('Delete'))+'</button></div>';}).join('')
+  :'<p class="muted">'+esc(tr('No saved QR codes yet.'))+'</p>';}
+function loadSaved(i){restoreState(load('bms_qr_saved',[])[i]);}
+function delSaved(i){var list=load('bms_qr_saved',[]);list.splice(i,1);
+ save('bms_qr_saved',list);drawSaved();msg(tr('Removed.'));}
+/* menu (kept from QR Generator) */
+function drawItems(){$('items').innerHTML=items.map(function(x,i){
+ return '<div class="item"><b>'+esc(x.n)+'</b> — '+esc(x.p)+' <span class="muted">'+esc(x.c)+
+ '</span> <button class="ghost small" onclick="delItem('+i+')">'+esc(tr('Delete'))+'</button></div>';}).join('')||'<p class="muted">—</p>';}
+function addItem(){if(!val('mn')){msg(tr('Fill the needed fields first.'));return;}
+ items.push({n:val('mn'),p:val('mp'),c:val('mc')});
+ save('bms_menu',items);save('bms_menu_biz',val('bn2'));
+ $('mn').value='';$('mp').value='';drawItems();refresh();msg(tr('Saved.'));}
+function delItem(i){items.splice(i,1);save('bms_menu',items);drawItems();refresh();}
+/* AI command: plain words fill the right form */
+function aiMake(){var raw=val('aiCmd');if(!raw){msg(tr('Fill the needed fields first.'));return;}
+ var s=' '+raw.toLowerCase()+' ';
+ var url=raw.match(/https?:\/\/\S+|www\.\S+/i);
+ var phone=raw.match(/\+?\d[\d\s-]{7,}\d/);
+ function after(words){for(var i=0;i<words.length;i++){var idx=s.indexOf(words[i]);
+   if(idx>-1)return raw.slice(idx+words[i].length).trim();}return '';}
+ if(s.indexOf('whatsapp')>-1&&phone){$('wPhone').value=phone[0].replace(/\D/g,'');
+  var m=after(['message','msg','پیغام']);if(m)$('wMsg').value=m;setType('whatsapp');}
+ else if(s.indexOf('wifi')>-1||s.indexOf('wi-fi')>-1){
+  var ss=after(['wifi','wi-fi']);var pw='';
+  var pm=ss.match(/password\s+(\S+)/i);if(pm){pw=pm[1];ss=ss.replace(pm[0],'').trim();}
+  $('wifiSsid').value=ss;$('wifiPass').value=pw;setType('wifi');}
+ else if(s.indexOf('product')>-1||s.indexOf('پروڈکٹ')>-1){
+  var rest=after(['product','پروڈکٹ']);
+  var pr=rest.match(/price\s*([\d,.]+)/i);if(pr){$('pPrice').value=pr[1].replace(/,/g,'');rest=rest.replace(pr[0],'');}
+  var cd=rest.match(/code\s*(\S+)/i);if(cd){$('pCode').value=cd[1];rest=rest.replace(cd[0],'');}
+  if(url){$('pLink').value=url[0];rest=rest.replace(url[0],'');}
+  $('pName').value=rest.trim();setType('product');}
+ else if(url){$('lUrl').value=url[0];setType('link');}
+ else if(s.indexOf('payment')>-1||s.indexOf('account')>-1){
+  if(phone)$('payAcc').value=phone[0];setType('payment');}
+ else{$('tText').value=raw;setType('text');}
+ msg(tr('QR ready. Scan it with a phone camera to test.'));}
+/* ---------- bulk ---------- */
+function parseCSV(text){var rows=[],row=[],cur='',q=false;
+ text=text.replace(/\r\n/g,'\n').replace(/\r/g,'\n');
+ for(var i=0;i<text.length;i++){var ch=text[i];
+  if(q){if(ch==='"'){if(text[i+1]==='"'){cur+='"';i++;}else q=false;}else cur+=ch;}
+  else if(ch==='"')q=true;
+  else if(ch===','){row.push(cur);cur='';}
+  else if(ch==='\n'){row.push(cur);rows.push(row);row=[];cur='';}
+  else cur+=ch;}
+ if(cur!==''||row.length){row.push(cur);rows.push(row);}
+ return rows.filter(function(r){return r.some(function(c){return String(c).trim()!==''})});}
+function rowsToProducts(rows){if(!rows.length)return [];
+ var head=rows[0].map(function(h){return String(h).trim().toLowerCase()});
+ var ni=head.indexOf('name'),pi=head.indexOf('price'),ci=head.indexOf('code');
+ if(ni<0)ni=head.findIndex(function(h){return h.indexOf('product')>-1||h.indexOf('item')>-1});
+ var start=(ni>-1||pi>-1||ci>-1)?1:0;
+ if(ni<0)ni=0;if(pi<0)pi=1;if(ci<0)ci=2;
+ var out=[];
+ for(var i=start;i<rows.length;i++){var r=rows[i];
+  var name=String(r[ni]||'').trim();if(!name)continue;
+  out.push({name:name,price:String(r[pi]||'').trim(),code:String(r[ci]||'').trim()});}
+ return out;}
+function productPayload(p){if(/^https?:\/\//i.test(p.code))return p.code;
+ var l=[p.name];if(p.code)l.push('Code: '+p.code);
+ if(p.price)l.push('Price: '+p.price);return l.join('\n');}
+function renderBulk(list){bulkItems=list.slice(0,200);
+ var grid=$('bulkGrid');grid.innerHTML='';
+ bulkItems.forEach(function(p){
+  var cell=document.createElement('div');cell.className='bulkcell';
+  var c=document.createElement('canvas');c.width=360;
+  drawLabel(c,productPayload(p),p.name,p.price?String(p.price):'',$('labColor').value,$('labBg').value,null);
+  cell.appendChild(c);grid.appendChild(cell);});
+ $('bulkMsg').textContent=bulkItems.length?
+  bulkItems.length+' '+tr('labels ready')+(list.length>200?' '+tr('First 200 products only.'):'')
+  :tr('No products found. Check the file columns: name, price, code.');}
+function makeBulk(){var text=val('bulkCsv');
+ if(text){renderBulk(rowsToProducts(parseCSV(text)));return;}
+ var f=$('bulkFile').files[0];
+ if(!f){$('bulkMsg').textContent=tr('No products found. Check the file columns: name, price, code.');return;}
+ readBulkFile(f);}
+function readBulkFile(f){
+ if(/\.xlsx$/i.test(f.name)){f.arrayBuffer().then(function(buf){
+   return xlsxRows(buf);}).then(function(rows){
+   renderBulk(rowsToProducts(rows));}).catch(function(){
+   $('bulkMsg').textContent=tr('No products found. Check the file columns: name, price, code.');});
+  return;}
+ f.text().then(function(t){$('bulkCsv').value=t;
+  renderBulk(rowsToProducts(parseCSV(t)));});}
+function downloadSample(){var a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob(['name,price,code\nShoes,2500,SH-1\nShirt,1800,ST-2\n'],{type:'text/csv'}));
+ a.download='qr-products-sample.csv';a.click();}
+function printSheet(){if(!bulkItems.length){makeBulk();if(!bulkItems.length)return;}
+ $('printArea').innerHTML='<div class="printgrid">'+
+  Array.prototype.map.call($('bulkGrid').querySelectorAll('canvas'),function(c){
+   return '<img src="'+c.toDataURL('image/png')+'">';}).join('')+'</div>';
+ document.body.classList.add('printing');window.print();
+ setTimeout(function(){document.body.classList.remove('printing')},400);}
+function downloadSheetPNG(){if(!bulkItems.length){makeBulk();if(!bulkItems.length)return;}
+ var cols=5,cellW=360,cellH=450,rows=Math.ceil(bulkItems.length/cols);
+ var c=document.createElement('canvas');c.width=cols*cellW;c.height=rows*cellH;
+ var ctx=c.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,c.width,c.height);
+ bulkItems.forEach(function(p,i){var t=document.createElement('canvas');t.width=cellW;
+  drawLabel(t,productPayload(p),p.name,p.price?String(p.price):'',$('labColor').value,$('labBg').value,null);
+  ctx.drawImage(t,(i%cols)*cellW,Math.floor(i/cols)*cellH,cellW,Math.min(cellH,t.height*cellW/t.width));});
+ var a=document.createElement('a');a.download='qr-sheet.png';
+ a.href=c.toDataURL('image/png');a.click();}
+/* minimal .xlsx reader (zip + sheet XML) — on device, no library */
+function xlsxRows(buf){var dv=new DataView(buf),u8=new Uint8Array(buf);
+ var eocd=-1;for(var i=u8.length-22;i>=0;i--){if(dv.getUint32(i,true)===0x06054b50){eocd=i;break;}}
+ if(eocd<0)throw new Error('zip');
+ var count=dv.getUint16(eocd+10,true),off=dv.getUint32(eocd+16,true),files={};
+ for(var n=0;n<count;n++){if(dv.getUint32(off,true)!==0x02014b50)break;
+  var method=dv.getUint16(off+10,true),csize=dv.getUint32(off+20,true),
+  nlen=dv.getUint16(off+28,true),elen=dv.getUint16(off+30,true),clen=dv.getUint16(off+32,true),
+  lho=dv.getUint32(off+42,true);
+  var name=new TextDecoder().decode(u8.subarray(off+46,off+46+nlen));
+  var lnlen=dv.getUint16(lho+26,true),lelen=dv.getUint16(lho+28,true);
+  var start=lho+30+lnlen+lelen;
+  files[name]={method:method,data:u8.subarray(start,start+csize)};
+  off+=46+nlen+elen+clen;}
+ function inflate(entry){if(!entry)return Promise.resolve('');
+  if(entry.method===0)return Promise.resolve(new TextDecoder().decode(entry.data));
+  var ds=new DecompressionStream('deflate-raw');
+  return new Response(new Blob([entry.data]).stream().pipeThrough(ds)).text();}
+ var sheetName=Object.keys(files).filter(function(k){return /^xl\/worksheets\/sheet\d+\.xml$/.test(k)}).sort()[0];
+ return Promise.all([inflate(files['xl/sharedStrings.xml']),inflate(files[sheetName])])
+ .then(function(parts){var shared=[];
+  if(parts[0]){var doc=new DOMParser().parseFromString(parts[0],'text/xml');
+   Array.prototype.forEach.call(doc.getElementsByTagName('si'),function(si){
+    shared.push(Array.prototype.map.call(si.getElementsByTagName('t'),function(t){return t.textContent}).join(''));});}
+  var sdoc=new DOMParser().parseFromString(parts[1],'text/xml'),rows=[];
+  Array.prototype.forEach.call(sdoc.getElementsByTagName('row'),function(row){
+   var cells=[];
+   Array.prototype.forEach.call(row.getElementsByTagName('c'),function(c){
+    var ref=c.getAttribute('r')||'',col=0;
+    for(var i=0;i<ref.length&&/[A-Z]/.test(ref[i]);i++)col=col*26+(ref.charCodeAt(i)-64);
+    col=Math.max(0,col-1);
+    var t=c.getAttribute('t'),vEl=c.getElementsByTagName('v')[0],
+    isEl=c.getElementsByTagName('is')[0],v='';
+    if(t==='s'&&vEl)v=shared[Number(vEl.textContent)]||'';
+    else if(isEl)v=Array.prototype.map.call(isEl.getElementsByTagName('t'),function(x){return x.textContent}).join('');
+    else if(vEl)v=vEl.textContent;
+    cells[col]=v;});
+   rows.push(cells);});
+  return rows;});}
+/* wiring */
+FIELD_IDS.concat(['mn','mp','mc']).forEach(function(id){
+ var el=$(id);if(el){el.addEventListener('input',refresh);el.addEventListener('change',refresh);}});
+$('aiCmd').addEventListener('keydown',function(e){if(e.key==='Enter')aiMake();});
+$('labLogo').addEventListener('change',function(){var f=this.files[0];
+ if(!f){logoImg=null;refresh();return;}
+ var img=new Image();img.onload=function(){logoImg=img;refresh();};
+ img.src=URL.createObjectURL(f);});
+$('bulkFile').addEventListener('change',function(){if(this.files[0])readBulkFile(this.files[0]);});
+$('bn2').value=load('bms_menu_biz','');
+drawItems();drawSaved();setType('product');
 
-</script><script src="/lang.js?v=bms52"></script><script src="/theme.js?v=bms52"></script><script src="branleash-hub.js?v=bms52"></script><script src="/pro.js?v=bms52"></script><script src="/audit-fix.js?v=bms52" defer></script><script src="/bms-top5.js?v=bms52"></script><script src="/sidebar-fix.js?v=bms52" defer></script><script src="support.js?v=bms52"></script><div id="blFooter">BMS by Branleash — v52</div></body></html>
+</script><script src="/lang.js?v=bms53"></script><script src="/theme.js?v=bms53"></script><script src="branleash-hub.js?v=bms53"></script><script src="/pro.js?v=bms53"></script><script src="/audit-fix.js?v=bms53" defer></script><script src="/bms-top5.js?v=bms53"></script><script src="/sidebar-fix.js?v=bms53" defer></script><script src="support.js?v=bms53"></script><div id="blFooter">BMS by Branleash — v53</div></body></html>
