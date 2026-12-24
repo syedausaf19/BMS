@@ -60,7 +60,7 @@
   }
   function t(key, fallback) {
     try {
-      var l = localStorage.getItem("lang") || "en";
+      var l = window.__bmsLang || localStorage.getItem("lang") || "en";
       if (l !== "en" && window.LM_LANG && window.LM_LANG[l] && window.LM_LANG[l][key]) return window.LM_LANG[l][key];
     } catch (e) {}
     return fallback;

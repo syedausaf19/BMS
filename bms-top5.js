@@ -333,7 +333,7 @@
   if (typeof window === "undefined" || !window.document) return;
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;")
     .replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
-  function lang() { try { return localStorage.getItem("lang") || "en"; } catch (e) { return "en"; } }
+  function lang() { try { return window.__bmsLang || localStorage.getItem("lang") || "en"; } catch (e) { return "en"; } }
   function T(k, f) {
     var l = lang();
     if (l !== "en" && window.LM_LANG && window.LM_LANG[l] && window.LM_LANG[l][k])

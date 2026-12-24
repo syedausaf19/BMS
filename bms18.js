@@ -16,7 +16,7 @@
   function get(k,f){try{var v=JSON.parse(localStorage.getItem(k)||"null");return v==null?f:v;}catch(e){return f;}}
   function set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
   function page(){return (location.pathname.split("/").pop()||"index.html").toLowerCase();}
-  function lang(){try{return localStorage.getItem("lang")||"en";}catch(e){return"en";}}
+  function lang(){try{return window.__bmsLang||localStorage.getItem("lang")||"en";}catch(e){return"en";}}
   /* v18 headings translated Urdu/Hindi/Arabic/Persian; other languages use
      English fallback for new copy (honest list in v18 report). */
   function tr(en,ur,hi,ar){var l=lang();if(l==="ur"&&ur)return ur;if(l==="hi"&&hi)return hi;if((l==="ar"||l==="fa")&&ar)return ar;return en;}

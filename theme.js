@@ -245,7 +245,7 @@ window.supabase={createClient:function(){return{auth:{getSession:function(){retu
           sel.id = "langSelect"; sel.setAttribute("aria-label", "Language");
           sel.style.cssText = "padding:10px;border:1px solid #ccc;border-radius:8px;font-size:15px";
           sel.innerHTML = '<option value="en">English</option><option value="ur">اردو (Urdu)</option><option value="ar">العربية (Arabic)</option><option value="fa">فارسی (Persian)</option><option value="hi">हिन्दी (Hindi)</option><option value="bn">বাংলা (Bengali)</option><option value="es">Español</option><option value="fr">Français</option><option value="pt">Português</option><option value="tr">Türkçe</option><option value="id">Bahasa Indonesia</option><option value="zh">中文 (Mandarin)</option><option value="ru">Русский</option><option value="de">Deutsch</option><option value="ja">日本語</option>';
-          sel.value = localStorage.getItem("lang") || "en";
+          sel.value = window.__bmsLang || localStorage.getItem("lang") || "en";
           sel.onchange = function () {
             if (typeof window.setLang === "function") window.setLang(sel.value);
             else { try { localStorage.setItem("lang", sel.value); } catch (e) {} var u=new URL(location.href); u.searchParams.set("lang", sel.value); location.href=u.toString(); }
@@ -311,7 +311,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 /* Re-test fix layer: contrast headings, logged-out app pages gated to
    sign-in (dashboard never exposed), floating stack never overlaps the
    bottom bar / Hub / support / guide bar. */
-(function(){try{var p=(location.pathname.split("/").pop()||"").replace(/\.html$/i,"").toLowerCase();var PUB={"":1,"index":1,"login":1,"subscription":1,"checkout":1,"hub":1,"guide":1,"faq":1,"terms":1,"reset-password":1,"partner":1,"bio":1,"status":1,"licence":1,"reviews":1,"services":1};if(PUB[p])return;var ok=false;for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&/^sb-.*-auth-token$/.test(k)&&(localStorage.getItem(k)||"").indexOf("access_token")>-1){ok=true;break;}}if(!ok){document.documentElement.style.visibility="hidden";location.replace("/login.html?lang="+(localStorage.getItem("lang")||"en")+"&next="+encodeURIComponent(p+".html"));}}catch(e){}})();
+(function(){try{var p=(location.pathname.split("/").pop()||"").replace(/\.html$/i,"").toLowerCase();var PUB={"":1,"index":1,"login":1,"subscription":1,"checkout":1,"hub":1,"guide":1,"faq":1,"terms":1,"reset-password":1,"partner":1,"bio":1,"status":1,"licence":1,"reviews":1,"services":1};if(PUB[p])return;var ok=false;for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&/^sb-.*-auth-token$/.test(k)&&(localStorage.getItem(k)||"").indexOf("access_token")>-1){ok=true;break;}}if(!ok){document.documentElement.style.visibility="hidden";location.replace("/login.html?lang="+(window.__bmsLang||localStorage.getItem("lang")||"en")+"&next="+encodeURIComponent(p+".html"));}}catch(e){}})();
 (function(){
 "use strict";
 var LANGS=[["en","English"],["ur","اردو (Urdu)"],["ar","العربية (Arabic)"],["fa","فارسی (Persian)"],["hi","हिन्दी (Hindi)"],["bn","বাংলা (Bengali)"],["es","Español"],["fr","Français"],["pt","Português"],["tr","Türkçe"],["id","Bahasa Indonesia"],["zh","中文 (Mandarin)"],["ru","Русский"],["de","Deutsch"],["ja","日本語"]];
@@ -370,7 +370,7 @@ function makeSelect(){
  var sel=document.createElement("select");sel.id="langSelect";sel.setAttribute("aria-label","Language");
  sel.style.cssText="padding:10px;border:1px solid #c9dcd1;border-radius:8px;font-size:15px;background:#fff;color:#14201a;max-width:180px";
  sel.innerHTML=LANGS.map(function(x){return '<option value="'+x[0]+'">'+x[1]+"</option>";}).join("");
- try{sel.value=localStorage.getItem("lang")||"en";}catch(e){}
+ try{sel.value=window.__bmsLang||localStorage.getItem("lang")||"en";}catch(e){}
  sel.onchange=function(){window.setLang(sel.value);};
  return sel;
 }
@@ -379,7 +379,7 @@ function run(){
  var logged=signedIn();
  var page=(location.pathname.split("/").pop()||"").replace(/\.html$/i,"").toLowerCase();
  var PUBLIC={"":1,"index":1,"login":1,"subscription":1,"checkout":1,"hub":1,"guide":1,"faq":1,"terms":1,"reset-password":1,"partner":1,"bio":1,"status":1,"licence":1,"reviews":1,"services":1};
- if(!logged&&!PUBLIC[page]){document.documentElement.style.visibility="hidden";location.replace("/login.html?lang="+(localStorage.getItem("lang")||"en")+"&next="+encodeURIComponent(page+".html"));return;}
+ if(!logged&&!PUBLIC[page]){document.documentElement.style.visibility="hidden";location.replace("/login.html?lang="+(window.__bmsLang||localStorage.getItem("lang")||"en")+"&next="+encodeURIComponent(page+".html"));return;}
  var sidebar=document.querySelector(".sidebar");
  var main=document.querySelector(".main");
  if(sidebar&&!logged){
@@ -392,7 +392,7 @@ function run(){
  }
  /* language selector: sync existing, inject where missing */
  var existing=document.getElementById("langSelect")||document.getElementById("homeLang")||document.getElementById("lang");
- if(existing){try{existing.value=localStorage.getItem("lang")||"en";}catch(e){}}
+ if(existing){try{existing.value=window.__bmsLang||localStorage.getItem("lang")||"en";}catch(e){}}
  else{
    var host=document.querySelector(".bl-public-bar")||document.querySelector(".layout .topbar")||document.querySelector("body>.topbar")||document.querySelector(".main")||document.body;
    if(host)host.appendChild(makeSelect());

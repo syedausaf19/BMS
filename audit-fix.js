@@ -28,7 +28,7 @@
   var PRICE_DEFAULTS = { Base: 72, Advance: 149, Pro: 199 };
 
   function lang() {
-    try { return localStorage.getItem("lang") || document.documentElement.lang || "en"; }
+    try { return window.__bmsLang || localStorage.getItem("lang") || document.documentElement.lang || "en"; }
     catch (e) { return document.documentElement.lang || "en"; }
   }
 
@@ -93,7 +93,7 @@
     "Advance — everything in Base, plus POS, HRMS, payroll, bookings, support desk and multi-branch":
       "ایڈوانس — بیس کی ہر چیز، علاوہ POS، HRMS، تنخواہیں، بکنگز، معاونت ڈیسک اور کثیر شاخیں",
     "Pro — everything in Advance, plus full AI Command Center, advanced reports, accounting journal and API + Webhooks":
-      "پرو — ایڈوانس کی ہر چیز، علاوہ مکمل AI کمانڈ سینٹر، جدید رپورٹس، اکاؤنٹنگ جرنل اور API + Webhooks",
+      "پرو — ایڈوانس کی ہر چیز، علاوہ مکمل AI کمانڈ سینٹر، جدید رپورٹس، اکاؤنٹنگ جرنل اور API + ویب ہکس",
     "Every plan: unlimited team users, 15 languages, and Branleash AI included on your open software":
       "ہر پلان: لامحدود ٹیم صارفین، 15 زبانیں، اور آپ کے کھلے سافٹ ویئر پر Branleash AI شامل"
   };

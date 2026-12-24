@@ -2043,7 +2043,7 @@ window.SUPPORT_KB = [
 
 (function(){
   var KB = window.SUPPORT_KB || [];
-  function lang(){ try { return localStorage.getItem("lang") || "en"; } catch(e){ return "en"; } }
+  function lang(){ try { return window.__bmsLang || localStorage.getItem("lang") || "en"; } catch(e){ return "en"; } }
   function t(k){
     var l = lang();
     try { if (typeof LM_LANG !== "undefined" && LM_LANG[l] && LM_LANG[l][k]) return LM_LANG[l][k]; } catch(e){}
@@ -2262,7 +2262,7 @@ window.SUPPORT_KB = [
   function setShow(sel, show){ all(sel).forEach(function(el){ el.style.display = show ? "" : "none"; }); }
   function t(key){
     try {
-      var l = localStorage.getItem("lang") || "en";
+      var l = window.__bmsLang || localStorage.getItem("lang") || "en";
       if (window.LM_LANG && LM_LANG[l] && LM_LANG[l][key]) return LM_LANG[l][key];
       if (window.LM_LANG && LM_LANG.en && LM_LANG.en[key]) return LM_LANG.en[key];
     } catch(e){}

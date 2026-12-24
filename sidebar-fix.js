@@ -66,6 +66,14 @@ function css(){
    "html[dir=rtl] body .sidebar,html[dir=rtl] body .pro-rail{transform:translateX(110%);box-shadow:-4px 0 24px rgba(0,0,0,.28)}"+
    "html body .sidebar.bl-open,html body .sidebar.af-open,html body .sidebar.pro-open,html body .pro-rail.bl-open,html body .pro-rail.af-open,html body .pro-rail.pro-open{transform:translateX(0)!important}"+
    "html body.bl-has-menu{padding-top:66px!important}"+
+   /* v55 mobile: sticky topbar (index) scroll par Menu ke neeche chipak
+      jata tha aur fixed Menu brand ka agla hissa dhak deta tha
+      ("ranleash" nazar aata tha). Brand ko Menu ki width jitna
+      inline-start margin do — LTR mein left se, RTL mein right se
+      khud hat jata hai, brand hamesha poora nazar aata hai. Sirf
+      sticky topbar par lagta hai (bl-sticky-topbar run() me banta hai),
+      app pages ka layout nahi badalta. */
+   "html body.bl-has-menu.bl-sticky-topbar .topbar>:first-child{margin-inline-start:112px!important}"+
    "html body.bl-has-menu .topbar nav{display:none}"+
    "html body.bl-has-menu.bl-nav-open .topbar nav{display:flex;flex-wrap:wrap;width:100%}"+
    "}";
@@ -240,8 +248,14 @@ function blParseRGB(s){s=String(s||"");
   return null;}
 
 var built=false;
+function markStickyTopbar(){
+  var tb=document.querySelector(".topbar");
+  if(tb&&document.body){var sticky=false;
+    try{sticky=getComputedStyle(tb).position==="sticky";}catch(e){}
+    document.body.classList.toggle("bl-sticky-topbar",sticky);}
+}
 function run(){
-  try{css();if(!signedIn())document.querySelectorAll(".logout").forEach(function(e){e.remove()});visibility();dedupeSidebars();ensureNav();ensureLabels();dedupeMenu();ensureMenu();ensureLabels();applyContrast();}catch(e){}
+  try{css();markStickyTopbar();if(!signedIn())document.querySelectorAll(".logout").forEach(function(e){e.remove()});visibility();dedupeSidebars();ensureNav();ensureLabels();dedupeMenu();ensureMenu();ensureLabels();applyContrast();}catch(e){}
 }
 function runBuild(){
   try{if(!built){buildSidebar();built=!!document.querySelector(".sidebar.bl-built");}run();}catch(e){}
